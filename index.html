@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FROSTLINE: Last Bastion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="scene"></canvas>
+
+  <!-- ================= TOP HUD ================= -->
+  <header id="topbar" class="absolute top-0 left-0 right-0 flex items-center justify-between gap-3 px-3 pt-2">
+    <div class="flex items-center gap-3">
+      <div class="logo hidden xl:block">FROSTLINE:<span>LAST BASTION</span></div>
+      <div class="flex items-center gap-2">
+        <div class="avatar-frame" data-action="profile-open" title="Commander profile, inventory, pass, clan and achievements"><i id="profile-dot" class="note-dot"></i>
+          <canvas id="cmd-avatar" width="96" height="96"></canvas>
+          <span id="vip" class="vip-badge">VIP 1</span>
+        </div>
+        <div class="pill power" title="Total Combat Power — wagons + squad heroes">
+          <span class="text-lg">⚔️</span><b id="power">0</b>
+        </div>
+      </div>
+    </div>
+
+    <div id="resbar" class="flex items-center gap-2">
+      <div class="pill res" id="res-coal" title="Coal — fuel for the locomotive">
+        <img class="ico" src="assets/ico_coal.png" alt="🪨">
+        <div class="flex flex-col leading-none"><b id="v-coal">0</b><small id="r-coal"></small></div>
+        <button class="plus" data-action="shop" data-res="coal" aria-label="Get coal">+</button>
+      </div>
+      <div class="pill res" id="res-food" title="Food">
+        <img class="ico" src="assets/ico_food.png" alt="🍖">
+        <div class="flex flex-col leading-none"><b id="v-food">0</b><small id="r-food"></small></div>
+        <button class="plus" data-action="shop" data-res="food" aria-label="Get food">+</button>
+      </div>
+      <div class="pill res" id="res-steel" title="Steel">
+        <img class="ico" src="assets/ico_steel.png" alt="🔩">
+        <div class="flex flex-col leading-none"><b id="v-steel">0</b><small id="r-steel"></small></div>
+        <button class="plus" data-action="shop" data-res="steel" aria-label="Get steel">+</button>
+      </div>
+      <div class="pill res gems" id="res-gems" title="Gems — premium currency">
+        <img class="ico" src="assets/ico_gems.png" alt="💎">
+        <div class="flex flex-col leading-none"><b id="v-gems">0</b></div>
+        <button class="plus" data-action="shop" data-res="gems" aria-label="Get gems">+</button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div class="pill" id="temp" title="Ambient temperature"><span>❄️</span><b id="v-temp">-46°C</b></div>
+      <div class="pill" title="Crew / capacity"><span>👥</span><b id="v-crew">0/0</b></div>
+      <div class="pill" id="morale" title="Crew morale"><span id="m-ico">😊</span><b id="v-morale">100%</b></div>
+      <button class="reset-btn" id="mute-btn" data-action="mute" title="Sound on / off">♪ On</button>
+      <button class="reset-btn" data-action="reset" title="Reset Progress">⟲ Reset</button>
+    </div>
+  </header>
+
+  <!-- ================= LEFT SIDEBAR ================= -->
+  <aside id="sidebar" class="absolute left-3 flex flex-col gap-3">
+    <div id="quest" class="panel quest"></div>
+    <button id="chest" class="chest" data-action="chest" title="Supply Chest">
+      <canvas id="chest-cv" width="128" height="128"></canvas>
+      <span id="chest-timer" class="chest-timer">--:--</span>
+    </button>
+    <div class="side-row"><button class="map-btn" data-action="map-open" title="Global Rail Network">🌍<span>WORLD MAP</span></button><button class="map-btn tech" data-action="tech-open" title="Tech Research">🔬<span>TECH</span></button></div>
+    <div class="side-row"><button class="ov-btn" data-action="overview-open" title="Train Overview">📋 TRAIN</button><button class="ov-btn codex" data-action="codex-open" title="Achievements and Codex">🏅 CODEX</button></div>
+    <div class="side-row"><button class="ov-btn camp" data-action="camp-open" title="Campaign chapters, old-world parts and locomotive hulls">📜 CAMPAIGN<i id="camp-dot" class="note-dot">!</i></button><button id="end-btn" class="ov-btn end" data-action="end-open" title="Descent to the Core, Frost Run, New World, Hall of Fame" hidden>⛏️ ENDGAME<i id="end-dot" class="note-dot">!</i></button></div>
+  </aside>
+
+  <!-- ================= BOTTOM HUD ================= -->
+  <footer id="bottombar" class="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-3 px-3 pb-3">
+    <div id="heroes" class="flex items-end gap-2"></div>
+
+    <div id="chat" class="panel chat flex-1 min-w-0">
+      <div class="chat-head"><span>💬 <span id="chat-kind">Clan chat</span> · <b id="chat-clan">Frostborn</b> <button type="button" class="hq-btn" data-action="clan-open">🛡 HQ</button></span><span class="online"><i></i><span id="chat-online">18</span> online</span></div>
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <input id="chat-input" maxlength="80" placeholder="Message your clan…" />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <button id="raid-btn" class="cta" data-action="raid-open">
+      <img class="cta-ico" src="assets/ico_swords.png" alt="⚔️">
+      <span class="cta-txt">EXPEDITION<br>/ RAID</span>
+      <span id="raid-stage" class="cta-stage">Stage 1</span>
+    </button>
+  </footer>
+
+  <!-- ================= OVERLAYS ================= -->
+  <button id="mutiny-btn" class="mutiny-btn" data-action="mutiny-open">⛓️ MUTINY — RESOLVE</button>
+  <button id="back-btn" class="back-btn" data-action="zoom-out">🔙 BACK TO TRAIN</button>
+  <button id="scroll-l" class="scroll-arrow l" data-action="scroll-l" aria-label="Scroll train left">‹</button>
+  <button id="scroll-r" class="scroll-arrow r" data-action="scroll-r" aria-label="Scroll train right">›</button>
+  <aside id="drawer" class="panel drawer"></aside>
+  <div id="worldmap" class="worldmap">
+    <canvas id="map-cv"></canvas>
+    <div class="map-top">
+      <button class="map-back" data-action="map-close">🔙 BACK TO TRAIN INTERIOR</button>
+      <div class="map-title">🌍 GLOBAL RAIL NETWORK</div>
+      <div class="pill map-stats" id="map-stats"></div>
+    </div>
+    <aside id="map-card" class="panel map-card"></aside>
+    <div class="map-legend panel"><span>⛏️ Depot</span><span>📦 Wreck</span><span>🚧 Checkpoint</span><span>🗝️ Secret spur</span><span>👑 Mega-boss</span><span><i style="background:#3dff7a"></i> open</span><span><i style="background:#ff3b2f"></i> blocked</span></div>
+    <div class="map-ctrl"><button data-action="map-zin" title="Zoom in">+</button><button data-action="map-zout" title="Zoom out">−</button><button class="wide" data-action="map-center">🎯 CENTER ON MY TRAIN</button></div>
+  </div>
+  <div id="live-bar"></div>
+  <button id="radio" class="radio" data-action="radio-open" title="Voice of the Wasteland — live radio"><span class="radio-ico">📻</span><span class="radio-body"><b>VOICE OF THE WASTELAND</b><span id="radio-line">…static…</span></span></button>
+  <div id="frost"></div>
+  <div id="cold-banner">⚠ ENGINE COLD — OUT OF COAL · PRODUCTION −50%</div>
+  <div id="modal" class="modal"><div id="modal-card" class="modal-card"></div></div>
+  <div id="buffs"></div>
+  <div id="toasts"></div>
+  <div id="floaters"></div>
+</div>
+
+<script src="l10n.js"></script>
+<script src="lang/cs-common.js"></script>
+<script src="lang/cs-data.js"></script>
+<script src="lang/cs-game1.js"></script>
+<script src="lang/cs-game2.js"></script>
+<script src="lang/cs-game3.js"></script>
+<script src="lang/cs-meta.js"></script>
+<script src="lang/cs-live.js"></script>
+<script src="lang/cs-market.js"></script>
+<script src="lang/cs-endgame.js"></script>
+<script src="lang/cs-frontier.js"></script>
+<script src="lang/cs-extra.js"></script>
+<script src="emoji.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="map.js"></script>
+<script src="game.js"></script>
+<script src="meta-core.js"></script>
+<script src="meta-live.js"></script>
+<script src="live.js"></script>
+<script src="world.js"></script>
+<script src="auction.js"></script>
+<script src="endgame.js"></script>
+<script src="mastery.js"></script>
+<script src="clans.js"></script>
+<script src="frontier.js"></script>
+<script src="bastion.js"></script>
+<script src="guide.js"></script>
+<script src="tutorial.js"></script>
+<script src="sfx.js"></script>
+</body>
+</html>

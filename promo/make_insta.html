@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>FROSTLINE — Instagram posts</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 16px; background: #0b1a3a; color: #dbe9ff; font-family: Fredoka, sans-serif; }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  canvas { max-width: 300px; height: auto; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<h1>FROSTLINE: LAST BASTION — launch posts for Instagram (change the texts in POSTS and reload)</h1>
+<div class="grid" id="grid"></div>
+<script>
+'use strict';
+/* Each post: art file, headline lines (hi = index of the yellow line), text under it, button label, small line under the button. */
+const POSTS = {
+  kod: { art: 'art/insta_ticket.jpg', fy: 0.62, h: ['CHCEŠ HRÁT?'], hi: 0, s: 'Napiš do komentáře HRA a pošleme ti unikátní kód do hry.', cta: 'NAPIŠ „HRA“ ↓', foot: 'Kódů je omezený počet.' },
+  klan: { art: 'art/insta_clan.jpg', fy: 0.62, h: ['S KÝM BUDEŠ', 'V KLANU?'], hi: 1, s: 'Označ v komentářích kámoše, se kterými přežiješ zimu.', cta: 'OZNAČ PARŤÁKY ↓', foot: 'Klan až pro 20 velitelů.' },
+};
+const FORMATS = { feed: { w: 1080, h: 1350 }, story: { w: 1080, h: 1920 } };
+const load = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+const F = (w, px) => w + ' ' + px + 'px Fredoka, sans-serif';
+function cover(ctx, im, W, H, fx, fy) {
+  const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+  ctx.drawImage(im, Math.min(0, Math.max(W - w, W / 2 - w * fx)), Math.min(0, Math.max(H - h, H / 2 - h * fy)), w, h);
+}
+function outlined(ctx, txt, x, y, px, fill, lw) {
+  ctx.font = F(700, px); ctx.lineJoin = 'round'; ctx.lineWidth = lw || px * 0.2; ctx.strokeStyle = '#081430';
+  ctx.shadowColor = 'rgba(2,8,28,.75)'; ctx.shadowBlur = px * 0.25; ctx.shadowOffsetY = px * 0.08; ctx.strokeText(txt, x, y);
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; ctx.fillStyle = fill; ctx.fillText(txt, x, y);
+}
+function fit(ctx, lines, px, maxW) { for (;;) { ctx.font = F(700, px); if (Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) <= maxW || px < 20) return px; px -= 2; } }
+function wrap(ctx, txt, x, y, maxW, lh) {
+  const words = txt.split(' '); let line = '', n = 0;
+  words.forEach(w => { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.strokeText(line, x, y); ctx.fillText(line, x, y); y += lh; n++; line = w; } else line = t; });
+  if (line) { ctx.strokeText(line, x, y); ctx.fillText(line, x, y); n++; }
+  return n;
+}
+function pill(ctx, txt, cx, y, px) {
+  ctx.font = F(700, px); const w = ctx.measureText(txt).width + px * 1.9, h = px * 1.9, x = cx - w / 2, r = h / 2;
+  ctx.fillStyle = '#7a4a00'; ctx.beginPath(); ctx.roundRect(x, y + h * 0.13, w, h, r); ctx.fill();
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#fff08a'); g.addColorStop(1, '#f5a70a');
+  ctx.fillStyle = g; ctx.strokeStyle = '#5a3600'; ctx.lineWidth = px * 0.09; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.roundRect(x + r * 0.5, y + h * 0.1, w - r, h * 0.22, h * 0.11); ctx.fill();
+  ctx.fillStyle = '#3a2400'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, cx, y + h * 0.54); ctx.textBaseline = 'alphabetic';
+  return h;
+}
+function logo(ctx, x, y, px) {
+  ctx.textAlign = 'center'; ctx.save(); ctx.letterSpacing = (px * 0.14) + 'px'; outlined(ctx, '❄ FROSTLINE', x, y, px, '#9fe3ff', px * 0.22);
+  ctx.font = F(600, px * 0.46); ctx.letterSpacing = (px * 0.2) + 'px'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#081430'; ctx.lineWidth = px * 0.12;
+  ctx.strokeText('LAST BASTION', x, y + px * 0.62); ctx.fillText('LAST BASTION', x, y + px * 0.62); ctx.restore();
+}
+function draw(cv, p, fmt, im) {
+  const f = FORMATS[fmt], W = cv.width = f.w, H = cv.height = f.h, ctx = cv.getContext('2d'), story = fmt === 'story', top = story ? 250 : 0;
+  cover(ctx, im, W, H, 0.5, story ? 0.5 : p.fy);
+  let g = ctx.createLinearGradient(0, 0, 0, H * 0.55); g.addColorStop(0, 'rgba(6,14,38,.96)'); g.addColorStop(0.62, 'rgba(6,14,38,.62)'); g.addColorStop(1, 'rgba(6,14,38,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.55);
+  g = ctx.createLinearGradient(0, H * 0.68, 0, H); g.addColorStop(0, 'rgba(6,14,38,0)'); g.addColorStop(1, 'rgba(6,14,38,.92)'); ctx.fillStyle = g; ctx.fillRect(0, H * 0.68, W, H * 0.32);
+  logo(ctx, W / 2, top + 96, 54);
+  const px = fit(ctx, p.h, 128, W * 0.9); let y = top + 262;
+  p.h.forEach((l, i) => { ctx.textAlign = 'center'; outlined(ctx, l, W / 2, y, px, i === p.hi ? '#ffd24a' : '#ffffff'); y += px * 1.06; });
+  ctx.font = F(600, 46); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#081430'; ctx.lineWidth = 9; ctx.fillStyle = '#eef4ff';
+  wrap(ctx, p.s, W / 2, y - px * 0.34 + 26, W * 0.86, 56);
+  const by = story ? H - 440 : H - 210, bh = pill(ctx, p.cta, W / 2, by, 56);
+  ctx.font = F(500, 32); ctx.textAlign = 'center'; ctx.strokeStyle = '#081430'; ctx.lineWidth = 7; ctx.fillStyle = '#cfe1ff'; ctx.strokeText(p.foot, W / 2, by + bh + 58); ctx.fillText(p.foot, W / 2, by + bh + 58);
+}
+async function makeAll(save) {
+  await Promise.all([document.fonts.load(F(700, 80)), document.fonts.load(F(600, 40)), document.fonts.load(F(500, 40))]);
+  const grid = document.getElementById('grid'); grid.innerHTML = ''; const out = [];
+  for (const k of Object.keys(POSTS)) { const im = await load(POSTS[k].art); for (const fmt of Object.keys(FORMATS)) {
+    const cv = document.createElement('canvas'); cv.title = k + ' · ' + fmt; draw(cv, POSTS[k], fmt, im); grid.appendChild(cv);
+    if (save) { const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.92)), name = 'insta_' + k + '_' + fmt + '.jpg'; const res = await fetch('http://127.0.0.1:8643/' + name, { method: 'POST', body: blob }); out.push(name + ' ' + res.status); }
+  } }
+  return out;
+}
+makeAll(false);
+</script>
+</body>
+</html>
