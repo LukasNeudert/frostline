@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — first-session guide and progressive feature unlocks.
+/* THE LAST STOKER — first-session guide and progressive feature unlocks.
    A small coach bubble walks a new commander through the core loop; the bigger systems
    (map, tech, overview, codex, clan) appear one by one instead of all at once. Old saves skip all of it. */
 (function () {

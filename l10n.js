@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — language layer.
+/* THE LAST STOKER — language layer.
    The game code writes English. When another language is active, every piece of text is translated on its way to the screen:
    DOM text nodes (hooked from emoji.js, before icons are swapped in), title / placeholder attributes, and canvas text.
    Dictionaries live in lang/<code>-*.js and call L10n.add({ 'English text': 'translation', ... }).

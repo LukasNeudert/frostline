@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — the long game.
+/* THE LAST STOKER — the long game.
    - ruined cities: push-your-luck scavenging for old-world parts (medicine, tools, spares, wire, seals)
    - locomotive hull tiers bought with those parts (snow plow, rotary blower, juggernaut hull)
    - the Campaign: an endless chain of chapters, each with a travel order on the World Map plus rotating goals */

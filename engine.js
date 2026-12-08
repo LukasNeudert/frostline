@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — procedural canvas engine (scene, train, portraits) */
+/* THE LAST STOKER — procedural canvas engine (scene, train, portraits) */
 window.Engine = (function () {
   const TAU = Math.PI * 2;
   const FONT = "'Fredoka', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif";

@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — static game data & balance formulas */
+/* THE LAST STOKER — static game data & balance formulas */
 window.DATA = (function () {
   const r5 = n => Math.max(5, Math.round(n / 5) * 5);
   const pct = v => '+' + Math.round(v * 100) + '%';

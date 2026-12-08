@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — the guide.
+/* THE LAST STOKER — the guide.
    The first time a screen of the later systems is opened it shows a short card: what this is, and what to do first.
    When a new part of the hub unlocks during play, the player is told once. */
 (function () {

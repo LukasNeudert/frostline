@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — sound. Everything is synthesized with WebAudio (no audio files):
+/* THE LAST STOKER — sound. Everything is synthesized with WebAudio (no audio files):
    short effects for actions, and a quiet soundtrack: train rumble, a slow pad and a sparse bell melody that picks up during battles. One mute toggle, remembered. */
 window.Sfx = (function () {
   const KEY = 'frostline.sound';

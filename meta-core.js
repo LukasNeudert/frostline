@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — meta layer, part 1:
+/* THE LAST STOKER — meta layer, part 1:
    Commander profile hub, lifetime stats, inventory items, achievements with titles, and the codex.
    Talks to the game only through window.FL (see the bottom of game.js). */
 (function () {

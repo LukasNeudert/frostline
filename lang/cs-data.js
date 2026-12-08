@@ -361,7 +361,6 @@ L10n.add({
   'achievements, titles and your collection': 'úspěchy, tituly a tvoje sbírka',
 
   /* ---------- index.html ---------- */
-  'LAST BASTION': 'POSLEDNÍ BAŠTA',
   'Commander profile, inventory, pass, clan and achievements': 'Profil velitele, batoh, průkaz, klan a úspěchy',
   'Total Combat Power — wagons + squad heroes': 'Celková bojová síla — vagony + hrdinové týmu',
   'Coal — fuel for the locomotive': 'Uhlí — palivo pro lokomotivu',

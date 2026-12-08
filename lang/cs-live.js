@@ -128,7 +128,7 @@ L10n.add({
   'Hit': 'Přepaden',
   'AMBUSH': 'PŘEPADNOUT',
   'MAILBOX': 'SCHRÁNKA',
-  'Frostline HQ': 'Velitelství Frostline',
+  'Stoker HQ': 'Velitelství topičů',
   'Welcome aboard, Commander. A little something to keep the boiler warm.': 'Vítej na palubě, veliteli. Tady je maličkost, ať kotel nevychladne.',
   'A gift from the operations team. Sorry for any trouble on the line.': 'Dárek od provozního týmu. Omlouváme se za potíže na trati.',
   'CLAIM': 'VYZVEDNOUT',

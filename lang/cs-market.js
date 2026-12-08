@@ -92,7 +92,7 @@ L10n.add({
 
   /* ===== lot card ===== */
   'seller {}': 'prodejce {}',
-  'Frostline HQ': 'Velitelství Frostline',
+  'Stoker HQ': 'Velitelství topičů',
   'Top bid': 'Nejvyšší příhoz',
   'Opens at': 'Vyvolávací cena',
   '{n} bid': '{n} příhoz',
@@ -157,7 +157,7 @@ L10n.add({
   'Wagon level': 'Úroveň vagonu',
   'price (auto)': 'cena (auto)',
   'ADD LOT': 'PŘIDAT POLOŽKU',
-  'appears in every rotation as a Frostline HQ lot': 'v každé rotaci jako položka Velitelství Frostline',
+  'appears in every rotation as a Stoker HQ lot': 'v každé rotaci jako položka Velitelství topičů',
   'REMOVE': 'ODEBRAT',
   'No custom lots. Add one and it joins the current rotation at once.': 'Žádné vlastní položky. Přidej nějakou a hned se zařadí do aktuální rotace.',
 

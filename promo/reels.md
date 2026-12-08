@@ -1,4 +1,4 @@
-# FROSTLINE: LAST BASTION — scénáře reels
+# THE LAST STOKER — scénáře reels
 
 Formát všech tří: 9:16, 1080 × 1920, 15–18 s, titulky vypálené v obraze (většina lidí kouká bez zvuku).
 První 2 vteřiny rozhodují — každý reel začíná háčkem, ne logem. Logo a „HRAJ ZDARMA“ až na konci.
@@ -21,11 +21,11 @@ Háček: lidé milují srovnání začátku a konce. Jedna myšlenka: z ničeho 
 | 5–8 s | HRA — rychlý střih: stavba Dílny, Střelecké věže, Kasáren (3 stavby po 1 s) | **DEN 3: už to někam jede** / DAY 3: now we're rolling |
 | 8–11 s | HRA — přehled vlaku, oddálení na celý dlouhý vlak s Juggernaut vagonem | **DEN 30: pojízdná pevnost** / DAY 30: a rolling fortress |
 | 11–14 s | ART `days_tall` — spodní polovina, zlatomodrý obr, nájezd kamery, světlomety | **A to je teprve začátek.** / And that's just the start. |
-| 14–16 s | ART `train_tall` + logo + tlačítko | **FROSTLINE · HRAJ ZDARMA** / PLAY FREE |
+| 14–16 s | ART `train_tall` + logo + tlačítko | **THE LAST STOKER · HRAJ ZDARMA** / PLAY FREE |
 
 Zvuk: tikot → s každým střihem úder kovadliny → na konci píšťala lokomotivy.
 Popisek: „Den 1: tři vagony a prázdná spižírna. Den 30: tohle. 🚂❄️ Jak daleko dojedeš ty?“
-Hashtagy: #frostline #mobilnihry #strategie #idlegame #postapo #vlaky
+Hashtagy: #thelaststoker #mobilnihry #strategie #idlegame #postapo #vlaky
 
 ---
 
@@ -44,7 +44,7 @@ Háček: otázka na diváka = komentáře. Jedna myšlenka: vlak si stavíš po 
 
 Zvuk: cinknutí při každém vagonu, na fúzi hluboký úder.
 Popisek: „Skleník, věž, nebo kasino? Napiš do komentáře, co bys připojil jako první. 👇“
-Hashtagy: #frostline #basebuilding #mobilnihry #hry #budovatelska
+Hashtagy: #thelaststoker #basebuilding #mobilnihry #hry #budovatelska
 
 ---
 
@@ -63,7 +63,7 @@ Háček: konflikt a pomsta. Jedna myšlenka: ostatní hráči ti jdou po zásob�
 
 Zvuk: šum rádia → siréna → střelba v rytmu střihů → ticho → píšťala.
 Popisek: „Chtěl moje uhlí. Teď mi kope ocel ve vězeňském vagonu. ⛓️🚂“
-Hashtagy: #frostline #pvp #mobilnihry #strategie #postapo
+Hashtagy: #thelaststoker #pvp #mobilnihry #strategie #postapo
 
 ---
 

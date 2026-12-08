@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<title>FROSTLINE — Instagram posts</title>
+<title>The Last Stoker — Instagram posts</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   body { margin: 0; padding: 16px; background: #0b1a3a; color: #dbe9ff; font-family: Fredoka, sans-serif; }
@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<h1>FROSTLINE: LAST BASTION — launch posts for Instagram (change the texts in POSTS and reload)</h1>
+<h1>THE LAST STOKER — launch posts for Instagram (change the texts in POSTS and reload)</h1>
 <div class="grid" id="grid"></div>
 <script>
 'use strict';
@@ -49,10 +49,12 @@ function pill(ctx, txt, cx, y, px) {
   ctx.fillStyle = '#3a2400'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, cx, y + h * 0.54); ctx.textBaseline = 'alphabetic';
   return h;
 }
-function logo(ctx, x, y, px) {
-  ctx.textAlign = 'center'; ctx.save(); ctx.letterSpacing = (px * 0.14) + 'px'; outlined(ctx, '❄ FROSTLINE', x, y, px, '#9fe3ff', px * 0.22);
-  ctx.font = F(600, px * 0.46); ctx.letterSpacing = (px * 0.2) + 'px'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#081430'; ctx.lineWidth = px * 0.12;
-  ctx.strokeText('LAST BASTION', x, y + px * 0.62); ctx.fillText('LAST BASTION', x, y + px * 0.62); ctx.restore();
+function logo(ctx, x, y, px, align) {
+  ctx.textAlign = align || 'center'; ctx.save(); ctx.letterSpacing = (px * 0.1) + 'px';
+  outlined(ctx, 'THE LAST STOKER', x, y, px, '#9fe3ff', px * 0.22);
+  ctx.font = F(600, px * 0.42); ctx.letterSpacing = (px * 0.2) + 'px'; ctx.fillStyle = '#ffd24a'; ctx.strokeStyle = '#081430'; ctx.lineWidth = px * 0.12;
+  ctx.strokeText('KEEP THE FIRE ALIVE', x, y + px * 0.6); ctx.fillText('KEEP THE FIRE ALIVE', x, y + px * 0.6);
+  ctx.restore();
 }
 function draw(cv, p, fmt, im) {
   const f = FORMATS[fmt], W = cv.width = f.w, H = cv.height = f.h, ctx = cv.getContext('2d'), story = fmt === 'story', top = story ? 250 : 0;

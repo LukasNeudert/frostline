@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — the frontier.
+/* THE LAST STOKER — the frontier.
    - Metro: a roguelike crawl through eight stations per line. Pick a door, keep your wounds, bank or lose the loot
    - Mercenaries: hire guns for a few battles, or rent your idle heroes out on contracts
    - Extractors: oil fields and geothermal wells on every continent — capture, upgrade, garrison, defend */

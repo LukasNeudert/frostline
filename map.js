@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — Global Rail Network.
+/* THE LAST STOKER — Global Rail Network.
    A 3000 x 1800 virtual world with a pan / zoom camera, a branching rail graph (36 nodes, junctions, gated tunnels,
    secret dead-end spurs, boss-guarded intercontinental bridges), path-finding and the canvas renderer + minimap.
    Node coordinates are normalized (0..1) on the world artwork. */

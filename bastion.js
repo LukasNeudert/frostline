@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — the home front.
+/* THE LAST STOKER — the home front.
    - Fortress: a permanent base with three districts and eight buildings (30 levels each), sieges and repairs
    - Fusion Bay: rebuild a Lv 10+ wagon as a double-deck Juggernaut car
    - Master Workshop: forging ranks and a maker's mark stamped on every Legendary piece (it travels through the Auction)

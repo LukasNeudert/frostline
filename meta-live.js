@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — meta layer, part 2: the 30-day Survival Pass and the Clan Headquarters
+/* THE LAST STOKER — meta layer, part 2: the 30-day Survival Pass and the Clan Headquarters
    (vault, clan tech, daily clan boss, clan shop). Clanmates are simulated; nothing here talks to a server. */
 (function () {
   const FL = window.FL, X = window.FLMeta, { D, $, now, fmt, toast, shake, clamp } = FL;

@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<title>FROSTLINE — banner maker</title>
+<title>The Last Stoker — banner maker</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   body { margin: 0; padding: 16px; background: #0b1a3a; color: #dbe9ff; font-family: Fredoka, sans-serif; }
@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<h1>FROSTLINE: LAST BASTION — promo banners (open this page through the game's local server to rebuild them)</h1>
+<h1>THE LAST STOKER — promo banners (open this page through the game's local server to rebuild them)</h1>
 <div class="grid" id="grid"></div>
 <script>
 'use strict';
@@ -64,11 +64,10 @@ function pill(ctx, txt, cx, y, px) {
   return h;
 }
 function logo(ctx, x, y, px, align) {
-  ctx.textAlign = align; ctx.font = F(700, px);
-  ctx.save(); ctx.letterSpacing = (px * 0.14) + 'px';
-  outlined(ctx, '❄ FROSTLINE', x, y, px, '#9fe3ff', px * 0.22);
-  ctx.font = F(600, px * 0.46); ctx.letterSpacing = (px * 0.2) + 'px'; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#081430'; ctx.lineWidth = px * 0.12;
-  ctx.strokeText('LAST BASTION', x, y + px * 0.62); ctx.fillText('LAST BASTION', x, y + px * 0.62);
+  ctx.textAlign = align || 'center'; ctx.save(); ctx.letterSpacing = (px * 0.1) + 'px';
+  outlined(ctx, 'THE LAST STOKER', x, y, px, '#9fe3ff', px * 0.22);
+  ctx.font = F(600, px * 0.42); ctx.letterSpacing = (px * 0.2) + 'px'; ctx.fillStyle = '#ffd24a'; ctx.strokeStyle = '#081430'; ctx.lineWidth = px * 0.12;
+  ctx.strokeText('KEEP THE FIRE ALIVE', x, y + px * 0.6); ctx.fillText('KEEP THE FIRE ALIVE', x, y + px * 0.6);
   ctx.restore();
 }
 function draw(cv, kind, fmt, lang, art) {

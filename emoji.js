@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — icon layer.
+/* THE LAST STOKER — icon layer.
    Game code writes emoji in its strings; this file swaps every one of them for a painted icon from assets/icons/
    as soon as it reaches the DOM (MutationObserver), and hands the same images to the canvas renderers. */
 window.Emo = (function () {

@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — the living world.
+/* THE LAST STOKER — the living world.
    - hourly server-style events (and the multipliers they apply through FLMeta.mults)
    - "Voice of the Wasteland" radio: reacts to what really happens plus gossip from the (simulated) server
    - rail radar: ambush rival trains, and get ambushed yourself
@@ -110,7 +110,7 @@
     m.live = Object.assign({ forced: {}, off: {}, log: [], mail: [], banned: {}, priceK: 1, phantom: {}, warned: 0, lastSlot: 0, gossipAt: 0, nextAmbush: now() + 6 * 60000, inc: null, admQ: '' }, m.live || {});
     D.SHOP.forEach(s => { if (s.base == null) s.base = s.gems; s.gems = Math.max(1, Math.round(s.base * m.live.priceK)); });
     m.live.inc = null; m.live.gossipAt = now() + 8000;
-    if (!m.live.mail.length && !m.live.welcomed) { m.live.welcomed = 1; m.live.mail.push({ id: now(), from: 'Frostline HQ', text: 'Welcome aboard, Commander. A little something to keep the boiler warm.', gems: 100 }); }
+    if (!m.live.mail.length && !m.live.welcomed) { m.live.welcomed = 1; m.live.mail.push({ id: now(), from: 'Stoker HQ', text: 'Welcome aboard, Commander. A little something to keep the boiler warm.', gems: 100 }); }
     setTimeout(() => { const e = EVENTS.find(x => active(x.id)); broadcast(e ? e.on : 'This is the Voice of the Wasteland, broadcasting to every boiler still burning. Stay warm, stay moving.'); }, 2500);
   });
   FL.hooks.emit.push((type) => {

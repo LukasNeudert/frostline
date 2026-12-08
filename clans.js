@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — clans.
+/* THE LAST STOKER — clans.
    Found a clan (costs Gems), run it (join mode, minimum power, motto, promote / kick, invites, join requests),
    or browse the clan directory, search it, join open clans and apply to the others.
    Every other commander and clan is simulated on this device; there is no server behind this build. */

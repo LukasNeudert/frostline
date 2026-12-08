@@ -13,13 +13,13 @@ Chceš být mezi prvními, kdo si ji zahraje?
 
 Kódů je omezený počet, takže neváhej.
 
-#frostline #mobilnihry #novahra #strategie #postapo #ceskahra #hry
+#thelaststoker #mobilnihry #novahra #strategie #postapo #ceskahra #hry
 
 **První komentář (připni ho):**
 Kódy posíláme postupně do zpráv. Sleduj nás, ať ti zpráva nespadne do žádostí. 📩
 
 **Odpověď do zpráv (šablona):**
-Ahoj! Tady je tvůj kód do FROSTLINE: **XXXX-XXXX** 🚂
+Ahoj! Tady je tvůj kód do hry The Last Stoker: **XXXX-XXXX** 🚂
 Hraj tady: [odkaz]
 Kód zadej v Profilu. Dostaneš za něj startovní balíček. Ať ti kotel nevyhasne!
 
@@ -31,14 +31,14 @@ Kód zadej v Profilu. Dostaneš za něj startovní balíček. Ať ti kotel nevyh
 
 Sám zimu nepřežiješ. 🐺
 
-Ve FROSTLINE si založíš klan až pro 20 velitelů — společný trezor, klanový boss každý den a žebříček klanů.
+V The Last Stoker si založíš klan až pro 20 velitelů — společný trezor, klanový boss každý den a žebříček klanů.
 
 S kým do toho půjdeš?
 👉 Označ v komentářích kámoše, se kterými bys chtěl být v klanu.
 
 Kdo označí nejvíc lidí, dostane kód mezi prvními.
 
-#frostline #klan #mobilnihry #hrajemespolu #strategie #postapo
+#thelaststoker #klan #mobilnihry #hrajemespolu #strategie #postapo
 
 ---
 

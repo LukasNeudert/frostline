@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — endgame.
+/* THE LAST STOKER — endgame.
    - Descent to the Core: 1 000 floors in ten zones, a guardian every 10th floor, twin guardians every 50th
    - Frost Run: endless distance mode, the temperature falls to absolute zero; weekly distance ladder
    - New World: prestige. The train is rebuilt as the next Mark, Icebreaker Medals buy permanent perks

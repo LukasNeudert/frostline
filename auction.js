@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — Black Market & Auction House.
+/* THE LAST STOKER — Black Market & Auction House.
    New lots every 6 hours: whole wagons, forged gear, old-world parts, blueprints, specialists, hero shards.
    Classic bidding (rivals bid back, last-minute bids extend the clock) or Buy Now; you can list your own goods.
    Every sale pays a tax (10% by default) and every price must stay inside the item's market band.
@@ -69,7 +69,7 @@
   function makeLot(it, r, start0, custom, price) {
     const i = info(it), ref = price || i.ref, start = Math.max(1, Math.round(ref * (custom ? 0.6 : 0.5 + r() * 0.25)));
     return { id: Math.floor(r() * 1e9).toString(36), item: it, ref, start, buy: Math.round(ref * (1.35 + r() * 0.25)), bid: 0, bids: 0, top: null, mine: 0, nextRival: 0, done: null,
-      cap: Math.round(ref * (0.8 + r() * 0.55)), seller: custom ? 'Frostline HQ' : SELLERS[Math.floor(r() * SELLERS.length)], opensAt: start0, endsAt: start0 + ROT * (0.62 + r() * 0.38), custom: !!custom };
+      cap: Math.round(ref * (0.8 + r() * 0.55)), seller: custom ? 'Stoker HQ' : SELLERS[Math.floor(r() * SELLERS.length)], opensAt: start0, endsAt: start0 + ROT * (0.62 + r() * 0.38), custom: !!custom };
   }
   function rotate(force) {
     const a = A(), key = Math.floor(now() / ROT);
@@ -228,7 +228,7 @@
       '<input id="adm-auc-lv" class="name-input" style="flex:0 0 90px;min-width:0" type="number" min="1" max="30" value="' + ad.lv + '" title="Wagon level">' +
       '<input id="adm-auc-price" class="name-input" style="flex:0 0 120px;min-width:0" type="number" min="0" value="' + (ad.price || '') + '" placeholder="💎 price (auto)">' +
       '<button class="btn sm green" data-action="auc-add">ADD LOT</button></div>' +
-      (a.custom.length ? a.custom.map((c, i) => { const inf = info(c.item); return '<div class="live-row"><span class="lv-ico">' + inf.ico + '</span><div class="flex-1 min-w-0"><b>' + inf.name + '</b><div class="h-note">Market value 💎 ' + fmt(c.price || inf.ref) + ' · appears in every rotation as a Frostline HQ lot</div></div><button class="btn sm ghost" data-action="auc-del" data-i="' + i + '">REMOVE</button></div>'; }).join('') : '<div class="h-note" style="padding:2px">No custom lots. Add one and it joins the current rotation at once.</div>');
+      (a.custom.length ? a.custom.map((c, i) => { const inf = info(c.item); return '<div class="live-row"><span class="lv-ico">' + inf.ico + '</span><div class="flex-1 min-w-0"><b>' + inf.name + '</b><div class="h-note">Market value 💎 ' + fmt(c.price || inf.ref) + ' · appears in every rotation as a Stoker HQ lot</div></div><button class="btn sm ghost" data-action="auc-del" data-i="' + i + '">REMOVE</button></div>'; }).join('') : '<div class="h-note" style="padding:2px">No custom lots. Add one and it joins the current rotation at once.</div>');
   }
 
   FL.hooks.boot.push(() => {

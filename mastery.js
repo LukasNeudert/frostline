@@ -1,5 +1,5 @@
 'use strict';
-/* FROSTLINE: LAST BASTION — hero mastery.
+/* THE LAST STOKER — hero mastery.
    - Awakening: six ranks per hero, paid with Core Crystals and shards
    - Talents: three branches of ten nodes for every hero (30 nodes each)
    - Relics: found in the Descent and the Metro, levelled with Core Crystals, worn by heroes
