@@ -1,0 +1,25 @@
+/* THE LAST STOKER — service worker: the game opens instantly the second time and works without signal.
+   Pages are fetched fresh when online (so updates arrive at once); scripts, styles and pictures come from the cache
+   and are refreshed in the background. Files carry ?v= versions, so a new release never mixes with an old one. */
+const CACHE = 'stoker-v1';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'assets/icon-192.png']).catch(() => {}))); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return r; }).catch(() => caches.match('index.html')));
+    return;
+  }
+  e.respondWith(caches.open(CACHE).then(c => c.match(req).then(hit => {
+    const net = fetch(req).then(r => {
+      if (r && r.ok) {
+        c.put(req, r.clone());
+        /* drop older ?v= copies of the same file so the cache never piles up */
+        if (url.search) c.keys().then(ks => ks.forEach(k => { const u = new URL(k.url); if (u.pathname === url.pathname && u.search !== url.search) c.delete(k); }));
+      }
+      return r;
+    }).catch(() => hit);
+    return hit || net;
+  })));
+});

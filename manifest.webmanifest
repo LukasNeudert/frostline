@@ -1,7 +1,7 @@
 {
   "name": "The Last Stoker",
   "short_name": "Last Stoker",
-  "description": "Keep the last train of mankind running through the frozen wasteland.",
+  "description": "Poslední vlak lidstva projíždí zamrzlou pustinou. Idle hra: vylepšuj vagony, stav vrty, jezdi do nových regionů.",
   "lang": "cs",
   "start_url": "./",
   "scope": "./",
@@ -10,8 +10,25 @@
   "background_color": "#0b1a3a",
   "theme_color": "#0b1a3a",
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "games"
   ]
 }

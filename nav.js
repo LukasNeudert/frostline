@@ -68,7 +68,8 @@
       ['overview-open', '📋', 'Train Overview', 'The whole economy'], ['more-hub', '🎒', 'Backpack', 'Your items', 'inventory'],
       ['live-open', '📡', 'Events', 'Bonuses every hour'], ['end-open', '⛏️', 'Descent', 'A thousand floors deep'],
       ['profile-open', '👤', 'Profile', 'Name, legends, codes'], ['mute', '🔊', 'Sound', 'On / off'],
-    ];
+    ].concat(window.FLApp && window.FLApp.standalone() ? [] : [['app-install', '📲', 'Add to phone', 'Play it as an app']]).concat([
+    ]);
     return '<button class="x-btn close" data-action="modal-close">✕</button><h2>☰ MORE</h2><div class="more-grid">' +
       tiles.map(t => '<button class="more-tile" data-action="' + t[0] + '"' + (t[4] ? ' data-v="' + t[4] + '"' : '') + '><span class="mt-ico">' + t[1] + '</span><b>' + t[2] + '</b><small>' + t[3] + '</small></button>').join('') + '</div>';
   }

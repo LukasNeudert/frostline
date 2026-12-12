@@ -186,6 +186,13 @@ L10n.add({
   'Train Overview': 'Přehled vlaku', 'The whole economy': 'Celá ekonomika', 'Backpack': 'Batoh', 'Your items': 'Tvoje předměty', 'Events': 'Eventy', 'Bonuses every hour': 'Bonusy každou hodinu', 'Descent': 'Sestup', 'A thousand floors deep': 'Tisíc pater do hloubky',
   'Name, legends, codes': 'Jméno, legendy, kódy', 'Sound': 'Zvuk', 'On / off': 'Zap / vyp',
   'Reach region {n}': 'Dojeď do regionu {n}',
+  /* app on the home screen */
+  'Add to phone': 'Do telefonu', 'Play it as an app': 'Hraj jako aplikaci', '📲 THE GAME AS AN APP': '📲 HRA JAKO APLIKACE',
+  'Put The Last Stoker on your home screen: full screen, starts in a second, works even without signal.': 'Dej si The Last Stoker na plochu telefonu: celá obrazovka, naběhne za vteřinu a funguje i bez signálu.',
+  'In Safari tap the Share button ⬆️': 'V Safari ťukni na tlačítko Sdílet ⬆️', 'Choose “Add to Home Screen” ➕': 'Vyber „Přidat na plochu“ ➕', 'Tap “Add” — done!': 'Ťukni na „Přidat“ — hotovo!',
+  'Open the browser menu ⋮': 'Otevři menu prohlížeče ⋮', 'Choose “Install app” or “Add to Home screen”': 'Vyber „Instalovat aplikaci“ nebo „Přidat na plochu“', 'Confirm — done!': 'Potvrď — hotovo!',
+  '📲 INSTALL NOW': '📲 INSTALOVAT', 'GOT IT': 'ROZUMÍM', '📲 You are already playing the app': '📲 Už hraješ v aplikaci', '📲 The Last Stoker is on your home screen!': '📲 The Last Stoker máš na ploše!',
+
   'Ends in': 'Končí za', '{n} d {n} h': '{n} d {n} h', '💎 {n}': '💎 {n}', '⭐ {n}': '⭐ {n}',
 
   /* star workshop, weekly event, offers */
