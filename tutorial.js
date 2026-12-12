@@ -7,17 +7,13 @@
   const $ = FL.$, S = () => FL.S, T = () => S().meta.tut;
   const STEPS = [
     { on: 'upgrade', text: 'Welcome aboard, Commander! Tap the <b>Greenhouse</b> wagon and press <b>UPGRADE</b> — more food for the crew.' },
-    { on: 'sfx:claim', sel: '#quest .claim', text: 'Quest complete. Press <b>CLAIM</b> in the Daily Quest panel for gems.' },
+    { on: 'sfx:claim', sel: '.live-chip[data-action="quest-claim"]', text: 'Quest complete. Tap the golden <b>📋 Claim</b> chip at the top for gems.' },
     { on: 'raidWin', sel: '#raid-btn', text: 'Raiders on the line! Press <b>EXPEDITION / RAID</b> and win a battle. Tap glowing portraits to fire Ultimates.' },
-    { on: 'chest', sel: '#chest', text: 'Free supplies arrive on a timer. Open the <b>Supply Chest</b> when it glows.' },
+    { on: 'chest', sel: '.live-chip[data-action="chest"]', text: 'Free supplies arrive on a timer. Tap the <b>🎁 Chest</b> chip at the top when it is ready.' },
     { on: 'build', text: 'Grow the train: tap <b>+ ADD WAGON</b> behind the last car and build something new.' },
-    { on: 'heroLevel', sel: '#heroes .hero-card', text: 'Battles give hero shards. Tap a <b>hero</b> below and press <b>LEVEL UP</b>.' },
+    { on: 'heroLevel', sel: '#navbar [data-action="nav-soldiers"]', text: 'Battles make your soldiers stronger. Open <b>SOLDIERS</b> below and press <b>LEVEL UP</b>.' },
   ];
-  const FEATS = [
-    { k: 'map', sel: '[data-action="map-open"]', name: 'World Map', hint: 'travel the Global Rail Network', ok: s => s.stage >= 2 },
-    { k: 'tech', sel: '[data-action="tech-open"]', name: 'Tech Research', hint: 'permanent upgrades in three branches', ok: s => s.stage >= 3 || FL.wLvl('lab') > 0 },
-    { k: 'overview', sel: '[data-action="overview-open"]', name: 'Train Overview', hint: 'the whole economy on one screen', ok: s => s.wagons.length >= 4 },
-    { k: 'codex', sel: '[data-action="codex-open"]', name: 'Codex', hint: 'achievements, titles and your collection', ok: s => s.stage >= 4 || T().done },
+  const FEATS = [ /* everything lives in the bottom bar now — no unlock gates */
   ];
   let box = null, shownStep = -2, glow = null;
 

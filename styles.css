@@ -1046,3 +1046,50 @@ select.name-input { appearance: auto; }
 /* the campaign lives in the World menu now — one button less on the main screen */
 .side-row .ov-btn.camp { display: none !important; }
 @media (max-width: 760px) and (orientation: portrait) { .side-row .ov-btn.end { grid-column: 1 / -1 !important; } }
+
+/* ===================== THE SIMPLE SHELL: bottom bar, calm main screen, list screens ===================== */
+:root { --nav-h: 62px; }
+#navbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 25; height: var(--nav-h); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); background: rgba(8, 18, 42, .94); border-top: 2px solid var(--line); }
+#navbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 12px; color: #b9cdf0; font-weight: 800; font-size: 11px; letter-spacing: .3px; }
+#navbar button .nb-ico { font-size: 22px; line-height: 1; } #navbar button .nb-ico img.emo { width: 26px; height: 26px; }
+#navbar button.on { color: #fff; background: #1f4f9e; box-shadow: inset 0 0 0 2px #7fe9ff; }
+#navbar .nb-dot { position: absolute; top: 4px; right: calc(50% - 22px); width: 11px; height: 11px; border-radius: 50%; background: #ff4a3c; border: 2px solid #0b1a3a; display: none; } #navbar .nb-dot.on { display: block; }
+body.shell #sidebar, body.shell #heroes, body.shell #radio, body.shell #mutiny-btn, body.shell #buffs, body.shell #chat { display: none !important; }
+body.shell #topbar .pill.power, body.shell #temp, body.shell #topbar .pill:has(#v-crew), body.shell #morale, body.shell #topbar .reset-btn { display: none !important; }
+body.shell #bottombar { bottom: var(--nav-h); justify-content: flex-end; }
+body.shell .drawer { bottom: calc(var(--nav-h) + 6px); }
+body.shell #toasts > *:not(:last-child) { display: none; }
+body.shell #live-bar { top: calc(var(--tb-bottom, 52px) + 6px); left: 8px; right: 8px; flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; }
+.live-chip.ready { border-color: #ffe169; color: #5a3400; background: linear-gradient(#ffe169, #e0a412); animation: routePulse 1.6s ease-in-out infinite; }
+.reg-chip { border-color: #7fe9ff; }
+/* list screens */
+.dr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 8px; font-size: 12.5px; color: #cfe1ff; }
+.dr-list, .sol-list, .reg-list { display: flex; flex-direction: column; gap: 7px; }
+.dr-row, .sol-row, .reg-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 13px; background: rgba(8, 18, 42, .75); border: 1.5px solid var(--line); }
+.dr-row.locked { border-style: dashed; opacity: .92; }
+.dr-ico, .reg-ico { font-size: 30px; width: 44px; text-align: center; flex: none; } .dr-ico img.emo, .reg-ico img.emo { width: 36px; height: 36px; }
+.dr-lv { font-size: 12px; color: #ffe169; margin-left: 4px; } .dr-inc { color: #8dffb0; font-weight: 800; font-size: 14px; }
+.dr-ms { height: 5px; margin-top: 4px; } .dr-ms i { background: linear-gradient(90deg, #ffc93c, #fff08a); }
+.dr-up { min-width: 108px; line-height: 1.15; } .dr-up small, .sol-row .btn small { font-size: 10.5px; font-weight: 700; opacity: .9; }
+.reg-row.here { border-color: #7fe9ff; background: rgba(31, 79, 158, .55); box-shadow: 0 0 14px -4px #7fe9ff; } .reg-row.done { opacity: .6; } .reg-row.far { opacity: .55; } .reg-row.next { border-color: #ffc93c; }
+.reg-meter { height: 7px; margin-top: 5px; } .reg-meter i { background: linear-gradient(90deg, #7fe9ff, #fff); }
+.sol-top { display: flex; gap: 8px; align-items: center; margin: 4px 0 10px; } .sol-top .btn.red { flex: 1; }
+.sol-ava { width: 52px; height: 52px; border-radius: 12px; overflow: hidden; flex: none; border: 2px solid var(--line); background: #14284f; } .sol-ava canvas { width: 100%; height: 100%; }
+.sol-row .btn { min-width: 104px; line-height: 1.15; } .sol-list { margin-bottom: 10px; }
+.more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+.more-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border-radius: 14px; background: rgba(8, 18, 42, .75); border: 1.5px solid var(--line); text-align: left; color: #fff; }
+.more-tile:hover { border-color: var(--line-hi); } .more-tile .mt-ico { font-size: 26px; } .more-tile .mt-ico img.emo { width: 30px; height: 30px; } .more-tile b { font-size: 14px; } .more-tile small { font-size: 11px; color: #b9cdf0; }
+@media (max-width: 760px) and (orientation: portrait) {
+  body.shell #bottombar { padding: 0 8px 6px; }
+  body.shell #raid-btn { height: 58px; }
+  body.shell #live-bar { flex-wrap: wrap; overflow: visible; top: calc(var(--tb-bottom, 80px) + 6px); }
+  body.shell #coach { top: 34%; }
+}
+@media (max-height: 520px) and (orientation: landscape) { :root { --nav-h: 50px; } #navbar button .nb-ico { font-size: 18px; } #navbar .nb-t { font-size: 10px; } }
+
+#navbar .nb-loco { width: 40px; height: 24px; object-fit: contain; }
+
+/* windows stop above the bottom bar, so you can always switch places */
+body.shell .modal { bottom: var(--nav-h); }
+body.shell .modal-card { max-height: calc(100% - 16px); }
+@media (max-width: 760px), (max-height: 520px) { body.shell .modal-card, body.shell .modal-card.wide, body.shell .modal-card.xwide { max-height: 100%; } body.shell .modal-card.hub { height: 100%; } }

@@ -176,7 +176,7 @@
     if (w.goal && w.goal.travel && !w.goal.visited && S().map.pos === w.goal.travel && !S().map.travel) { w.goal.visited = true; toast('📜 Travel order complete: arrived at ' + WM.node(w.goal.travel).name, 'good'); FL.emit('sfx:claim'); }
     const dot = $('#camp-dot'); if (dot) dot.classList.toggle('on', !!worldBadge());
   });
-  X.TABS.splice(1, 0, { id: 'world', icon: '📜', name: 'Campaign & Depot', html: worldHTML, badge: worldBadge });
+  X.TABS.splice(1, 0, { id: 'world', icon: '📜', name: 'Campaign & Depot', html: worldHTML, badge: () => 0, hide: () => true }); /* retired with the old world map */
   Object.assign(FL.ACTIONS, {
     'camp-open': () => X.openHub('world'), 'camp-claim': claim,
     'camp-map': () => { const id = W().goal && W().goal.travel; FL.closeModal(); FL.ACTIONS['map-open']({ dataset: {} }); if (id) { FL.ui.mapSel = id; const n = WM.node(id); WM.centerOn(n.x, n.y); WM.cam.follow = false; FL.renderMapCard(true); } },

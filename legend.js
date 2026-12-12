@@ -7,11 +7,12 @@
   const { $, fmt, toast } = FL;
   const S = () => FL.S, L = () => S().meta.legend, R = () => S().meta.route || { runs: 0, best: 0 };
   const best = () => Math.max(R().best || 0, S().stage);
+  const reg = () => (window.FLRegion ? window.FLRegion.at() : 0);
   const LEG = [
-    { id: 'mammoth', spr: 'engine_l1', img: 'assets/loco_l1.webp', n: 'Ember Mammoth', d: 'A heavy armoured engine with a lava-hot firebox and tusk plows.', fx: 'Food and Steel +25%', goal: 'Travel 3 New Lines', prog: () => [R().runs || 0, 3] },
+    { id: 'mammoth', spr: 'engine_l1', img: 'assets/loco_l1.webp', n: 'Ember Mammoth', d: 'A heavy armoured engine with a lava-hot firebox and tusk plows.', fx: 'Food and Steel +25%', goal: 'Reach region 2', prog: () => [reg() + 1, 2] },
     { id: 'dragon', spr: 'engine_l2', img: 'assets/loco_l2.webp', n: 'Polar Dragon', d: 'An icy engine with a snarling dragon-head plow and frost breath.', fx: 'Power +50%', goal: 'Reach stage 50', prog: () => [best(), 50] },
-    { id: 'cathedral', spr: 'engine_l3', img: 'assets/loco_l3.webp', n: 'Iron Cathedral', d: 'A two-storey fortress on rails with bell towers and stained glass.', fx: 'Embers from every New Line ×2', goal: 'Travel 10 New Lines', prog: () => [R().runs || 0, 10] },
-    { id: 'sun', spr: 'engine_l4', img: 'assets/loco_l4.webp', n: 'Last Sun', d: 'A golden engine carrying a miniature sun through the endless night.', fx: 'All production ×2', goal: 'Reach stage 100', prog: () => [best(), 100] },
+    { id: 'cathedral', spr: 'engine_l3', img: 'assets/loco_l3.webp', n: 'Iron Cathedral', d: 'A two-storey fortress on rails with bell towers and stained glass.', fx: 'Embers from every New Line ×2', goal: 'Reach region 4', prog: () => [reg() + 1, 4] },
+    { id: 'sun', spr: 'engine_l4', img: 'assets/loco_l4.webp', n: 'Last Sun', d: 'A golden engine carrying a miniature sun through the endless night.', fx: 'All production ×2', goal: 'Reach region 7', prog: () => [reg() + 1, 7] },
   ];
   const owned = id => !!(L() && L().own[id]);
   X.mults.push(k => {

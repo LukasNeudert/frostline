@@ -48,6 +48,7 @@
     FL.emit('newLine'); FL.emit('sfx:unlock'); FL.shake(true); FL.renderHeroBar(); FL.afterChange();
   }
   window.FLBarChips = (window.FLBarChips || []).concat([() => {
+    return ''; /* New Line is replaced by Regions */
     const r = S().meta && R(); if (!r) return '';
     const g = gainNow();
     if (!g && !r.embers) return '';
@@ -65,7 +66,7 @@
   });
   let sig = '', told = false;
   FL.hooks.hud.push(() => {
-    const r = S().meta && R(); if (!r || told) return;
+    const r = S().meta && R(); if (!r || told || true) return;
     if (r.runs || r.toldLine) { told = true; return; }
     if (gainNow() >= 1) { told = true; r.toldLine = 1; toast('🔥 NEW LINE unlocked! Tap the fiery button at the top: restart for Embers and climb much faster', 'good'); FL.emit('sfx:unlock'); }
   });

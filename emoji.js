@@ -7,7 +7,7 @@ window.Emo = (function () {
   /* emoji (without the FE0F variation selector) -> icon file slug */
   const M = {
     '💎': 'gems', '🍖': 'food', '🔩': 'steel', '🪨': 'coal', '📦': 'crate', '⚔': 'swords', '🎁': 'chest',
-    '⏩': 'speedup', '⏭': 'speedup_big', '❄': 'snow', '🔥': 'fire', '🔒': 'lock', '🪙': 'coin', '⛏': 'pickaxe', '🚂': 'loco',
+    '⏩': 'speedup', '⏭': 'speedup_big', '❄': 'snow', '🔥': 'fire', '🔒': 'lock', '🪙': 'coin', '⛏': 'pickaxe',
     '🔬': 'microscope', '🎟': 'ticket', '🌍': 'globe', '👑': 'crown', '🎯': 'target', '🧊': 'ice', '☠': 'skull', '💀': 'skull',
     '🍽': 'plate', '🎰': 'slot', '🛡': 'shield', '🔧': 'wrench', '🚃': 'wagon', '✨': 'sparkle', '🦸': 'hero', '⚒': 'hammers', '🛠': 'hammers',
     '🥊': 'glove', '♨': 'steam', '⚡': 'bolt', '🎖': 'medal', '😊': 'face_hi', '😐': 'face_mid', '😟': 'face_low', '🏅': 'medal_gold',

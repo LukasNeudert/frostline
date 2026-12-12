@@ -99,7 +99,8 @@
   const vipLevel = () => 1 + D.VIP_STEPS.filter(t => S.gemsSpent >= t).length;
   const nAssigned = t => (S.assign[t] || []).filter(Boolean).length;
   const overdrive = () => S.overdriveUntil > now();
-  const baseMult = () => D.F.engineBoost(wLvl('engine')) * (wLvl('lab') ? D.F.labBoost(wLvl('lab')) : 1) * (1 + 0.03 * (vipLevel() - 1)) * (1 + 0.1 * aw('lab')) * (wLvl('reactor') ? D.F.reactorBoost(wLvl('reactor')) * (1 + 0.06 * aw('reactor')) : 1);
+  const regK = () => (window.FLRegion && S && S.meta ? window.FLRegion.k() : 1);
+  const baseMult = () => regK() * D.F.engineBoost(wLvl('engine')) * (wLvl('lab') ? D.F.labBoost(wLvl('lab')) : 1) * (1 + 0.03 * (vipLevel() - 1)) * (1 + 0.1 * aw('lab')) * (wLvl('reactor') ? D.F.reactorBoost(wLvl('reactor')) * (1 + 0.06 * aw('reactor')) : 1);
   const LIFE = ['restaurant', 'gym', 'casino', 'spa', 'cinema'];
   const buff = k => (S.buffs[k] || 0) > now();
   const movieOn = type => !!S.movie && S.movie.type === type && S.movie.until > now();
@@ -148,7 +149,7 @@
     for (const k in def.build) c[k] = Math.round(def.build[k] * Math.pow(1.6, n) / 10) * 10;
     return c;
   };
-  const storageCap = () => Math.round(50000 * Math.pow(1.4, wLvl('engine') - 1) * (1 + 0.5 * wLvl('vault')));
+  const storageCap = () => Math.round(50000 * Math.pow(1.4, wLvl('engine') - 1) * (1 + 0.5 * wLvl('vault')) * regK());
   const addCapped = (k, v) => { const c = storageCap(); if (S.res[k] < c) S.res[k] = Math.min(c, S.res[k] + v); };
   /* hero-in-wagon weight: grows 2% per hero level, x1.4 in the hero's specialty wagon */
   const heroW0 = (id, type, lvl) => (1 + 0.02 * (lvl - 1)) * (HERO[id].spec === type ? 1.4 : 1);
@@ -261,7 +262,7 @@
   }
   /* ---- unrest: a miserable crew eventually mutinies; the Brig slows it down and can end it ---- */
   function tickUnrest(dt) {
-    if (S.stage < 8 && !S.mutiny) { S.unrest = 0; return; }   // new commanders get a grace period
+    S.unrest = 0; S.mutiny = null; return;   // unrest and mutinies are retired
     if (S.mutiny) {
       if (now() >= S.mutiny.until) {
         const lf = Math.round(S.res.food * 0.15), ls = Math.round(S.res.steel * 0.15);
@@ -394,7 +395,9 @@
     const eaten = foodEat() * sec, fAdd = Math.max(0, food - eaten);
     if (food >= eaten) addCapped('food', fAdd); else S.res.food = Math.max(0, S.res.food + food - eaten);
     addCapped('steel', steel);
-    return { food: fAdd, steel, sec, capped };
+    const r = { food: fAdd, steel, sec, capped };
+    if (window.FLDrills) window.FLDrills.offline(sec, r);
+    return r;
   }
 
   /* ======================= HUD ======================= */
@@ -406,14 +409,15 @@
     setText('vip', 'VIP ' + vipLevel());
     ['coal', 'food', 'steel', 'gems'].forEach(k => setText('v-' + k, fmt(S.res[k])));
     const m = prodMult();
-    const cNet = coalBase() * warmMult() - coalBurn();
-    setText('r-coal', ui.frozen && cNet <= 0 ? 'EMPTY' : (cNet >= 0 ? '+' : '') + cNet.toFixed(2) + '/s');
+    const di = window.FLDrills ? window.FLDrills.income() : { coal: 0, food: 0, steel: 0 }, rf = v => (Math.abs(v) >= 1000 ? fmt(v) : v.toFixed(1));
+    const cNet = coalBase() * warmMult() - coalBurn() + di.coal;
+    setText('r-coal', ui.frozen && cNet <= 0 ? 'EMPTY' : (cNet >= 0 ? '+' : '') + rf(cNet) + '/s');
     $('#r-coal').className = cNet < 0 ? 'neg' : '';
 
     const cap = storageCap();
-    const fN = foodBase() * m - foodEat();
-    setText('r-food', S.res.food >= cap && fN >= 0 ? 'FULL · ' + fmt(cap) : (fN >= 0 ? '+' : '') + fN.toFixed(1) + '/s');
-    setText('r-steel', S.res.steel >= cap ? 'FULL · ' + fmt(cap) : '+' + (steelBase() * m).toFixed(1) + '/s');
+    const fN = foodBase() * m - foodEat() + di.food;
+    setText('r-food', S.res.food >= cap && fN >= 0 ? 'FULL · ' + fmt(cap) : (fN >= 0 ? '+' : '') + rf(fN) + '/s');
+    setText('r-steel', S.res.steel >= cap ? 'FULL · ' + fmt(cap) : '+' + rf(steelBase() * m + di.steel) + '/s');
     const si = Eng.scrollInfo(), canScroll = ui.zoom === null && !ui.map;
     $('#scroll-l').classList.toggle('on', canScroll && si.x > 4); $('#scroll-r').classList.toggle('on', canScroll && si.x < si.max - 4);
     $('#r-steel').className = ui.frozen || S.mutiny ? 'neg' : ''; $('#r-food').className = ui.frozen || S.mutiny || fN < 0 ? 'neg' : '';
@@ -1961,7 +1965,7 @@
   function view() {
     return {
       wagons: S.wagons.map(w => ({ type: w.type, level: w.level, jug: w.jug, canUpgrade: w.level < D.MAX_WAGON && canAfford(upCost(w.type, w.level)) })),
-      skin: S.meta ? S.meta.skin : null, locoTier: S.meta && S.meta.world ? S.meta.world.loco : 0, locoSkin: window.FLLegend ? window.FLLegend.sprite() : null, showSlot: true, frozen: ui.frozen, hover: ui.hover, sel: ui.sel,
+      skin: S.meta ? S.meta.skin : null, locoTier: S.meta && S.meta.world ? S.meta.world.loco : 0, locoSkin: window.FLLegend ? window.FLLegend.sprite() : null, bgTint: window.FLRegion ? window.FLRegion.tint() : null, bgKey: window.FLRegion ? window.FLRegion.bg() : null, showSlot: true, frozen: ui.frozen, hover: ui.hover, sel: ui.sel,
       zoom: ui.zoom, boost: overdrive(),
       alertKey: S.event ? S.wagons.findIndex(w => w.type === S.event.type) : null,
       interior: S.wagons.map(w => (!STATION[w.type] ? null : {
@@ -2013,7 +2017,7 @@
     D, Eng, WM, HERO, ui, ACTIONS, $, $$, now, rand, pick, clamp, fmt, fmtTime, toast, floatText, shake, retrigger, paint,
     gain, pay, canAfford, deny, costHTML, rewardHTML, openModal, refreshModal, closeModal, afterChange, save, addChat, renderHeroBar,
     escHTML: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
-    wLvl, totalPower, battlePower, autoClear, squadPower, heroPower, vipLevel, storageCap, rollOne, startBattle, emit, crewN: () => crew(), renderMapCard,
+    wLvl, heroCost, currentQuest, totalPower, battlePower, autoClear, squadPower, heroPower, vipLevel, storageCap, rollOne, startBattle, emit, crewN: () => crew(), renderMapCard,
     hooks: { boot: [], tick: [], hud: [], emit: [] },
     get S() { return S; },
     rates: () => ({ food: S.res.food < storageCap() ? foodBase() * prodMult() : 0, steel: S.res.steel < storageCap() ? steelBase() * prodMult() : 0, coal: coalBurn() }),

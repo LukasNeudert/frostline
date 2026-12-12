@@ -816,9 +816,10 @@ window.Engine = (function () {
     VX0 = cam.fx - cam.px / cam.s; VX1 = cam.fx + (W - cam.px) / cam.s; VY1 = cam.fy + (H - cam.py) / cam.s;
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (SPR.bgBack) {
+    const BACK = (view.bgKey && SPR[view.bgKey]) || SPR.bgBack;
+    if (BACK) {
       ctx.fillStyle = '#16306e'; ctx.fillRect(0, 0, W, groundY);
-      const bh = railY + (H - railY) * 0.55; drawTiled(SPR.bgBack.im, 0.04, bh, bh);
+      const bh = railY + (H - railY) * 0.55; drawTiled(BACK.im, 0.04, bh, bh);
     } else {
       drawSky();
       drawRidge(groundY * 0.56, 0.02, 0.37, '#eef6ff', '#7fa9de');
@@ -826,6 +827,7 @@ window.Engine = (function () {
       drawViaduct();
     }
     drawGround();
+    if (view.bgTint) { ctx.fillStyle = view.bgTint; ctx.fillRect(0, 0, W, H); }
     if (ez > 0) { ctx.fillStyle = 'rgba(6,14,40,' + (0.5 * ez).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
     ctx.save();
     ctx.translate(cam.px, cam.py); ctx.scale(cam.s, cam.s); ctx.translate(-cam.fx, -cam.fy);
