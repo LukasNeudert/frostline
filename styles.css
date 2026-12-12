@@ -1116,3 +1116,16 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 @media (max-width: 760px) { .card-pick { grid-template-columns: 1fr; } .run-card { flex-direction: row; text-align: left; padding: 10px 12px; } .run-card > b, .run-card > small { flex: 1; } .streak-day small { font-size: 8.5px; } }
 
 .trip-note { color: #7fe9ff; font-weight: 700; }
+
+/* ===================== star workshop, weekly event, offers ===================== */
+.star-bal { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; margin: 4px 0 8px; border-radius: 13px; border: 2px solid #ffc93c; background: linear-gradient(135deg, rgba(90, 64, 12, .6), rgba(20, 40, 79, .85)); }
+.star-bal b { font-size: 24px; color: #ffe169; } .star-bal small { color: #cfe1ff; }
+.ev-track { display: flex; flex-direction: column; gap: 6px; }
+.ev-tier { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(8, 18, 42, .75); border: 1.5px solid var(--line); }
+.ev-tier .meter { height: 5px; margin-top: 4px; } .ev-tier.ready { border-color: #2fd866; box-shadow: 0 0 10px -3px #2fd866; } .ev-tier.got { opacity: .55; }
+.ev-n { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: #1f4f9e; border: 2px solid #7fe9ff; }
+.ev-chip { border-color: #b678ff; }
+.offer-big { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px auto 12px; padding: 16px; max-width: 360px; border-radius: 18px; border: 2.5px solid #ffc93c; background: radial-gradient(circle at 50% 0, rgba(255, 201, 60, .35), rgba(20, 40, 79, .9) 70%); animation: popin .4s; }
+.offer-big > span { font-size: 54px; } .offer-big > span img.emo { width: 60px; height: 60px; } .offer-big b { font-size: 18px; color: #ffe169; } .offer-big small { color: #cfe1ff; }
+.offer-price { margin-top: 6px; font-size: 18px; } .offer-price s { color: #8fa3c8; margin-right: 6px; } .offer-price b { color: #8dffb0; font-size: 22px; }
+.ev-theme { color: #e9d8ff; }

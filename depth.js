@@ -63,7 +63,7 @@
   function offer() {
     const d = DP(); if (d.offer && d.offer.length) return d.offer;
     const pool = CARDS.map(c => c.id).sort(() => Math.random() - 0.5);
-    d.offer = pool.slice(0, 3); return d.offer;
+    d.offer = pool.slice(0, 3 + (window.FLWork ? window.FLWork.cards() : 0)); return d.offer;
   }
   function cardsHTML() {
     const d = DP(), o = offer();

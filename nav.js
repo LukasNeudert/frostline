@@ -62,7 +62,8 @@
   /* ---------- more ---------- */
   function moreHTML() {
     const tiles = [
-      ['tech-open', '🔬', 'Research', 'Permanent upgrades'], ['vip-open', '👑', 'VIP Shop', 'Boosts and multipliers'],
+      ['work-open', '⭐', 'Star Workshop', 'Endless upgrades'], ['vip-open', '🛒', 'Shop & VIP', 'Boosts and multipliers'],
+      ['ev-open', '🎪', 'Weekly Event', 'Tickets and rewards'], ['tech-open', '🔬', 'Research', 'Permanent upgrades'],
       ['codex-open', '🏆', 'Codex', 'Achievements and collection'], ['more-hub', '🎖', 'Survival Pass', '30 days of rewards', 'pass'],
       ['overview-open', '📋', 'Train Overview', 'The whole economy'], ['more-hub', '🎒', 'Backpack', 'Your items', 'inventory'],
       ['live-open', '📡', 'Events', 'Bonuses every hour'], ['end-open', '⛏️', 'Descent', 'A thousand floors deep'],

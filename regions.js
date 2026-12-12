@@ -28,7 +28,7 @@
   const cost = i => { const v = CFG.base * Math.pow(CFG.cb, i - 1) * Math.pow(10, decAt(i)); return { steel: v, food: Math.round(v * 0.3) }; };   // the crew eats food, so regions ask for less of it
   /* the journey itself takes real time (the train keeps working in the old region meanwhile); gems can shorten it */
   const TRIP_MIN = [0, 15, 45, 90, 180, 300, 480];   // by destination: region 2 = 15 min … region 7 = 8 h
-  const tripMs = n => 60000 * (n < TRIP_MIN.length ? TRIP_MIN[n] : Math.round(480 * Math.pow(1.2, n - TRIP_MIN.length + 1)));
+  const tripMs = n => Math.round((window.FLWork ? window.FLWork.trip() : 1) * 60000 * (n < TRIP_MIN.length ? TRIP_MIN[n] : Math.round(480 * Math.pow(1.2, n - TRIP_MIN.length + 1))));
   const trip = () => (S().meta && R() ? R().trip : null);
   const skipGems = () => { const t = trip(); return t ? Math.max(5, Math.ceil((t.until - Date.now()) / 60000)) : 0; };
   const hm = ms => { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : m + ' min'; };
@@ -70,6 +70,7 @@
     if (!can(c)) return toast('Not enough Steel and Food yet', 'bad');
     s.res.steel -= c.steel; s.res.food -= c.food;
     R().trip = { to: n, from: Date.now(), until: Date.now() + tripMs(n) };
+    if (S().meta.stars && tripMs(n) >= 45 * 60000) S().meta.stars.offer = 'trip';
     FL.closeModal(); FL.emit('sfx:depart');
     toast('🚂 The train is on its way to ' + name(n) + '. Arrival in ' + hm(tripMs(n)) + '.', 'good');
     FL.afterChange();
@@ -79,7 +80,7 @@
     R().trip = null;
     R().at = n; R().best = Math.max(R().best || 0, n);
     s.wagons.forEach(w => { w.level = 1; });
-    s.res.coal = 600; s.res.food = 800; s.res.steel = 600;
+    { const k = Math.pow(CFG.cb, n) * (window.FLWork ? window.FLWork.start() : 1); s.res.coal = Math.round(600 * k); s.res.food = Math.round(800 * k); s.res.steel = Math.round(600 * k); }
     FL.emit('region', n);
     FL.closeModal();
     if (window.FLBoom) window.FLBoom.boom(def(n).ico, name(n).toUpperCase() + ' · ×' + fmt(mult(n)), '#7fe9ff');
