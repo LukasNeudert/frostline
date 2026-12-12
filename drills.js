@@ -17,7 +17,7 @@
   const lv = id => (DR() && DR().lv[id]) || 0;
   const regK = () => (window.FLRegion ? window.FLRegion.k() : 1);
   const boostK = r => (r === 'food' || r === 'steel' ? X.mult(r) : 1);
-  const rate = (d, l) => (l <= 0 ? 0 : d.base * l * Math.pow(2, Math.floor(l / 25)) * (d.res === 'gems' ? 1 + (window.FLRegion ? window.FLRegion.at() : 0) : regK()) * boostK(d.res));
+  const rate = (d, l) => (l <= 0 ? 0 : d.base * l * Math.pow(2, Math.floor(l / 25)) * (d.res === 'gems' ? 1 + (window.FLRegion ? window.FLRegion.at() : 0) : regK()) * boostK(d.res) * (window.FLMods ? window.FLMods.drill() : 1));
   const costK = () => (window.FLRegion ? window.FLRegion.costK() : 1);
   const upCost = (d, l) => Math.round(d.up * Math.pow(d.g, l - 1) * costK());
   const buildCost = d => Math.round(d.build * costK());

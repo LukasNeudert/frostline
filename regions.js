@@ -28,7 +28,7 @@
   function listHTML() {
     const cur = at(), show = Math.max(cur + 3, REG.length);
     let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>🗺️ REGIONS</h2>' +
-      '<p class="sub">Collect Steel and Food to open the next region. When you travel, wagons and drills start again from level 1 — but everything there produces ×10 more.</p><div class="reg-list">';
+      '<p class="sub">Collect Steel and Food to open the next region. When you travel, wagons and drills start again from level 1 — but everything there produces ×10 more.</p>' + (window.FLDepth ? window.FLDepth.regionExtraHTML() : '') + '<div class="h-sec">🗺️ ALL REGIONS</div><div class="reg-list">';
     for (let i = 0; i < show; i++) {
       const d = def(i), here = i === cur, done = i < cur, next = i === cur + 1;
       h += '<div class="reg-row' + (here ? ' here' : done ? ' done' : next ? ' next' : ' far') + '"><span class="reg-ico">' + d.ico + '</span><div class="flex-1 min-w-0"><b>' + (i + 1) + ' · ' + name(i) + '</b>';
@@ -36,7 +36,7 @@
       else if (done) h += '<div class="h-note">✔ Travelled</div>';
       else {
         const c = cost(i), p = next ? Math.min(1, S().res.steel / c.steel, S().res.food / c.food) : 0;
-        h += '<div class="h-note">' + d.d + '</div><div class="h-note">🔩 ' + fmt(c.steel) + ' · 🍖 ' + fmt(c.food) + ' · production ×' + fmt(mult(i)) + '</div>' +
+        h += '<div class="h-note">' + d.d + '</div>' + (window.FLMods ? '<div class="h-note rule-note">📜 ' + window.FLMods.rule(i).d + '</div>' : '') + '<div class="h-note">🔩 ' + fmt(c.steel) + ' · 🍖 ' + fmt(c.food) + ' · production ×' + fmt(mult(i)) + '</div>' +
           (next ? '<div class="meter reg-meter"><i style="width:' + Math.round(p * 100) + '%"></i></div>' : '');
       }
       h += '</div>' + (next ? '<button class="btn sm ' + (can(cost(i)) ? 'green' : 'ghost off') + '" data-action="reg-go">TRAVEL</button>' : here ? '<span class="chip gold">🚂 HERE</span>' : '') + '</div>';
@@ -47,6 +47,7 @@
     const n = at() + 1, d = def(n);
     return '<div class="text-center"><h2>' + d.ico + ' ' + name(n).toUpperCase() + '</h2><p class="sub">' + d.d + '</p>' +
       '<div class="route-box"><div class="rb-col"><small>NOW</small><b>×' + fmt(mult(at())) + '</b><span>production</span></div><div class="rb-arrow">→</div><div class="rb-col on"><small>THERE</small><b>×' + fmt(mult(n)) + '</b><span>production</span></div></div>' +
+      (window.FLMods ? '<div class="h-note rule-note">📜 ' + window.FLMods.rule(n).d + '</div>' : '') +
       '<div class="h-note" style="margin:8px 0">Wagons and drills start again from level 1 and your stores are emptied. You keep your wagons, soldiers, gems, VIP and every legend.</div>' +
       '<div class="flex gap-2 justify-center"><button class="btn ghost" data-action="reg-open">NOT YET</button><button class="btn red" data-action="reg-confirm">🚂 FULL STEAM AHEAD</button></div></div>';
   }
@@ -80,5 +81,5 @@
   });
   let acc = 0;
   FL.hooks.tick.push(dt => { acc += dt; if (acc < 1) return; acc = 0; if (FL.ui.modal === 'regions') FL.refreshModal(); });
-  window.FLRegion = { REG, at, name, k: () => mult(at()), tint: () => def(at()).tint, bank: () => def(at()).bank || null, bg: () => { const i = at() % REG.length; return i ? 'bg_r' + (i + 1) : null; }, mult, cost, CFG, costK: () => Math.pow(CFG.cb, at()) };
+  window.FLRegion = { REG, at, name, k: () => mult(at()), tint: () => def(at()).tint, bank: () => def(at()).bank || null, bg: () => { const i = at() % REG.length; return i ? 'bg_r' + (i + 1) : null; }, mult, cost, CFG, costK: () => Math.pow(CFG.cb, at()) * (window.FLMods ? window.FLMods.cost() : 1) };
 })();

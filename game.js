@@ -153,7 +153,7 @@
     for (const k in def.build) c[k] = Math.round(def.build[k] * Math.pow(1.6, n) * costK() / 10) * 10;
     return c;
   };
-  const storageCap = () => Math.round(50000 * Math.pow(1.4, wLvl('engine') - 1) * (1 + 0.5 * wLvl('vault')) * regK());
+  const storageCap = () => Math.round(50000 * Math.pow(1.4, wLvl('engine') - 1) * (1 + 0.5 * wLvl('vault')) * regK() * (window.FLMods && S && S.meta ? window.FLMods.store() : 1));
   const addCapped = (k, v) => { const c = storageCap(); if (S.res[k] < c) S.res[k] = Math.min(c, S.res[k] + v); };
   /* hero-in-wagon weight: grows 2% per hero level, x1.4 in the hero's specialty wagon */
   const heroW0 = (id, type, lvl) => (1 + 0.02 * (lvl - 1)) * (HERO[id].spec === type ? 1.4 : 1);
@@ -391,7 +391,7 @@
   /* time that passed while the tab was hidden or the game was closed */
   function applyElapsed(sec) {
     const cap = window.FLBoom ? window.FLBoom.offCap() : 14400, capped = sec > cap;
-    sec = Math.min(sec, cap);
+    sec = Math.min(sec, cap) * (window.FLMods && S.meta ? window.FLMods.off() : 1);
     S.morale = clamp((S.morale == null ? 100 : S.morale) + moraleRate() * sec, 40, 100);
     const burn = Math.max(0.0001, coalBurn() - coalBase() * baseMult()), warm = coalBurn() <= coalBase() * baseMult() ? sec : Math.min(sec, S.res.coal / burn), eff = warm + (sec - warm) * 0.5;
     const food = foodBase() * baseMult() * eff, steel = steelBase() * baseMult() * eff;

@@ -59,7 +59,7 @@
   }
   function tapGold() {
     const el = $('#gold-train'); if (el) el.remove();
-    B().t.golden = Math.max(now(), B().t.golden || 0) + 30000; B().golds = (B().golds || 0) + 1;
+    B().t.golden = Math.max(now(), B().t.golden || 0) + 30000 * (window.FLMods ? window.FLMods.gold() : 1); B().golds = (B().golds || 0) + 1; FL.emit('golden');
     boom('×10', 'GOLD RUSH · 30 s', '#ffd24a'); FL.emit('sfx:unlock'); FL.afterChange();
   }
 

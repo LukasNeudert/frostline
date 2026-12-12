@@ -78,7 +78,7 @@
     const q = FL.currentQuest(), done = S().quest.progress >= q.target, left = S().chestAt - Date.now();
     let h = '';
     h += left <= 0 ? '<button class="live-chip ready" data-action="chest">🎁 Chest!</button>' : '<button class="live-chip" data-action="chest">🎁 <span class="cd" data-until="' + S().chestAt + '"></span></button>';
-    h += done ? '<button class="live-chip ready" data-action="quest-claim">📋 Claim 💎 ' + (q.reward.gems || 0) + '</button>' : '<span class="live-chip">📋 ' + q.text + ' ' + S().quest.progress + '/' + q.target + '</span>';
+    if (!(S().meta.tut && S().meta.tut.done) || done) h += done ? '<button class="live-chip ready" data-action="quest-claim">📋 Claim 💎 ' + (q.reward.gems || 0) + '</button>' : '<span class="live-chip">📋 ' + q.text + ' ' + S().quest.progress + '/' + q.target + '</span>';
     return h;
   }].concat(window.FLBarChips || []);
 

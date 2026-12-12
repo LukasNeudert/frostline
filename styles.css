@@ -1099,3 +1099,18 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 
 .d-more-btn { display: block; width: 100%; margin-top: 10px; padding: 8px; border-radius: 11px; border: 1.5px dashed var(--line); color: #b9cdf0; font-weight: 800; font-size: 12px; letter-spacing: .5px; }
 .d-more-btn:hover { color: #fff; border-color: var(--line-hi); }
+
+/* ===================== depth: run cards, daily missions, streak, projects ===================== */
+.card-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.run-card { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 14px 8px; border-radius: 16px; border: 2.5px solid #b678ff; background: linear-gradient(#3a2470, #1b1240); color: #fff; box-shadow: 0 0 18px -6px #b678ff; animation: popin .4s; }
+.run-card:hover { transform: translateY(-3px); box-shadow: 0 0 24px -2px #b678ff; } .run-card .rc-ico { font-size: 36px; } .run-card .rc-ico img.emo { width: 42px; height: 42px; }
+.run-card b { font-size: 14px; color: #e9d8ff; } .run-card small { font-size: 11.5px; color: #cfc2ff; line-height: 1.25; }
+.streak-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+.streak-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; border-radius: 10px; background: rgba(8, 18, 42, .75); border: 1.5px solid var(--line); text-align: center; }
+.streak-day b { font-size: 12px; color: #9fe3ff; } .streak-day small { font-size: 9.5px; color: #b9cdf0; }
+.streak-day.done { opacity: .55; border-color: #2fd866; } .streak-day.today { border-color: #ffc93c; background: rgba(90, 64, 12, .55); box-shadow: 0 0 12px -3px #ffc93c; }
+.mis-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 7px; }
+.mis-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 13px; background: rgba(8, 18, 42, .75); border: 1.5px solid var(--line); }
+.mis-row .meter { height: 6px; margin: 4px 0 2px; } .mis-row.claimed { opacity: .55; } .mis-row.bonus { border-color: #ffc93c; }
+.rule-note { color: #ffd98a; } .dr-row.proj-done { border-color: #ffc93c; background: rgba(90, 64, 12, .35); }
+@media (max-width: 760px) { .card-pick { grid-template-columns: 1fr; } .run-card { flex-direction: row; text-align: left; padding: 10px 12px; } .run-card > b, .run-card > small { flex: 1; } .streak-day small { font-size: 8.5px; } }
