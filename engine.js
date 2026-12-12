@@ -20,7 +20,7 @@ window.Engine = (function () {
     engine: 'assets/loco.webp', greenhouse: 'assets/greenhouse.webp', workshop: 'assets/workshop.webp',
     turret: 'assets/turret.webp', barracks: 'assets/barracks.webp', lab: 'assets/lab.webp',
     medbay: 'assets/medbay.webp', reactor: 'assets/reactor.webp', vault: 'assets/vault.webp', artillery: 'assets/artillery.webp',
-    restaurant: 'assets/restaurant.webp', gym: 'assets/gym.webp', casino: 'assets/casino.webp', spa: 'assets/spa.webp', cinema: 'assets/cinema.webp', dredger: 'assets/dredger.webp', ranch: 'assets/ranch.webp', brig: 'assets/brig.webp', engine_t1: 'assets/loco_t1.webp', engine_t2: 'assets/loco_t2.webp', engine_t3: 'assets/loco_t3.webp',
+    restaurant: 'assets/restaurant.webp', gym: 'assets/gym.webp', casino: 'assets/casino.webp', spa: 'assets/spa.webp', cinema: 'assets/cinema.webp', dredger: 'assets/dredger.webp', ranch: 'assets/ranch.webp', brig: 'assets/brig.webp', engine_l1: 'assets/loco_l1.webp', engine_l2: 'assets/loco_l2.webp', engine_l3: 'assets/loco_l3.webp', engine_l4: 'assets/loco_l4.webp', engine_t1: 'assets/loco_t1.webp', engine_t2: 'assets/loco_t2.webp', engine_t3: 'assets/loco_t3.webp',
     wheel: 'assets/wheel.png', bgBack: 'assets/bg_back.jpg', bgMid: 'assets/bg_mid.webp', chest: 'assets/ico_chest.png',
     enemyTrain: 'assets/enemy_train.webp', enemyBeast: 'assets/enemy_beast.webp', enemyDread: 'assets/enemy_dread.webp',
   };
@@ -114,8 +114,8 @@ window.Engine = (function () {
   function doLayout(view, dt) {
     const list = view.wagons.map((w, i) => ({
       kind: 'wagon', key: i, type: w.type, level: w.level, canUp: w.canUpgrade, jug: !!w.jug,
-      spr: (SPRITE_CFG[w.type] && ((w.type === 'engine' && view.locoTier && SPR['engine_t' + view.locoTier]) || SPR[w.type])) || null,
-      w: SPRITE_CFG[w.type] && SPR[w.type] ? SPRITE_CFG[w.type].w * (w.type === 'engine' && view.locoTier && SPR['engine_t' + view.locoTier] ? 1.1 : 1) : (w.type === 'engine' ? 1.4 : 1),
+      spr: (SPRITE_CFG[w.type] && ((w.type === 'engine' && view.locoSkin && SPR[view.locoSkin]) || (w.type === 'engine' && view.locoTier && SPR['engine_t' + view.locoTier]) || SPR[w.type])) || null,
+      w: SPRITE_CFG[w.type] && SPR[w.type] ? SPRITE_CFG[w.type].w * (w.type === 'engine' && ((view.locoSkin && SPR[view.locoSkin]) || (view.locoTier && SPR['engine_t' + view.locoTier])) ? 1.1 : 1) : (w.type === 'engine' ? 1.4 : 1),
     }));
     if (view.showSlot) list.push({ kind: 'slot', key: 'slot', type: 'slot', w: 0.66 });
     const GAP = 0.045;

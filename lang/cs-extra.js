@@ -1,5 +1,20 @@
 'use strict';
 L10n.add({
+  /* legendary locomotives */
+  'LEGENDARY LOCOMOTIVES': 'LEGENDÁRNÍ LOKOMOTIVY', 'LEGENDARY LOCOMOTIVE': 'LEGENDÁRNÍ LOKOMOTIVA',
+  'Ember Mammoth': 'Žhavý mamut', 'Polar Dragon': 'Polární drak', 'Iron Cathedral': 'Železná katedrála', 'Last Sun': 'Poslední slunce',
+  'A heavy armoured engine with a lava-hot firebox and tusk plows.': 'Těžký pancéřový stroj s rozžhaveným topeništěm a pluhy jako kly.',
+  'An icy engine with a snarling dragon-head plow and frost breath.': 'Ledový stroj s pluhem ve tvaru vrčící dračí hlavy, která dýchá mráz.',
+  'A two-storey fortress on rails with bell towers and stained glass.': 'Dvoupatrová pevnost na kolejích se zvonicemi a vitrážemi.',
+  'A golden engine carrying a miniature sun through the endless night.': 'Zlatá lokomotiva, která veze nekonečnou nocí malé slunce.',
+  'Food and Steel +25%': 'Jídlo a ocel +25 %', 'Power +50%': 'Síla +50 %', 'Embers from every New Line ×2': 'Uhlíky z každé Nové trasy ×2', 'All production ×2': 'Veškerá produkce ×2',
+  'Travel {n} New Lines': 'Projeď {n} Nové trasy', 'Travel 10 New Lines': 'Projeď 10 Nových tras', 'Reach stage {n}': 'Dojeď do etapy {n}',
+  'USE THIS LOOK': 'POUŽÍT TENTO VZHLED', 'IN USE': 'POUŽÍVÁŠ', 'CLASSIC LOOK': 'KLASICKÝ VZHLED',
+  'A new engine joins your depot for good.': 'Do tvého depa natrvalo přibyla nová lokomotiva.',
+  'It now pulls your train. Change the look any time in Profile → Legendary Locomotives.': 'Teď táhne tvůj vlak. Vzhled změníš kdykoli v Profilu → Legendární lokomotivy.',
+  'FULL STEAM AHEAD': 'PLNOU PAROU VPŘED',
+  'Next legendary locomotive: {}': 'Další legendární lokomotiva: {}',
+  'Rails are shaking all over the network: {} just rolled out the legendary {}!': 'Koleje se třesou po celé síti: {} právě vyjel s legendární lokomotivou {}!',
   /* endless climb + New Line */
   'Next ×2 at Lv {n}': 'Další ×2 na úr. {n}',
   'UPGRADE ×{n} · LV {n}': 'VYLEPŠIT ×{n} · ÚR. {n}',

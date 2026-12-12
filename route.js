@@ -13,7 +13,7 @@
   const lineName = n => { const i = Math.floor(n / LINES.length); return LINES[n % LINES.length] + (i === 0 ? '' : ROMAN[i] || ' ' + (i + 1)); };
   /* Embers for the current run: grows quickly with the stage you reached */
   const gainAt = st => (st < MIN ? 0 : Math.floor(Math.pow(st - MIN + 1, 1.6)));
-  const gainNow = () => gainAt(S().stage);
+  const gainNow = () => Math.floor(gainAt(S().stage) * X.mult('ember'));
   const prodK = e => 1 + 0.10 * e, powK = e => 1 + 0.05 * e;
 
   X.mults.push(k => {
@@ -34,7 +34,8 @@
       (ok ? '<button class="btn wide red" data-action="route-go">🔥 START ' + lineName(r.runs + 1).toUpperCase() + ' · +' + fmt(g) + ' EMBERS</button>'
         : '<div class="btn ghost wide off">REACH STAGE ' + MIN + ' TO EARN EMBERS</div>') +
       '<div class="h-note" style="margin-top:8px">Tip: restart when stages stop falling. The further you get, the more Embers: stage 15 gives ' + gainAt(15) + ', stage 20 gives ' + gainAt(20) + ', stage 30 gives ' + gainAt(30) + '.</div>' +
-      (r.runs ? '<div class="h-note">Lines travelled: <b>' + r.runs + '</b> · best stage: <b>' + r.best + '</b></div>' : '');
+      (r.runs ? '<div class="h-note">Lines travelled: <b>' + r.runs + '</b> · best stage: <b>' + r.best + '</b></div>' : '') +
+      (window.FLLegend && window.FLLegend.next() ? (g2 => { const p = g2.prog(); return '<div class="legend-next"><img src="' + g2.img + '" alt=""><div class="flex-1 min-w-0"><b>Next legendary locomotive: ' + g2.n + '</b><div class="h-note">' + g2.goal + ' · ' + Math.min(p[0], p[1]) + ' / ' + p[1] + ' · ' + g2.fx + '</div></div></div>'; })(window.FLLegend.next()) : '');
   }
   function restart() {
     const r = R(), s = S(), g = gainNow(); if (g <= 0) return;
