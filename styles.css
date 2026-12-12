@@ -1129,3 +1129,14 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .offer-big > span { font-size: 54px; } .offer-big > span img.emo { width: 60px; height: 60px; } .offer-big b { font-size: 18px; color: #ffe169; } .offer-big small { color: #cfe1ff; }
 .offer-price { margin-top: 6px; font-size: 18px; } .offer-price s { color: #8fa3c8; margin-right: 6px; } .offer-price b { color: #8dffb0; font-size: 22px; }
 .ev-theme { color: #e9d8ff; }
+
+/* ===================== phone: text never gets squeezed into a one-word column ===================== */
+@media (max-width: 760px) {
+  .live-row { flex-wrap: wrap; }
+  .live-row > .flex-1, .pass-head > .flex-1, .end-hero > .flex-1, .cmd-card > .flex-1 { flex: 1 1 170px; min-width: 0; }
+  .live-row > .btn, .live-row > .chip, .live-row > button { margin-left: auto; }
+  .live-row > .flex-1 + .chip + .btn { margin-left: 0; }
+  .pass-head, .end-hero { flex-wrap: wrap; }
+  .pass-head > div:last-child, .end-hero > div:last-child:not(.flex-1) { flex: 1 1 100%; }
+  .pass-head > div:last-child .btn, .end-hero > div:last-child .btn { width: 100%; }
+}

@@ -45,7 +45,7 @@
     X.TABS.forEach(t => {
       if (!t.hide || g.un[t.id] || t.hide()) return;
       g.un[t.id] = 1;
-      if (!first) { FL.toast('🔓 New in the Commander menu: ' + t.name + ' — open it for a short guide', 'good'); FL.addChat('SYSTEM', 'Unlocked: ' + t.name + '.', 'sys'); FL.emit('sfx:unlock'); }
+      if (false && !first) { FL.toast('🔓 New in the Commander menu: ' + t.name + ' — open it for a short guide', 'good'); FL.addChat('SYSTEM', 'Unlocked: ' + t.name + '.', 'sys'); FL.emit('sfx:unlock'); }
     });
     first = false;
   });
