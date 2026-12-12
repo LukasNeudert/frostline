@@ -261,7 +261,7 @@ window.DATA = (function () {
       n, boss, kind,
       title: STAGE_TITLE[kind],
       count: boss ? 1 : (n < 3 ? 3 : 4),
-      power: Math.round(1300 * Math.pow(1.4, Math.min(n, 11) - 1) * Math.pow(1.23, Math.min(Math.max(0, n - 11), 11)) * Math.pow(1.065, Math.max(0, n - 22))),
+      power: Math.round(1300 * Math.pow(1.3, Math.min(n, 12) - 1) * Math.pow(1.23, Math.min(Math.max(0, n - 12), 10)) * Math.pow(1.065, Math.max(0, n - 22))),
       rewards: {
         coal: Math.round((100 + 30 * n) * Math.pow(1.13, n - 1)),
         food: Math.round((50 + 15 * n) * Math.pow(1.13, n - 1)),
@@ -366,7 +366,7 @@ window.DATA = (function () {
     RAID_FOOD, CHEST_CD, CHAT, ENEMY_NAMES, ENEMY_SKILL, MAX_WAGON, MAX_HERO, MAX_STARS,
     stage,
     upgradeCost: (type, l) => scale(WAGONS[type].up, 1 + (WAGONS[type].g - 1) * 0.6 * Math.pow(l - 1, 4), 2),
-    heroCost: l => ({ food: r5(60 * Math.pow(1.38, l - 1)), steel: r5(35 * Math.pow(1.38, l - 1)) }),
+    heroCost: l => ({ food: r5(95 * Math.pow(1.38, l - 1)), steel: r5(12 * Math.pow(1.38, l - 1)) }),   // heroes eat food; steel stays for the wagons
     ascendCost: stars => 40 * stars,
   };
 })();

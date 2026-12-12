@@ -230,6 +230,7 @@
       (tl.length ? ['']. concat(tl).map(t => '<button class="sub-tab ' + (m.title === t ? 'on' : '') + '" data-action="title-set" data-v="' + t + '">' + (t || 'No title') + '</button>').join('') : '<span class="h-note">Finish all three tiers of an achievement to earn its title.</span>') + '</div>' +
       '<div class="h-sec" style="margin-top:8px">TRAIN SKIN</div><div class="flex gap-2 flex-wrap"><button class="sub-tab ' + (!m.skin ? 'on' : '') + '" data-action="skin-set" data-v="">🚂 Classic</button>' +
       (m.skins.gold ? '<button class="sub-tab ' + (m.skin === 'gold' ? 'on' : '') + '" data-action="skin-set" data-v="gold">✨ Golden Bastion</button>' : '<span class="h-note">✨ Golden Bastion — Gold Survival Pass, level 25</span>') + '</div></div></div>' +
+      '<div class="h-sec">GIFT CODE</div><div class="adm-line" style="margin-bottom:8px"><input id="gift-code" class="name-input" maxlength="24" placeholder="STOKER-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn sm green" data-action="code-redeem">REDEEM</button></div>' +
       '<div class="h-sec">LANGUAGE</div><div class="flex gap-2 flex-wrap no-tr" style="margin-bottom:8px">' + (window.L10n ? window.L10n.LANGS.map(l => '<button class="sub-tab ' + (window.L10n.lang === l[0] ? 'on' : '') + '" data-action="lang-set" data-v="' + l[0] + '">' + l[1] + '</button>').join('') : '') + '</div>' +
       '<div class="prof-stats">' + stats.map(s => '<div class="stat-row"><span>' + s[0] + '</span><b>' + s[1] + '</b></div>').join('') + '</div>';
   }
@@ -306,11 +307,26 @@
     'ach-all': () => { let n = 0; ACH.forEach(a => { while (achClaim(a.id, true)) n++; }); if (n) { shake(true); toast('🏆 ' + n + ' achievement reward' + (n > 1 ? 's' : '') + ' claimed', 'good'); FL.afterChange(); refreshHub(); } },
     'cx-tab': el => { FL.ui.cxTab = el.dataset.v; refreshHub(); },
     'cx-claim': el => { const k = el.dataset.v, c = CODEX[k]; if (M().codex[k] || c.have() < c.total()) return; M().codex[k] = 1; grant(c.reward, FL.ui.mx, FL.ui.my - 20); shake(true); toast('📖 ' + c.name + ' collection complete!', 'good'); FL.afterChange(); refreshHub(); },
+    'code-redeem': async () => {
+      const f = $('#gift-code'), code = f ? f.value.trim().toUpperCase().replace(/\s+/g, '') : '';
+      if (!code) return toast('Type your code first', 'bad');
+      if (!(window.crypto && crypto.subtle)) return toast('Codes can only be redeemed on the official game page', 'bad');
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
+      const h = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+      if ((window.FL_CODE_HASHES || []).indexOf(h) < 0) return toast('This code is not valid', 'bad');
+      const m = M(); m.codes = m.codes || {};
+      if (m.codes[h]) return toast('You have already used this code', 'bad');
+      m.codes[h] = Date.now(); f.value = ''; f.blur();
+      grant({ gems: 300, items: { ticket: 2, speed60: 3, rareCrate: 1 } }, FL.ui.mx, FL.ui.my - 20);
+      toast('🎁 Code redeemed! You got 300 Gems, 2 Recruit Tickets, 3 Speed-Ups and a Rare Supply Crate.', 'good');
+      FL.emit('sfx:unlock'); shake(true); FL.afterChange(); refreshHub();
+    },
     'lang-set': el => { if (!window.L10n || window.L10n.lang === el.dataset.v) return; FL.save(); window.L10n.set(el.dataset.v); },
     'title-set': el => { M().title = el.dataset.v; FL.save(); refreshHub(); },
     'skin-set': el => { M().skin = el.dataset.v || null; FL.save(); refreshHub(); },
   });
 
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'gift-code') FL.ACTIONS['code-redeem'](); });
   /* shared with meta-live.js */
   window.FLMeta = {
     M, S, DAY, dayKey, stat, ITEMS, TABS, grant, rewardChips, invAdd, invCount, openHub, refreshHub, stageK,
