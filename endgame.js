@@ -281,9 +281,9 @@
   }
 
   /* ======================= TAB ======================= */
-  const SUBS = [['core', '⛏️ Descent to the Core'], ['run', '❄️ Frost Run'], ['fame', '🏆 Hall of Fame']];
+  const SUBS = [['core', '⛏️ Descent to the Core'], ['fame', '🏆 Hall of Fame']]; /* Frost Run retired from the UI */
   function endHTML() {
-    const sub = FL.ui.endTab || 'core';
+    const sub = FL.ui.endTab === 'run' ? 'core' : (FL.ui.endTab || 'core');
     return '<div class="sub-tabs">' + SUBS.map(s => '<button class="sub-tab ' + (s[0] === sub ? 'on' : '') + '" data-action="end-tab" data-v="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' +
       (sub === 'run' ? runTabHTML() : sub === 'world' ? worldHTML() : sub === 'fame' ? fameHTML() : coreHTML());
   }

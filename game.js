@@ -375,17 +375,18 @@
     if (ui.prodAcc >= 2.5) {
       if (!ui.modal && !ui.map) {
         const gi = S.wagons.findIndex(w => w.type === 'greenhouse'), wi = S.wagons.findIndex(w => w.type === 'workshop');
-        if (gi >= 0) { const a = Eng.anchor(gi); floatText('+' + Math.round(foodBase() * m * ui.prodAcc) + ' Food', a.x, a.y, '#b8ff8a'); }
+        if (gi >= 0) { const a = Eng.anchor(gi); floatText('+' + fmt(Math.round(foodBase() * m * ui.prodAcc)) + ' Food', a.x, a.y, '#b8ff8a'); }
         const di = S.wagons.findIndex(w => w.type === 'dredger');
-        if (di >= 0) { const a = Eng.anchor(di); floatText('+' + Math.round(coalBase() * m * ui.prodAcc) + ' Coal', a.x, a.y, '#d5dbe6'); }
-        if (wi >= 0) { const a = Eng.anchor(wi); floatText('+' + Math.round(steelBase() * m * ui.prodAcc) + ' Steel', a.x, a.y, '#ffd98a'); }
+        if (di >= 0) { const a = Eng.anchor(di); floatText('+' + fmt(Math.round(coalBase() * m * ui.prodAcc)) + ' Coal', a.x, a.y, '#d5dbe6'); }
+        if (wi >= 0) { const a = Eng.anchor(wi); floatText('+' + fmt(Math.round(steelBase() * m * ui.prodAcc)) + ' Steel', a.x, a.y, '#ffd98a'); }
       }
       ui.prodAcc = 0;
     }
   }
   /* time that passed while the tab was hidden or the game was closed */
   function applyElapsed(sec) {
-    sec = Math.min(sec, 7200);
+    const cap = window.FLBoom ? window.FLBoom.offCap() : 14400, capped = sec > cap;
+    sec = Math.min(sec, cap);
     S.morale = clamp((S.morale == null ? 100 : S.morale) + moraleRate() * sec, 40, 100);
     const burn = Math.max(0.0001, coalBurn() - coalBase() * baseMult()), warm = coalBurn() <= coalBase() * baseMult() ? sec : Math.min(sec, S.res.coal / burn), eff = warm + (sec - warm) * 0.5;
     const food = foodBase() * baseMult() * eff, steel = steelBase() * baseMult() * eff;
@@ -393,7 +394,7 @@
     const eaten = foodEat() * sec, fAdd = Math.max(0, food - eaten);
     if (food >= eaten) addCapped('food', fAdd); else S.res.food = Math.max(0, S.res.food + food - eaten);
     addCapped('steel', steel);
-    return { food: fAdd, steel, sec };
+    return { food: fAdd, steel, sec, capped };
   }
 
   /* ======================= HUD ======================= */
@@ -701,6 +702,7 @@
     const a = Eng.anchor(ui.sel);
     floatText(n > 1 ? '+' + n + ' LEVELS!' : 'LEVEL UP!', a.x, a.y, '#ffe169', true);
     shake(); for (let i = 0; i < Math.min(n, 25); i++) questEvent('upgrade');
+    emit('wagonUp', n);
     afterChange();
   }
   function buildWagon(type) {
@@ -1973,7 +1975,7 @@
     const wall = now(), gap = (wall - lastWall) / 1000;
     let dt = (ts - lastTs) / 1000;
     lastTs = ts; lastWall = wall;
-    if (gap > 2) { applyElapsed(gap); dt = 0; } else { dt = clamp(dt, 0, 0.1); tick(dt); window.FL.hooks.tick.forEach(f => f(dt)); }
+    if (gap > 2) { const r = applyElapsed(gap); if (gap > 60 && window.FLBoom) window.FLBoom.welcome(r); dt = 0; } else { dt = clamp(dt, 0, 0.1); tick(dt); window.FL.hooks.tick.forEach(f => f(dt)); }
     S.last = wall;
     if (!ui.map) Eng.render(dt, view());
     ui.hudAcc += dt;
@@ -1993,7 +1995,7 @@
     const away = (now() - S.last) / 1000;
     if (S.seenIntro && away > 30) {
       const r = applyElapsed(away);
-      setTimeout(() => toast('Welcome back, Commander! While you were away: +' + fmt(r.food) + ' 🍖  +' + fmt(r.steel) + ' 🔩', 'good'), 600);
+      if (!(window.FLBoom && window.FLBoom.welcome(r))) setTimeout(() => toast('Welcome back, Commander! While you were away: +' + fmt(r.food) + ' 🍖  +' + fmt(r.steel) + ' 🔩', 'good'), 600);
     }
     ui.frozen = S.res.coal <= 0;
     $('#frost').classList.toggle('on', ui.frozen); $('#cold-banner').classList.toggle('on', ui.frozen);

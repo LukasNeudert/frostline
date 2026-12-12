@@ -193,8 +193,11 @@
   };
   const codexBadge = () => Object.keys(CODEX).filter(k => !M().codex[k] && CODEX[k].have() >= CODEX[k].total()).length;
   function codexHTML() {
-    const sec = FL.ui.cxTab || 'heroes', c = CODEX[sec], have = c.have(), tot = c.total(), full = have >= tot;
-    let h = '<div class="sub-tabs">' + Object.keys(CODEX).map(k => '<button class="sub-tab ' + (k === sec ? 'on' : '') + '" data-action="cx-tab" data-v="' + k + '">' + CODEX[k].icon + ' ' + CODEX[k].name + ' ' + CODEX[k].have() + '/' + CODEX[k].total() + '</button>').join('') + '</div>' +
+    const sec = FL.ui.cxTab || 'ach';
+    const achTab = '<button class="sub-tab ' + (sec === 'ach' ? 'on' : '') + '" data-action="cx-tab" data-v="ach">🏆 Achievements</button>';
+    if (sec === 'ach' || !CODEX[sec]) return '<div class="sub-tabs">' + achTab + Object.keys(CODEX).map(k => '<button class="sub-tab" data-action="cx-tab" data-v="' + k + '">' + CODEX[k].icon + ' ' + CODEX[k].name + ' ' + CODEX[k].have() + '/' + CODEX[k].total() + '</button>').join('') + '</div>' + achHTML();
+    const c = CODEX[sec], have = c.have(), tot = c.total(), full = have >= tot;
+    let h = '<div class="sub-tabs">' + achTab + Object.keys(CODEX).map(k => '<button class="sub-tab ' + (k === sec ? 'on' : '') + '" data-action="cx-tab" data-v="' + k + '">' + CODEX[k].icon + ' ' + CODEX[k].name + ' ' + CODEX[k].have() + '/' + CODEX[k].total() + '</button>').join('') + '</div>' +
       '<div class="hub-sum">Collection <b>' + have + ' / ' + tot + '</b> · complete it for ' + rewardChips(c.reward) + ' ' +
       (M().codex[sec] ? '<span class="chip">✔ claimed</span>' : full ? '<button class="btn sm green" data-action="cx-claim" data-v="' + sec + '">CLAIM</button>' : '') + '</div><div class="cx-grid">';
     if (sec === 'heroes') D.HEROES.forEach(x => {
@@ -241,8 +244,7 @@
   const TABS = [
     { id: 'profile', icon: '👤', name: 'Profile', html: profileHTML, badge: () => 0, after: () => { const c = $('#prof-avatar'); if (c) FL.Eng.drawPortrait(c, D.COMMANDER); } },
     { id: 'inventory', icon: '🎒', name: 'Backpack', html: inventoryHTML, badge: () => 0 },
-    { id: 'ach', icon: '🏆', name: 'Achievements', html: achHTML, badge: achBadge },
-    { id: 'codex', icon: '📖', name: 'Codex', html: codexHTML, badge: codexBadge },
+    { id: 'codex', icon: '📖', name: 'Codex', html: codexHTML, badge: () => achBadge() + codexBadge() },
   ];
   const tab = () => TABS.find(t => t.id === FL.ui.hubTab) || TABS[0];
   /* tabs are grouped so the bar stays short: Commander / World / Endgame / Admin */
@@ -298,7 +300,7 @@
 
   Object.assign(FL.ACTIONS, {
     'profile-open': () => openHub('profile'),
-    'codex-open': () => openHub('ach'),
+    'codex-open': () => { FL.ui.cxTab = 'ach'; openHub('codex'); },
     'hub-group': el => { const g = GROUPS.find(x => x[0] === el.dataset.v), t = g && inGroup(g)[0]; if (!t) return; FL.ui.hubTab = t.id; FL.ui.invPick = null; refreshHub(); if (tab().open) tab().open(); },
     'hub-tab': el => { FL.ui.hubTab = el.dataset.v; FL.ui.invPick = null; refreshHub(); if (tab().open) tab().open(); },
     'inv-cat': el => { FL.ui.invCat = el.dataset.v; refreshHub(); },

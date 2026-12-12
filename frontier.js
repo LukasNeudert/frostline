@@ -243,7 +243,7 @@
   });
   let acc = 0;
   FL.hooks.tick.push(dt => { acc += dt; if (acc > 3) { acc = 0; if (S().meta && F()) rigTick(); } });
-  X.TABS.push({ id: 'frontier', icon: '🚇', name: 'Frontier', html, badge, hide: () => S().stage < 5 && !F().metro.runs });
+  X.TABS.push({ id: 'frontier', icon: '🚇', name: 'Frontier', html, badge, hide: () => true }); /* retired from the menu */
   Object.assign(FL.ACTIONS, {
     'fr-open': () => { FL.ui.rigPick = null; X.openHub('frontier'); },
     'fr-tab': el => { FL.ui.frTab = el.dataset.v; FL.ui.rigPick = null; X.refreshHub(); },

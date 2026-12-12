@@ -200,7 +200,7 @@
   });
   let acc = 0;
   FL.hooks.tick.push(dt => { acc += dt; if (acc > 2) { acc = 0; if (!S().meta || !B()) return; fortTick(); refCheck(); B().t4 = t4count(); } });
-  X.TABS.push({ id: 'bastion', icon: '🏯', name: 'Bastion', html, badge, hide: () => S().stage < 8 && !B().fort.open });
+  X.TABS.push({ id: 'bastion', icon: '🏯', name: 'Bastion', html, badge, hide: () => true }); /* retired from the menu */
   const fin = () => { FL.afterChange(); X.refreshHub(); };
   Object.assign(FL.ACTIONS, {
     'bastion-open': () => X.openHub('bastion'),
