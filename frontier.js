@@ -228,9 +228,9 @@
   }
 
   /* ======================= TAB ======================= */
-  const SUBS = [['metro', '🚇 Metro'], ['merc', '🤝 Mercenaries'], ['rigs', '🏗️ Extractors']];
+  const SUBS = [['metro', '🚇 Metro'], ['rigs', '🏗️ Extractors']]; /* mercenaries retired from the UI */
   function html() {
-    const sub = FL.ui.frTab || 'metro';
+    const sub = FL.ui.frTab === 'merc' ? 'metro' : (FL.ui.frTab || 'metro');
     if (sub === 'rigs' && FL.ui.rigPick) return guardPickHTML();
     return '<div class="sub-tabs">' + SUBS.map(s => '<button class="sub-tab ' + (s[0] === sub ? 'on' : '') + '" data-action="fr-tab" data-v="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' + (sub === 'merc' ? mercTab() : sub === 'rigs' ? rigTab() : metroTab());
   }

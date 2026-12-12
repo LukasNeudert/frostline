@@ -95,7 +95,6 @@
     h += '<div class="h-sec">⛏️ CORE DRILL — passive Core Crystals from your deepest floor</div><div class="live-row"><span class="lv-ico">✨</span><div class="flex-1 min-w-0"><b>' + drillRate().toFixed(1) + ' crystals / hour</b><div class="h-note">Stores up to 12 hours. Deeper floors drill faster.</div></div>' +
       '<button class="btn sm ' + (dn > 0 ? 'green' : 'ghost off') + '" data-action="end-drill">COLLECT ✨ ' + dn + '</button></div>';
     h += '<div class="h-sec">THE TEN ZONES</div><div class="zone-grid">' + ZONES.map((zz, i) => '<div class="zone-cell' + (e.floor >= (i + 1) * 100 ? ' done' : Math.floor((f - 1) / 100) === i ? ' on' : '') + '" title="' + zz.d + '"><b>' + (i * 100 + 1) + '–' + (i + 1) * 100 + '</b><small>' + zz.n + '</small></div>').join('') + '</div>';
-    h += '<div class="h-sec">DEEPEST DIVERS · server ladder (simulated commanders)</div>' + board(depthBoard(), 'floors', 8);
     return h;
   }
 
@@ -185,7 +184,7 @@
   function weekCheck() {
     const e = E(), wk = weekKey();
     if (e.week.key === wk) return;
-    if (e.week.best > 0 && e.week.key) { const rows = NAMES.slice(0, 30).map((n, i) => Math.round(180 + rnd(i + e.week.key * 3.1) * 2700 * Math.pow(rnd(i + 9), 0.6))), rank = 1 + rows.filter(v => v > e.week.best).length; mail('Frost Run Ladder', 'Last week you finished #' + rank + ' with ' + fmt(e.week.best) + ' km.', RANK_GEMS(rank)); }
+    /* the simulated weekly ladder (and its rank mail) is retired */
     e.week = { key: wk, best: 0 };
   }
   function runTabHTML() {
@@ -193,8 +192,7 @@
     return '<div class="end-hero"><div class="eh-num"><b>' + fmt(e.best) + '</b><small>km · personal record</small></div><div class="flex-1 min-w-0"><b>FROST RUN · ENDLESS DISTANCE</b><div class="h-note">The train leaves and never stops. Outside it gets colder with every kilometre — −273 °C arrives at ' + fmt(ZERO_KM) + ' km. Stoke the boiler with your own coal and make the right calls on the road.</div>' +
       '<div class="h-note">Insulation <b>' + Math.round(insul()) + '</b> — from Locomotive level, Thermal Insulation tech, hull tier, the Spa, your Mark and perks.</div></div>' +
       '<div class="flex flex-col gap-1 items-stretch"><button class="btn ' + (left > 0 ? 'red' : 'ghost off') + '" data-action="fr-start">🚂 DEPART · ' + left + ' / ' + RUNS + ' today</button>' + (left <= 0 ? '<button class="btn sm" data-action="fr-start" data-paid="1">EXTRA RUN · 💎 50</button>' : '') + '</div></div>' +
-      '<div class="h-note">Rewards: steel, food and Core Crystals by distance. ' + (nextM ? 'Next milestone: <b>' + fmt(nextM) + ' km</b> (+' + (nextM >= 2000 ? 120 : 40) + ' 💎).' : 'All milestones claimed.') + ' Runs made: ' + e.runCount + '.</div>' +
-      '<div class="h-sec">THIS WEEK\'S LADDER · you are #' + rank + ' · resets in <span class="cd" data-until="' + ((weekKey() + 1) * WEEK + 4 * DAY) + '"></span> · rewards 💎 500 / 300 / 150 / 60 / 20 by mail</div>' + board(rows, 'km', 12);
+      '<div class="h-note">Rewards: steel, food and Core Crystals by distance. ' + (nextM ? 'Next milestone: <b>' + fmt(nextM) + ' km</b> (+' + (nextM >= 2000 ? 120 : 40) + ' 💎).' : 'All milestones claimed.') + ' Runs made: ' + e.runCount + '.</div>';
   }
 
   /* ======================= NEW WORLD (prestige) ======================= */
@@ -266,7 +264,7 @@
     { id: '', n: 'None', col: '', ok: () => true, need: '' },
     { id: 'frost', n: 'Frost Halo', col: '#7fe9ff', need: 'Descent floor 20', ok: () => E().floor >= 20 },
     { id: 'ember', n: 'Ember Trail', col: '#ff8a3c', need: '750 km in a Frost Run', ok: () => E().best >= 750 },
-    { id: 'royal', n: 'Royal Gold', col: '#ffd24a', need: 'Top 3 on any ladder', ok: () => ranks().some(r => r.rank <= 3) },
+    { id: 'royal', n: 'Royal Gold', col: '#ffd24a', need: '2 000 km in a Frost Run', ok: () => E().best >= 2000 },
     { id: 'void', n: 'Void Crown', col: '#b678ff', need: 'Bastion Mk III', ok: () => E().mark >= 2 },
   ];
   const powerBoard = () => { const base = Math.max(2500, FL.totalPower()); return NAMES.slice(0, 30).map((n, i) => ({ n, v: Math.round(base * (0.35 + rnd(i + 71) * 1.9)) })).concat([{ n: me(), v: FL.totalPower(), me: true }]).sort((a, b) => b.v - a.v); };
@@ -275,9 +273,8 @@
     const e = E(), s = S(), m = s.meta, fr = FRAMES.find(f => f.id === e.frame) || FRAMES[0], hx = m.hx || {}, clan = m.clan && m.clan.info && m.clan.info.name;
     const stats = [['⚔️', 'Combat Power', fmt(FL.totalPower())], ['🚩', 'Expedition stage', s.stage], ['🚂', 'Bastion', markName(e.mark)], ['⛏️', 'Deepest floor', e.floor], ['❄️', 'Frost Run record', fmt(e.best) + ' km'], ['📜', 'Campaign chapters', (m.world ? m.world.chapter - 1 : 0)],
       ['🚃', 'Wagons', s.wagons.length], ['🦸', 'Heroes', Object.keys(s.heroes).length + ' / ' + D.HEROES.length], ['⚡', 'Awakenings', Object.keys(hx.awk || {}).reduce((a, k) => a + hx.awk[k], 0)], ['⚒️', 'Masterworks forged', ((m.bas || {}).marks || []).length], ['🏆', 'Achievements', Object.keys(m.ach || {}).length], ['⏱️', 'Time on the rails', Math.floor((m.playSec || 0) / 3600) + ' h']];
-    let h = '<div class="cmd-card" style="--fr:' + fr.col + '"><div class="cc-ava"><canvas id="fame-ava" width="192" height="192"></canvas></div><div class="flex-1 min-w-0"><div class="cc-name">' + esc(me()) + '</div><div class="cc-title">' + esc(m.title || 'No title') + (clan ? ' · clan ' + esc(clan) : '') + '</div>' +
+    let h = '<div class="cmd-card" style="--fr:' + fr.col + '"><div class="cc-ava"><canvas id="fame-ava" width="192" height="192"></canvas></div><div class="flex-1 min-w-0"><div class="cc-name">' + esc(me()) + '</div><div class="cc-title">' + esc(m.title || 'No title') + '' + '</div>' +
       '<div class="cc-stats">' + stats.map(x => '<div><span>' + x[0] + ' ' + x[1] + '</span><b>' + x[2] + '</b></div>').join('') + '</div></div></div>';
-    h += '<div class="h-sec">SERVER RANKINGS (simulated commanders)</div><div class="parts-grid" style="grid-template-columns:repeat(3,1fr)">' + ranks().map(r => '<div class="part-card"><small>' + r.n + '</small><b>#' + r.rank + '</b><small>of ' + r.of + '</small></div>').join('') + '</div>';
     h += '<div class="h-sec">CARD FRAME</div><div class="frame-row">' + FRAMES.map(f => { const ok = f.ok(); return '<button class="frame-pick' + (e.frame === f.id ? ' on' : '') + (ok ? '' : ' locked') + '" style="--fr:' + f.col + '" data-action="end-frame" data-id="' + f.id + '" title="' + f.need + '"><b>' + f.n + '</b><small>' + (ok ? (e.frame === f.id ? 'In use' : 'Unlocked') : '🔒 ' + f.need) + '</small></button>'; }).join('') + '</div>';
     h += '<div class="h-sec">MAP AURA — a glow around your train on the World Map</div><div class="frame-row">' + AURAS.map(a => { const ok = a.ok(); return '<button class="frame-pick' + ((e.aura || '') === a.id ? ' on' : '') + (ok ? '' : ' locked') + '" style="--fr:' + (a.col || '#3a4d73') + '" data-action="end-aura" data-id="' + a.id + '" title="' + a.need + '"><b>' + a.n + '</b><small>' + (ok ? ((e.aura || '') === a.id ? 'In use' : 'Unlocked') : '🔒 ' + a.need) + '</small></button>'; }).join('') + '</div>';
     return h;

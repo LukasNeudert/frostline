@@ -119,7 +119,7 @@ L10n.add({
   'Depart, stoke when the heat bar falls under a third, and take the safe choice at events until you know the road.': 'Vyjeď, přikládej, když teplo klesne pod třetinu, a u událostí ber jistotu, dokud trať nepoznáš.',
   'A fresh start with a stronger train. Expedition stage and wagon levels go back to 1; heroes, gear, research and every endgame record stay. Each Mark makes the whole game faster.': 'Nový začátek se silnějším vlakem. Etapa výpravy a úrovně vagonů se vrátí na 1; hrdinové, výbava, výzkum a všechny endgame rekordy zůstávají. Každá další verze Mk celou hru zrychlí.',
   'Do not rush. Go when progress has slowed to a crawl, then spend the medals on perks.': 'Nespěchej. Vyraz, až se postup skoro zastaví, a medaile pak utrať za perky.',
-  'Your Commander card: records, server rankings, card frames and an aura for your train on the World Map.': 'Tvoje karta velitele: rekordy, pořadí na serveru, rámečky karty a aura pro tvůj vlak na Mapě světa.',
+  'Your Commander card: records, card frames and an aura for your train on the World Map.': 'Tvoje karta velitele: rekordy, rámečky karty a aura pro tvůj vlak na Mapě světa.',
   'Frames and auras unlock from milestones in the other endgame modes.': 'Rámečky a aury se odemykají za milníky v ostatních endgame režimech.',
   'Awakening & Talents': 'Probuzení a talenty',
   'Every hero earns a talent point every 3 levels. Assault strengthens the hero, Bulwark toughens the whole squad, Logistics lifts production. Awakening costs Core Crystals and shards.': 'Každý hrdina získá talentový bod za každé 3 úrovně. Útok posiluje hrdinu, Bašta zpevňuje celý tým, Logistika zvedá produkci. Probuzení stojí Krystaly Jádra a střepy.',

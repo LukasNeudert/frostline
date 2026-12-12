@@ -246,7 +246,7 @@
   FL.hooks.tick.push(dt => { acc += dt; if (acc > 2) { acc = 0; passCheck(); clanCheck(); } });
   X.TABS.splice(2, 0,
     { id: 'pass', icon: '🎖', name: 'Survival Pass', html: passHTML, badge: passBadge, open: scrollToLevel },
-    { id: 'clan', icon: '🛡', name: 'Clan HQ', html: clanHTML, badge: clanBadge });
+    { id: 'clan', icon: '🛡', name: 'Clan HQ', html: clanHTML, badge: () => 0, hide: () => true }); /* clans retired from the UI (simulated members); clan tech bonuses stay */
   Object.assign(FL.ACTIONS, {
     'pass-claim': el => passClaim(+el.dataset.l, el.dataset.g === '1'),
     'pass-task': el => taskClaim(el.dataset.id, el.dataset.w === '1'),

@@ -165,10 +165,8 @@
     say('The votes are counted. By ' + fmt(t[w]) + ' votes the server passes: ' + l.n + '. ' + l.d + ' It is law for the next two weeks.', 'event');
   }
   function refCheck() {
+    /* the referendum (simulated voters) is retired: no new votes; a law already in force runs out normally */
     const r = ref(), t = now();
-    if (!r.start) newRef(t);
-    else if (t >= r.start + PERIOD) newRef(r.start + PERIOD * Math.floor((t - r.start) / PERIOD));
-    if (!r.closed && t >= r.start + VOTE) closeRef();
     if (r.law && r.lawUntil && t > r.lawUntil) r.law = null;
   }
   X.mults.push(k => { const b = S().meta && B(), l = b && b.ref.law && law(b.ref.law); return l && l.m[k] ? l.m[k] : 1; });
@@ -186,12 +184,12 @@
   window.FLAdminExtra = (window.FLAdminExtra || []).concat([adminExtra]);
 
   /* ======================= TAB ======================= */
-  const SUBS = [['fort', '🏯 Fortress'], ['fuse', '🚃 Fusion Bay'], ['shop', '⚒️ Master Workshop'], ['ref', '⚖️ Referendum']];
+  const SUBS = [['fort', '🏯 Fortress'], ['fuse', '🚃 Fusion Bay'], ['shop', '⚒️ Master Workshop']];
   function html() {
-    const sub = FL.ui.basTab || 'fort';
+    const sub = FL.ui.basTab === 'ref' ? 'fort' : (FL.ui.basTab || 'fort');
     return '<div class="sub-tabs">' + SUBS.map(s => '<button class="sub-tab ' + (s[0] === sub ? 'on' : '') + '" data-action="bas-tab" data-v="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' + (sub === 'fuse' ? fuseHTML() : sub === 'shop' ? shopHTML() : sub === 'ref' ? refHTML() : fortHTML());
   }
-  const badge = () => { const b = S().meta && B(); if (!b) return 0; return (!b.ref.closed && b.ref.mine == null ? 1 : 0) + (b.fort.open && b.fort.integ < 50 ? 1 : 0) + (b.fort.open && !b.fort.q.length && FL.wLvl('engine') >= FORT_LV ? 0 : 0); };
+  const badge = () => { const b = S().meta && B(); if (!b) return 0; return (b.fort.open && b.fort.integ < 50 ? 1 : 0) + (b.fort.open && !b.fort.q.length && FL.wLvl('engine') >= FORT_LV ? 0 : 0); };
   FL.hooks.boot.push(() => {
     const m = S().meta; if (!m) return;
     m.bas = Object.assign({ fort: null, marks: [], crafted: 0, serial: 0, t4: null, ref: null }, m.bas || {});

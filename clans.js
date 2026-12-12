@@ -83,7 +83,8 @@
 
   /* ======================= SIMULATED TRAFFIC ======================= */
   let acc = 0;
-  FL.hooks.tick.push(dt => {
+  /* clans are retired from the UI: the simulated join/invite traffic no longer runs */
+  false && FL.hooks.tick.push(dt => {
     acc += dt; if (acc < 2) return; acc = 0;
     const c = S().meta && C(), i = c && c.info; if (!i) return;
     const t = now();

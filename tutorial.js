@@ -15,7 +15,6 @@
   ];
   const FEATS = [
     { k: 'map', sel: '[data-action="map-open"]', name: 'World Map', hint: 'travel the Global Rail Network', ok: s => s.stage >= 2 },
-    { k: 'clan', sel: '.hq-btn', name: 'Clan HQ', hint: 'donate, research clan tech, fight the Leviathan', ok: s => s.stage >= 3 },
     { k: 'tech', sel: '[data-action="tech-open"]', name: 'Tech Research', hint: 'permanent upgrades in three branches', ok: s => s.stage >= 3 || FL.wLvl('lab') > 0 },
     { k: 'overview', sel: '[data-action="overview-open"]', name: 'Train Overview', hint: 'the whole economy on one screen', ok: s => s.wagons.length >= 4 },
     { k: 'codex', sel: '[data-action="codex-open"]', name: 'Codex', hint: 'achievements, titles and your collection', ok: s => s.stage >= 4 || T().done },
