@@ -984,3 +984,29 @@ select.name-input { appearance: auto; }
 .legend-name { font-size: 22px; font-weight: 800; color: #ffe169; }
 .legend-next { display: flex; gap: 10px; align-items: center; margin-top: 10px; padding: 8px 10px; border-radius: 12px; border: 1.5px dashed #ffc93c; background: rgba(90, 64, 12, .3); } .legend-next img { width: 110px; height: 56px; object-fit: contain; }
 @media (max-width: 760px), (max-height: 520px) { .legend-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===================== portrait phone: calmer first screen ===================== */
+@media (max-width: 760px) and (orientation: portrait) {
+  .reset-btn[data-action="reset"] { display: none; }
+  #buffs { display: none; }
+  /* daily quest: one compact card */
+  #sidebar .quest { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; row-gap: 3px; align-items: center; padding: 6px 8px; }
+  #sidebar .quest h4 { display: none; }
+  #sidebar .quest .q-text { grid-column: 1 / -1; font-size: 12px; }
+  #sidebar .quest .q-bar { grid-column: 1 / -1; margin: 1px 0; }
+  #sidebar .quest .q-rew { margin: 0; font-size: 11px; }
+  #sidebar .quest .claim { height: 24px; padding: 0 10px; font-size: 10.5px; margin: 0; width: auto; }
+  #sidebar .chest canvas { width: 44px; height: 44px; }
+  /* live events: one row under the menu instead of a column over the train */
+  #live-bar { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; right: 6px; gap: 5px; top: calc(var(--hud-top, 90px) + 5px); }
+  #live-bar > * { flex: none; }
+  /* radio and coach sit just above whatever the bottom bar currently needs */
+  .radio { bottom: calc(var(--bb-h, 180px) + 4px); }
+  /* the coach sits in the empty sky above the train, not over its wheels */
+  #coach { top: calc(var(--hud-top, 90px) + 42px); bottom: auto; }
+  body.newbie #toasts { top: calc(var(--hud-top, 90px) + 116px); }
+  #sidebar .chest { height: auto; align-self: center; }
+  /* during training the world chat waits — fewer things at once */
+  body.newbie #chat { display: none; }
+  #cold-banner { top: calc(var(--hud-top, 90px) + 42px); }
+}

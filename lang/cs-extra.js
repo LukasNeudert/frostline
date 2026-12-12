@@ -162,4 +162,5 @@ L10n.add({
   'deals 180% ATK and stuns the enemy for 3s.': 'způsobí 180% útoku a omráčí nepřítele na 3 s.',
   'deals 150–450% ATK, more the more HP the squad is missing, and revives one fallen hero at 30% HP.': 'způsobí 150–450% útoku – tím víc, čím víc HP týmu chybí – a oživí jednoho padlého hrdinu s 30% HP.',
   'MARKED': 'OZNAČEN', 'STUNNED': 'OMRÁČEN',
+  '⟲ RESET PROGRESS': '⟲ SMAZAT POSTUP',
 });

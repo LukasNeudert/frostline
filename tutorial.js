@@ -49,6 +49,7 @@
 
   function render() {
     const t = T(); if (!box) return;
+    document.body.classList.toggle('newbie', !t.done);
     if (t.done) { box.className = ''; unglow(); shownStep = -1; return; }
     if (shownStep === t.step) return;
     shownStep = t.step;

@@ -106,6 +106,7 @@ window.Engine = (function () {
     root.setProperty('--tb-bottom', Math.round(tb.bottom) + 'px');
     const wide = sb.width > W * 0.6, hudTop = wide ? sb.bottom : tb.bottom;
     root.setProperty('--hud-top', Math.round(hudTop) + 'px');
+    root.setProperty('--bb-h', Math.round(H - bb.top) + 'px');
     INS = { small: true, portrait: H > W, top: hudTop + 44, bot: (H - bb.top) + (H > W ? 84 : 50), L: wide ? 10 : sb.right + 30, side: wide ? 0 : sb.bottom, pr: H > W ? 0 : 300 };
   }
   setInterval(() => { if (INS.small) measure(); }, 700);
@@ -127,7 +128,7 @@ window.Engine = (function () {
     // a short train is fitted to the screen; a long one keeps a readable size and becomes scrollable
     let L = 24, target = fit(L);
     if (railY - target * 1.3 < INS.side) { L = INS.L; target = fit(L); }
-    const minU = Math.min(hU, INS.small ? 150 : 180);
+    const minU = Math.min(hU, INS.small ? (INS.portrait ? 112 : 150) : 180);
     if (target < minU) { target = minU; L = INS.L; }
     target = Math.max(60, target);
     U = U ? lerp(U, target, Math.min(1, dt * 6)) : target;

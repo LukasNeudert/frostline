@@ -233,7 +233,8 @@
       (window.FLLegend ? window.FLLegend.profileHTML() : '') +
       '<div class="h-sec">GIFT CODE</div><div class="adm-line" style="margin-bottom:8px"><input id="gift-code" class="name-input" maxlength="24" placeholder="STOKER-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn sm green" data-action="code-redeem">REDEEM</button></div>' +
       '<div class="h-sec">LANGUAGE</div><div class="flex gap-2 flex-wrap no-tr" style="margin-bottom:8px">' + (window.L10n ? window.L10n.LANGS.map(l => '<button class="sub-tab ' + (window.L10n.lang === l[0] ? 'on' : '') + '" data-action="lang-set" data-v="' + l[0] + '">' + l[1] + '</button>').join('') : '') + '</div>' +
-      '<div class="prof-stats">' + stats.map(s => '<div class="stat-row"><span>' + s[0] + '</span><b>' + s[1] + '</b></div>').join('') + '</div>';
+      '<div class="prof-stats">' + stats.map(s => '<div class="stat-row"><span>' + s[0] + '</span><b>' + s[1] + '</b></div>').join('') + '</div>' +
+      '<button class="btn sm ghost" style="margin-top:12px" data-action="reset">⟲ RESET PROGRESS</button>';
   }
 
   /* ======================= HUB (tabbed profile window) ======================= */
