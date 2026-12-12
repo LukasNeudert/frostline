@@ -37,13 +37,24 @@
       '<p class="sub">Level up your squad and send it on expeditions. Victories bring steel, gems and new heroes.</p>' +
       '<div class="sol-top"><button class="btn red" data-action="raid-open">⚔️ EXPEDITION · STAGE ' + s.stage + '</button>' +
       (autoOk ? '<button class="btn sm ' + (r.auto ? 'green' : 'ghost') + '" data-action="auto-raid">AUTO ' + (r.auto ? 'ON' : 'OFF') + '</button>' : '<span class="h-note">Auto from stage 4</span>') + '</div><div class="sol-list">';
-    s.squad.forEach(id => {
-      const hh = FL.HERO[id], st = s.heroes[id]; if (!hh || !st) return;
+    const pick = FL.ui.solPick && s.heroes[FL.ui.solPick] && !s.squad.includes(FL.ui.solPick) ? FL.ui.solPick : null;
+    const row = (id, slot) => {
+      const hh = FL.HERO[id], st = s.heroes[id]; if (!hh || !st) return '';
       const max = st.level >= FL.D.MAX_HERO, c = FL.heroCost(st.level), ok = !max && FL.canAfford(c);
-      h += '<div class="sol-row rar-' + hh.rarity + '"><button class="sol-ava" data-action="hero" data-id="' + id + '"><canvas width="96" height="96" data-portrait="' + id + '"></canvas></button>' +
-        '<div class="flex-1 min-w-0"><b>' + hh.name + '</b><div class="h-note">Lv ' + st.level + ' · ' + '★'.repeat(st.stars) + ' · ⚔️ ' + fmt(FL.heroPower(id)) + '</div></div>' +
-        (max ? '<span class="chip gold">MAX</span>' : '<button class="btn sm ' + (ok ? 'green' : 'ghost off') + '" data-action="sol-level" data-id="' + id + '">LEVEL UP<br><small>🍖 ' + fmt(c.food) + ' · 🔩 ' + fmt(c.steel) + '</small></button>') + '</div>';
-    });
+      let btn;
+      if (pick && slot != null) btn = '<button class="btn sm red" data-action="sol-in" data-slot="' + slot + '">↔ SWAP HERE</button>';
+      else btn = (max ? '<span class="chip gold">MAX</span>' : '<button class="btn sm ' + (ok ? 'green' : 'ghost off') + '" data-action="sol-level" data-id="' + id + '">LEVEL UP<br><small>🍖 ' + fmt(c.food) + ' · 🔩 ' + fmt(c.steel) + '</small></button>') +
+        (slot == null ? '<button class="btn sm ' + (pick === id ? 'gold' : 'ghost') + '" data-action="sol-pick" data-id="' + id + '">TO SQUAD</button>' : '');
+      return '<div class="sol-row rar-' + hh.rarity + (pick === id ? ' picked' : '') + '"><button class="sol-ava" data-action="hero" data-id="' + id + '"><canvas width="96" height="96" data-portrait="' + id + '"></canvas></button>' +
+        '<div class="flex-1 min-w-0"><b>' + hh.name + '</b><div class="h-note">Lv ' + st.level + ' · ' + '★'.repeat(st.stars) + ' · ⚔️ ' + fmt(FL.heroPower(id)) + '</div></div><div class="sol-btns">' + btn + '</div></div>';
+    };
+    h += '<div class="h-sec">SQUAD · these ' + s.squad.length + ' fight</div>';
+    if (pick) h += '<div class="h-note sol-hint">Pick who ' + FL.HERO[pick].name + ' replaces · <button class="link" data-action="sol-pick" data-id="">cancel</button></div>';
+    s.squad.forEach((id, i) => { h += row(id, i); });
+    const bench = Object.keys(s.heroes).filter(id => !s.squad.includes(id) && FL.HERO[id]).sort((a, b) => FL.heroPower(b) - FL.heroPower(a));
+    h += '</div><div class="h-sec">RESERVE · ' + bench.length + ' more heroes</div><div class="sol-list">';
+    if (!bench.length) h += '<div class="h-note">New heroes from crates and boss fights show up here.</div>';
+    bench.forEach(id => { h += row(id, null); });
     return h + '</div><button class="btn wide" data-action="recruit-open">📦 RECRUIT NEW HEROES · 💎 ' + FL.D.GACHA.single + '</button>' +
       '<div class="h-note" style="margin-top:6px">Tap a portrait for details, gear and stars.</div>';
   }
@@ -80,9 +91,11 @@
   });
   Object.assign(FL.ACTIONS, {
     'nav-train': () => { if (FL.ui.modal && !FL.ui.locked) FL.closeModal(); if (FL.ui.zoom != null && FL.ACTIONS['zoom-out']) FL.ACTIONS['zoom-out']({ dataset: {} }); },
-    'nav-soldiers': () => FL.openModal('soldiers', soldiersHTML),
+    'nav-soldiers': () => { FL.ui.solPick = null; FL.openModal('soldiers', soldiersHTML); },
     'nav-more': () => FL.openModal('more', moreHTML),
     'more-hub': el => X.openHub(el.dataset.v),
+    'sol-pick': el => { FL.ui.solPick = el.dataset.id && FL.ui.solPick !== el.dataset.id ? el.dataset.id : null; FL.refreshModal(); },
+    'sol-in': el => { const id = FL.ui.solPick; if (!id) return; FL.ui.heroSel = id; FL.ACTIONS['hero-deploy']({ dataset: { slot: el.dataset.slot } }); FL.ui.solPick = null; FL.refreshModal(); },
     'sol-level': el => { FL.ui.heroSel = el.dataset.id; FL.ACTIONS['hero-level']({ dataset: {} }); },
   });
 })();

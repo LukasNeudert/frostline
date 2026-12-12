@@ -186,6 +186,9 @@ L10n.add({
   'Train Overview': 'Přehled vlaku', 'The whole economy': 'Celá ekonomika', 'Backpack': 'Batoh', 'Your items': 'Tvoje předměty', 'Events': 'Eventy', 'Bonuses every hour': 'Bonusy každou hodinu', 'Descent': 'Sestup', 'A thousand floors deep': 'Tisíc pater do hloubky',
   'Name, legends, codes': 'Jméno, legendy, kódy', 'Sound': 'Zvuk', 'On / off': 'Zap / vyp',
   'Reach region {n}': 'Dojeď do regionu {n}',
+  'SQUAD · these {n} fight': 'TÝM · tihle {n} bojují', 'RESERVE · {n} more heroes': 'ZÁLOHA · {n} dalších hrdinů', 'New heroes from crates and boss fights show up here.': 'Noví hrdinové z beden a bitev s bossy se objeví tady.',
+  'TO SQUAD': 'DO TÝMU', '↔ SWAP HERE': '↔ VYMĚNIT SEM', 'Pick who {} replaces · ': 'Vyber, koho {} nahradí · ', 'Pick who {} replaces ·': 'Vyber, koho {} nahradí ·', 'cancel': 'zrušit',
+
   'Quest complete. Tap the golden <b>📋 Claim</b> chip at the top for gems.': 'Úkol splněn. Ťukni nahoře na zlatý štítek <b>📋 Vyzvedni</b> a získej diamanty.',
   'Free supplies arrive on a timer. Tap the <b>🎁 Chest</b> chip at the top when it is ready.': 'Zásoby zdarma chodí podle časovače. Až bude truhla připravená, ťukni nahoře na štítek <b>🎁 Truhla</b>.',
   'Battles make your soldiers stronger. Open <b>SOLDIERS</b> below and press <b>LEVEL UP</b>.': 'Bitvy posilují tvé vojáky. Otevři dole <b>VOJÁCI</b> a stiskni <b>VYLEPŠIT</b>.',

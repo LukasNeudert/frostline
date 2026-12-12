@@ -1093,3 +1093,6 @@ body.shell #live-bar { top: calc(var(--tb-bottom, 52px) + 6px); left: 8px; right
 body.shell .modal { bottom: var(--nav-h); }
 body.shell .modal-card { max-height: calc(100% - 16px); }
 @media (max-width: 760px), (max-height: 520px) { body.shell .modal-card, body.shell .modal-card.wide, body.shell .modal-card.xwide { max-height: 100%; } body.shell .modal-card.hub { height: 100%; } }
+
+.sol-btns { display: flex; flex-direction: column; gap: 4px; align-items: stretch; } .sol-row.picked { border-color: #ffc93c; box-shadow: 0 0 12px -3px #ffc93c; }
+.sol-hint { margin: -2px 0 6px; color: #ffe169; } .sol-hint .link { color: #7fe9ff; text-decoration: underline; font-weight: 700; }

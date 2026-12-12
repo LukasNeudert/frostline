@@ -85,7 +85,8 @@
   });
   /* drills' share is added to the resource rates in the top bar */
   window.FLDrills = {
-    income, LIST,
+    income, LIST, lv,
+    nextCost: id => { const d = LIST.find(x => x.id === id); return lv(id) ? upCost(d, lv(id)) : d.build; },
     offline: (sec, r) => { const inc = income(); const f0 = S().res.food, s0 = S().res.steel; add(inc, sec); r.food += Math.max(0, S().res.food - f0); r.steel += Math.max(0, S().res.steel - s0); },
     canUp: () => LIST.some(d => lv(d.id) ? plan(d).ok : steel() >= d.build),
   };
