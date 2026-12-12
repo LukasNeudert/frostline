@@ -11,14 +11,16 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const SUF = ['', 'k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+  /* idle-game notation: k, M, B, T, then aa, ab … az, ba, bb … for ever */
+  const SUF = ['', 'k', 'M', 'B', 'T'];
+  const suf = e => (e < SUF.length ? SUF[e] : String.fromCharCode(97 + Math.floor((e - 5) / 26) % 26) + String.fromCharCode(97 + (e - 5) % 26));
   const fmt = n => {
     n = Math.floor(n);
     if (!isFinite(n)) return '∞';
     if (Math.abs(n) < 1e4) return n.toLocaleString('en-US');
     if (Math.abs(n) < 1e6) return (n / 1e3).toFixed(1) + 'k';
     const e = Math.floor(Math.log10(Math.abs(n)) / 3);
-    return e < SUF.length ? (n / Math.pow(1000, e)).toFixed(2) + SUF[e] : n.toExponential(2).replace('+', '');
+    return (n / Math.pow(1000, e)).toFixed(2) + suf(e);
   };
   const fmtTime = ms => {
     const s = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(s / 60);

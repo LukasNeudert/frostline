@@ -11,7 +11,7 @@ window.L10n = (function () {
   try { lang = localStorage.getItem(KEY) || ((navigator.language || '').toLowerCase().indexOf('cs') === 0 ? 'cs' : 'en'); } catch (e) { /* storage unavailable */ }
   if (!LANGS.some(l => l[0] === lang)) lang = 'en';
   const on = lang !== 'en';
-  const NUM_SRC = '\\d+(?:[.,:]\\d+)*(?:[kMB](?![A-Za-z]))?', NUM = new RegExp(NUM_SRC, 'g'), NCH = '\u0001';
+  const NUM_SRC = '\\d+(?:[.,:]\\d+)*(?:(?:[kMBT]|[a-z]{2})(?![A-Za-z]))?', NUM = new RegExp(NUM_SRC, 'g'), NCH = '\u0001';
   const EMO = /(\p{Extended_Pictographic}️?)/u, EMO1 = /^\p{Extended_Pictographic}️?$/u;
   const exact = new Map(), lower = new Map(), cache = new Map(), outs = new Set(), misses = new Map();
   let pats = [], dirty = false;
