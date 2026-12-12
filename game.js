@@ -461,7 +461,7 @@
     let guard = 0;
     while (guard++ < 20) {
       const q = D.QUESTS[S.quest.idx % D.QUESTS.length], cycle = Math.floor(S.quest.idx / D.QUESTS.length);
-      if (q.type === 'build' && !buildable().length) { S.quest.idx++; S.quest.progress = 0; continue; }
+      if ((q.type === 'build' && !buildable().length) || q.type === 'chat') { S.quest.idx++; S.quest.progress = 0; continue; }
       const mul = 1 + cycle;
       const reward = {}; for (const k in q.reward) reward[k] = Math.round(q.reward[k] * (1 + 0.5 * cycle));
       return { type: q.type, text: q.text, target: q.type === 'build' || q.type === 'chest' || q.type === 'chat' || q.type === 'raidWin' ? q.target : q.target * mul, reward };
@@ -2001,7 +2001,6 @@
     addChat('SYSTEM', 'Welcome aboard, Commander. The rails are yours.', 'sys');
     addChat(pick(D.CHAT.names), pick(D.CHAT.lines));
     addChat('Clan', D.CHAT.alerts[0], 'alert');
-    chatLoop();
     setInterval(save, 5000);
     if (!S.seenIntro) { S.seenIntro = true; openModal('intro', introHTML); }
     lastTs = performance.now(); lastWall = now();

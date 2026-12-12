@@ -1021,3 +1021,6 @@ select.name-input { appearance: auto; }
   .hull-row > .flex-1 { flex: 1 1 100%; }
   .hull-row > .btn, .hull-row > .chip { width: 100%; text-align: center; justify-content: center; }
 }
+
+/* ===================== chat retired (no real players behind it) ===================== */
+#chat { display: none !important; }

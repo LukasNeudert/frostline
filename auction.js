@@ -244,7 +244,7 @@
     e.target.blur(); X.refreshHub();
   });
 
-  X.TABS.splice(2, 0, { id: 'auction', icon: '⚖️', name: 'Auction', html: aucHTML, badge: aucBadge });
+  X.TABS.splice(2, 0, { id: 'auction', icon: '⚖️', name: 'Auction', html: aucHTML, badge: () => 0, hide: () => true }); /* auction retired from the UI; owned bonuses stay */
   Object.assign(FL.ACTIONS, {
     'auction-open': () => X.openHub('auction'), 'auc-bid': el => bid(el.dataset.id), 'auc-buy': el => buyNow(el.dataset.id),
     'auc-tab': el => { A().tab = el.dataset.v; X.refreshHub(); }, 'auc-filter': el => { A().filter = el.dataset.v; X.refreshHub(); },
