@@ -1114,3 +1114,5 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .mis-row .meter { height: 6px; margin: 4px 0 2px; } .mis-row.claimed { opacity: .55; } .mis-row.bonus { border-color: #ffc93c; }
 .rule-note { color: #ffd98a; } .dr-row.proj-done { border-color: #ffc93c; background: rgba(90, 64, 12, .35); }
 @media (max-width: 760px) { .card-pick { grid-template-columns: 1fr; } .run-card { flex-direction: row; text-align: left; padding: 10px 12px; } .run-card > b, .run-card > small { flex: 1; } .streak-day small { font-size: 8.5px; } }
+
+.trip-note { color: #7fe9ff; font-weight: 700; }

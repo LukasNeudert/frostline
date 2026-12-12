@@ -39,11 +39,12 @@
 
   /* ---------- region projects (bonuses stay forever) ---------- */
   const PROJ = [
-    { id: 'depot', ico: '🏭', n: 'Rail Depot', d: 'Food and Steel +10% forever', base: 2e5, k: { food: 1.1, steel: 1.1 } },
-    { id: 'tower', ico: '🗼', n: 'Watchtower', d: 'Soldiers +15% power forever', base: 1e6, k: { atk: 1.15 } },
-    { id: 'foundry', ico: '🔥', n: 'Great Foundry', d: 'Drills +25% forever', base: 5e6, k: { drill: 1.25 } },
+    { id: 'depot', ico: '🏭', n: 'Rail Depot', d: 'Food and Steel +10% forever', part: 0.04, k: { food: 1.1, steel: 1.1 } },
+    { id: 'tower', ico: '🗼', n: 'Watchtower', d: 'Soldiers +15% power forever', part: 0.15, k: { atk: 1.15 } },
+    { id: 'foundry', ico: '🔥', n: 'Great Foundry', d: 'Drills +25% forever', part: 0.5, k: { drill: 1.25 } },
   ];
-  const projCost = (p, i) => { const v = Math.round(p.base * (window.FLRegion ? Math.pow(window.FLRegion.CFG.cb, i) : 1)); return { steel: v, food: v }; };
+  /* a project costs a share of the next region's price, so it stays a real goal in every region */
+  const projCost = (p, i) => { const v = Math.round((window.FLRegion ? window.FLRegion.cost(i + 1).steel : 1.2e6) * p.part); return { steel: v, food: Math.round(v * 0.3) }; };
   const built = (i, id) => !!(DP() && DP().proj[i] && DP().proj[i][id]);
 
   /* ---------- the combined modifier ---------- */

@@ -392,9 +392,10 @@
   function applyElapsed(sec) {
     const cap = window.FLBoom ? window.FLBoom.offCap() : 14400, capped = sec > cap;
     sec = Math.min(sec, cap) * (window.FLMods && S.meta ? window.FLMods.off() : 1);
-    S.morale = clamp((S.morale == null ? 100 : S.morale) + moraleRate() * sec, 40, 100);
+    S.morale = 100;   // morale is always full now
     const burn = Math.max(0.0001, coalBurn() - coalBase() * baseMult()), warm = coalBurn() <= coalBase() * baseMult() ? sec : Math.min(sec, S.res.coal / burn), eff = warm + (sec - warm) * 0.5;
-    const food = foodBase() * baseMult() * eff, steel = steelBase() * baseMult() * eff;
+    const om = baseMult() * restK() * 1.25;   // away earnings count the steady bonuses too (full morale, restaurant)
+    const food = foodBase() * om * eff, steel = steelBase() * om * eff;
     if (coalBurn() <= coalBase() * baseMult()) addCapped('coal', (coalBase() * baseMult() - coalBurn()) * sec); else S.res.coal = Math.max(0, S.res.coal - burn * warm);
     const eaten = foodEat() * sec, fAdd = Math.max(0, food - eaten);
     if (food >= eaten) addCapped('food', fAdd); else S.res.food = Math.max(0, S.res.food + food - eaten);

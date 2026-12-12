@@ -186,6 +186,11 @@ L10n.add({
   'Train Overview': 'Přehled vlaku', 'The whole economy': 'Celá ekonomika', 'Backpack': 'Batoh', 'Your items': 'Tvoje předměty', 'Events': 'Eventy', 'Bonuses every hour': 'Bonusy každou hodinu', 'Descent': 'Sestup', 'A thousand floors deep': 'Tisíc pater do hloubky',
   'Name, legends, codes': 'Jméno, legendy, kódy', 'Sound': 'Zvuk', 'On / off': 'Zap / vyp',
   'Reach region {n}': 'Dojeď do regionu {n}',
+  '🚂 On the way · arrives in': '🚂 Na cestě · dorazí za', '⏱️ Journey: {}': '⏱️ Cesta: {}', '⚡ ARRIVE NOW · 💎 {n}': '⚡ DORAZIT HNED · 💎 {n}',
+  '⏱️ The journey takes': '⏱️ Cesta trvá', '. Until then you keep playing here; the train arrives by itself, even while the game is closed.': '. Mezitím hraješ dál tady; vlak dorazí sám, i když máš hru zavřenou.',
+  'On arrival wagons and drills start again from level {n} and your stores are emptied. You keep your wagons, soldiers, gems, VIP and every legend.': 'Po příjezdu začnou vagony a vrty znovu od úrovně {n} a sklady se vyprázdní. Zůstanou ti vagony, vojáci, diamanty, VIP a všechny legendy.',
+  '🚂 The train is on its way to {}. Arrival in {}.': '🚂 Vlak vyrazil do regionu {}. Dorazí za {}.', '{n} min': '{n} min', '{n} h {n} min': '{n} h {n} min', '{n} h': '{n} h',
+
   /* depth: rules, cards, projects, daily */
   'Classic rules — the line where every stoker learns the trade.': 'Klasická pravidla — trať, kde se každý topič učí řemeslu.',
   'Hard ice: drills ×2, but coal burns 50% faster.': 'Tvrdý led: vrty ×2, ale uhlí hoří o 50 % rychleji.',

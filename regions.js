@@ -20,9 +20,18 @@
   const at = () => (S().meta && R() ? R().at : 0);
   const def = i => REG[i % REG.length];
   const name = i => def(i).n + (Math.floor(i / REG.length) ? (ROMAN[Math.floor(i / REG.length)] || ' ' + (Math.floor(i / REG.length) + 1)) : '');
-  const CFG = { mb: 10, cb: 5, base: 5e6, cg: 20 };   // production ×mb and prices ×cb per region; the next region costs base × cg^(n-1)
+  /* production ×mb and prices ×cb per region. The next region costs base × cb^(n-1) × 10^dec[n]:
+     dec grows faster and faster, so every region takes longer than the one before (measured: region 2 after ~1 h, region 3 after ~3.5 h) */
+  const CFG = { mb: 10, cb: 10, base: 1.2e6, dec: [0, 0, 3.5, 9, 17, 28, 45], more: 22 };
   const mult = i => Math.pow(CFG.mb, i);
-  const cost = i => { const v = CFG.base * Math.pow(CFG.cg, i - 1); return { steel: v, food: v }; };
+  const decAt = i => (i < CFG.dec.length ? CFG.dec[i] : CFG.dec[CFG.dec.length - 1] + CFG.more * (i - CFG.dec.length + 1));
+  const cost = i => { const v = CFG.base * Math.pow(CFG.cb, i - 1) * Math.pow(10, decAt(i)); return { steel: v, food: Math.round(v * 0.3) }; };   // the crew eats food, so regions ask for less of it
+  /* the journey itself takes real time (the train keeps working in the old region meanwhile); gems can shorten it */
+  const TRIP_MIN = [0, 15, 45, 90, 180, 300, 480];   // by destination: region 2 = 15 min … region 7 = 8 h
+  const tripMs = n => 60000 * (n < TRIP_MIN.length ? TRIP_MIN[n] : Math.round(480 * Math.pow(1.2, n - TRIP_MIN.length + 1)));
+  const trip = () => (S().meta && R() ? R().trip : null);
+  const skipGems = () => { const t = trip(); return t ? Math.max(5, Math.ceil((t.until - Date.now()) / 60000)) : 0; };
+  const hm = ms => { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60 ? (m % 60) + ' min' : '') : m + ' min'; };
   const can = c => S().res.steel >= c.steel && S().res.food >= c.food;
 
   function listHTML() {
@@ -39,7 +48,10 @@
         h += '<div class="h-note">' + d.d + '</div>' + (window.FLMods ? '<div class="h-note rule-note">📜 ' + window.FLMods.rule(i).d + '</div>' : '') + '<div class="h-note">🔩 ' + fmt(c.steel) + ' · 🍖 ' + fmt(c.food) + ' · production ×' + fmt(mult(i)) + '</div>' +
           (next ? '<div class="meter reg-meter"><i style="width:' + Math.round(p * 100) + '%"></i></div>' : '');
       }
-      h += '</div>' + (next ? '<button class="btn sm ' + (can(cost(i)) ? 'green' : 'ghost off') + '" data-action="reg-go">TRAVEL</button>' : here ? '<span class="chip gold">🚂 HERE</span>' : '') + '</div>';
+      const tr = trip();
+      if (next && tr) h += '<div class="h-note trip-note">🚂 On the way · arrives in <span class="cd" data-until="' + tr.until + '"></span></div><div class="meter reg-meter"><i style="width:' + Math.round(100 * (1 - (tr.until - Date.now()) / (tr.until - tr.from))) + '%"></i></div>';
+      else if (next) h += '<div class="h-note">⏱️ Journey: ' + hm(tripMs(i)) + '</div>';
+      h += '</div>' + (next ? (tr ? '<button class="btn sm gold" data-action="reg-skip">⚡ ARRIVE NOW · 💎 ' + skipGems() + '</button>' : '<button class="btn sm ' + (can(cost(i)) ? 'green' : 'ghost off') + '" data-action="reg-go">TRAVEL</button>') : here ? '<span class="chip gold">🚂 HERE</span>' : '') + '</div>';
     }
     return h + '</div>';
   }
@@ -48,12 +60,23 @@
     return '<div class="text-center"><h2>' + d.ico + ' ' + name(n).toUpperCase() + '</h2><p class="sub">' + d.d + '</p>' +
       '<div class="route-box"><div class="rb-col"><small>NOW</small><b>×' + fmt(mult(at())) + '</b><span>production</span></div><div class="rb-arrow">→</div><div class="rb-col on"><small>THERE</small><b>×' + fmt(mult(n)) + '</b><span>production</span></div></div>' +
       (window.FLMods ? '<div class="h-note rule-note">📜 ' + window.FLMods.rule(n).d + '</div>' : '') +
-      '<div class="h-note" style="margin:8px 0">Wagons and drills start again from level 1 and your stores are emptied. You keep your wagons, soldiers, gems, VIP and every legend.</div>' +
+      '<div class="h-note" style="margin:8px 0">⏱️ The journey takes <b>' + hm(tripMs(n)) + '</b>. Until then you keep playing here; the train arrives by itself, even while the game is closed.</div>' +
+      '<div class="h-note" style="margin:8px 0">On arrival wagons and drills start again from level 1 and your stores are emptied. You keep your wagons, soldiers, gems, VIP and every legend.</div>' +
       '<div class="flex gap-2 justify-center"><button class="btn ghost" data-action="reg-open">NOT YET</button><button class="btn red" data-action="reg-confirm">🚂 FULL STEAM AHEAD</button></div></div>';
   }
-  function travel() {
+  function depart() {
     const n = at() + 1, c = cost(n), s = S();
+    if (trip()) return FL.openModal('regions', listHTML);
     if (!can(c)) return toast('Not enough Steel and Food yet', 'bad');
+    s.res.steel -= c.steel; s.res.food -= c.food;
+    R().trip = { to: n, from: Date.now(), until: Date.now() + tripMs(n) };
+    FL.closeModal(); FL.emit('sfx:depart');
+    toast('🚂 The train is on its way to ' + name(n) + '. Arrival in ' + hm(tripMs(n)) + '.', 'good');
+    FL.afterChange();
+  }
+  function travel() {
+    const n = at() + 1, s = S();
+    R().trip = null;
     R().at = n; R().best = Math.max(R().best || 0, n);
     s.wagons.forEach(w => { w.level = 1; });
     s.res.coal = 600; s.res.food = 800; s.res.steel = 600;
@@ -66,20 +89,25 @@
 
   FL.hooks.boot.push(() => {
     const m = S().meta; if (!m) return;
-    m.region = Object.assign({ at: 0, best: 0 }, m.region || {});
+    m.region = Object.assign({ at: 0, best: 0, trip: null }, m.region || {});
   });
   /* the next goal, shown as a chip on the main screen */
   window.FLBarChips = (window.FLBarChips || []).concat([() => {
     if (!S().meta || !R()) return '';
+    const tr = trip(); if (tr) return '<button class="live-chip reg-chip ready" data-action="reg-open">🚂 ' + def(tr.to).ico + ' <span class="cd" data-until="' + tr.until + '"></span></button>';
     const c = cost(at() + 1), p = Math.min(1, S().res.steel / c.steel, S().res.food / c.food);
     return '<button class="live-chip reg-chip' + (p >= 1 ? ' ready' : '') + '" data-action="reg-open">' + def(at() + 1).ico + ' ' + (p >= 1 ? 'Travel on!' : 'Next region ' + Math.floor(p * 100) + '%') + '</button>';
   }]);
   Object.assign(FL.ACTIONS, {
     'reg-open': () => FL.openModal('regions', listHTML),
-    'reg-go': () => { if (!can(cost(at() + 1))) return toast('Not enough Steel and Food yet', 'bad'); FL.openModal('reg-confirm', confirmHTML); },
-    'reg-confirm': travel,
+    'reg-go': () => { if (trip()) return; if (!can(cost(at() + 1))) return toast('Not enough Steel and Food yet', 'bad'); FL.openModal('reg-confirm', confirmHTML); },
+    'reg-confirm': depart,
+    'reg-skip': () => { const t = trip(); if (!t) return; const g = skipGems(); if (S().res.gems < g) return toast('Not enough gems', 'bad'); FL.pay({ gems: g }); t.until = Date.now(); arriveCheck(); },
   });
+  /* arrival: checked every second in real time, so it also happens after a long time away */
+  function arriveCheck() { const t = trip(); if (t && Date.now() >= t.until && !(FL.ui.battle && !FL.ui.battle.over)) { if (FL.ui.modal && !FL.ui.locked) FL.closeModal(); travel(); } }
+  setInterval(() => { if (S() && S().meta && R()) arriveCheck(); }, 1000);
   let acc = 0;
-  FL.hooks.tick.push(dt => { acc += dt; if (acc < 1) return; acc = 0; if (FL.ui.modal === 'regions') FL.refreshModal(); });
-  window.FLRegion = { REG, at, name, k: () => mult(at()), tint: () => def(at()).tint, bank: () => def(at()).bank || null, bg: () => { const i = at() % REG.length; return i ? 'bg_r' + (i + 1) : null; }, mult, cost, CFG, costK: () => Math.pow(CFG.cb, at()) * (window.FLMods ? window.FLMods.cost() : 1) };
+  FL.hooks.tick.push(dt => { acc += dt; if (acc < 1) return; acc = 0; arriveCheck(); if (FL.ui.modal === 'regions') { FL.refreshModal(); document.querySelectorAll('#modal-card .cd').forEach(e => { e.textContent = FL.fmtTime(+e.dataset.until - Date.now()); }); } });
+  window.FLRegion = { REG, at, name, k: () => mult(at()), tint: () => def(at()).tint, bank: () => def(at()).bank || null, bg: () => { const i = at() % REG.length; return i ? 'bg_r' + (i + 1) : null; }, mult, cost, CFG, trip, arriveCheck, costK: () => Math.pow(CFG.cb, at()) * (window.FLMods ? window.FLMods.cost() : 1) };
 })();
