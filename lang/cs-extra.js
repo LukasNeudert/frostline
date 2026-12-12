@@ -186,6 +186,23 @@ L10n.add({
   'Train Overview': 'Přehled vlaku', 'The whole economy': 'Celá ekonomika', 'Backpack': 'Batoh', 'Your items': 'Tvoje předměty', 'Events': 'Eventy', 'Bonuses every hour': 'Bonusy každou hodinu', 'Descent': 'Sestup', 'A thousand floors deep': 'Tisíc pater do hloubky',
   'Name, legends, codes': 'Jméno, legendy, kódy', 'Sound': 'Zvuk', 'On / off': 'Zap / vyp',
   'Reach region {n}': 'Dojeď do regionu {n}',
+  /* commander level and badges */
+  'Commander Level': 'Úroveň velitele', 'XP and rewards': 'XP a odměny', 'Badges': 'Odznaky', 'Hundreds to collect': 'Stovky ke sbírání', 'COMMANDER LEVEL': 'ÚROVEŇ VELITELE',
+  '🎖️ COMMANDER LEVEL {n}': '🎖️ ÚROVEŇ VELITELE {n}', 'Everything you do gives XP: upgrades, milestones, expeditions, bosses, Golden Trains, chests, new regions and badges. Every level: production +1% for ever.': 'Všechno, co děláš, dává XP: vylepšování, milníky, výpravy, bossové, Zlaté vlaky, truhly, nové regiony i odznaky. Každá úroveň: výroba +1 % navždy.',
+  '{n} / {n} XP · production +{n}% from levels': '{n} / {n} XP · výroba +{n} % z úrovní', 'NEXT REWARDS': 'DALŠÍ ODMĚNY', '🏅 BADGES · {n}': '🏅 ODZNAKY · {n}', '🏅 BADGES': '🏅 ODZNAKY',
+  'Every track goes on for ever: Bronze, Silver, Gold, Platinum, Diamond, Master, Grandmaster, Legend, Mythic, Eternal… Each new badge pays gems and XP.': 'Každá řada pokračuje donekonečna: Bronz, Stříbro, Zlato, Platina, Diamant, Mistr, Velmistr, Legenda, Mýtus, Věčnost… Každý nový odznak dává diamanty a XP.',
+  'badges earned': 'získaných odznaků', '🏅 New badge: {} · {} (+{n} 💎)': '🏅 Nový odznak: {} · {} (+{n} 💎)', 'commander level {n}': 'úroveň velitele {n}',
+  '⭐ Commander level {n}! +{n} 💎 · production +{n}% for ever': '⭐ Úroveň velitele {n}! +{n} 💎 · výroba +{n} % navždy', '⭐ Commander level {n}! +{n} 💎 · production +{n}% for ever · ⭐ +{n}': '⭐ Úroveň velitele {n}! +{n} 💎 · výroba +{n} % navždy · ⭐ +{n}',
+  '⭐ Commander level {n}! +{n} 💎 · production +{n}% for ever · ⭐ +{n} · 💥 Mega Boom': '⭐ Úroveň velitele {n}! +{n} 💎 · výroba +{n} % navždy · ⭐ +{n} · 💥 Mega boom',
+  'Bronze': 'Bronz', 'Silver': 'Stříbro', 'Gold': 'Zlato', 'Platinum': 'Platina', 'Diamond': 'Diamant', 'Master': 'Mistr', 'Grandmaster': 'Velmistr', 'Legend': 'Legenda', 'Mythic': 'Mýtus', 'Eternal': 'Věčnost', 'Eternal {}': 'Věčnost {}',
+  'Engineer': 'Inženýr', 'wagon levels bought': 'koupených úrovní vagonů', 'drill levels bought': 'koupených úrovní vrtů', 'Doubler': 'Zdvojovač', '×{n} milestones reached': 'dosažených milníků ×{n}', 'Raider': 'Nájezdník', 'expeditions won': 'vyhraných výprav',
+  'Boss Breaker': 'Drtič bossů', 'bosses defeated': 'poražených bossů', 'Gold Catcher': 'Lovec zlata', 'Golden Trains caught': 'chycených Zlatých vlaků', 'Scavenger': 'Sběrač', 'supply chests opened': 'otevřených truhel',
+  'Pathfinder': 'Průzkumník', 'regions reached': 'projetých regionů', 'Locomotive': 'Lokomotiva', 'highest locomotive level': 'nejvyšší úroveň lokomotivy', 'Vanguard': 'Předvoj', 'highest expedition stage': 'nejvyšší etapa výpravy',
+  'Recruiter': 'Náborář', 'heroes owned': 'získaných hrdinů', 'Trainer': 'Trenér', 'soldier levels bought': 'koupených úrovní vojáků', 'Train Builder': 'Stavitel vlaků', 'wagons built': 'postavených vagonů',
+  'Veteran': 'Veterán', 'commander level': 'úroveň velitele', 'Big Spender': 'Rozhazovač', 'gems spent': 'utracených diamantů', 'Stargazer': 'Hvězdář', 'stars earned': 'získaných hvězd',
+  'Architect': 'Architekt', 'region projects built': 'postavených staveb', 'Faithful': 'Věrný', 'login streak days': 'dnů série přihlášení', 'Legend Hunter': 'Lovec legend', 'legendary locomotives': 'legendárních lokomotiv',
+  'Stoker': 'Topič', 'hours on the rails': 'hodin na kolejích', '{n} / {n} {}': '{n} / {n} {}',
+
   /* app on the home screen */
   'Add to phone': 'Do telefonu', 'Play it as an app': 'Hraj jako aplikaci', '📲 THE GAME AS AN APP': '📲 HRA JAKO APLIKACE',
   'Put The Last Stoker on your home screen: full screen, starts in a second, works even without signal.': 'Dej si The Last Stoker na plochu telefonu: celá obrazovka, naběhne za vteřinu a funguje i bez signálu.',
