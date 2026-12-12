@@ -13,6 +13,10 @@
     { id: 'dragon', spr: 'engine_l2', img: 'assets/loco_l2.webp', n: 'Polar Dragon', d: 'An icy engine with a snarling dragon-head plow and frost breath.', fx: 'Power +50%', goal: 'Reach stage 50', prog: () => [best(), 50] },
     { id: 'cathedral', spr: 'engine_l3', img: 'assets/loco_l3.webp', n: 'Iron Cathedral', d: 'A two-storey fortress on rails with bell towers and stained glass.', fx: 'Embers from every New Line ×2', goal: 'Reach region 4', prog: () => [reg() + 1, 4] },
     { id: 'sun', spr: 'engine_l4', img: 'assets/loco_l4.webp', n: 'Last Sun', d: 'A golden engine carrying a miniature sun through the endless night.', fx: 'All production ×2', goal: 'Reach region 7', prog: () => [reg() + 1, 7] },
+    { id: 'aurora', spr: 'engine_l5', img: 'assets/loco_l5.webp', n: 'Aurora Express', d: 'A streamlined arctic express wrapped in northern lights.', fx: 'Food and Steel ×2', goal: 'Reach region 10', prog: () => [reg() + 1, 10] },
+    { id: 'leviathan', spr: 'engine_l6', img: 'assets/loco_l6.webp', n: 'Iron Leviathan', d: 'A sea-monster of armour plates with a jaw for a plough.', fx: 'Soldiers ×2 power', goal: 'Reach stage 150', prog: () => [best(), 150] },
+    { id: 'titan', spr: 'engine_l7', img: 'assets/loco_l7.webp', n: 'Storm Titan', d: 'Tesla coils on the roof and lightning in the boiler.', fx: 'Food and Steel ×3', goal: 'Reach region 14', prog: () => [reg() + 1, 14] },
+    { id: 'eternal', spr: 'engine_l8', img: 'assets/loco_l8.webp', n: 'Eternal Engine', d: 'A locomotive with a whole night sky inside its boiler.', fx: 'All production ×5', goal: 'Reach region 21', prog: () => [reg() + 1, 21] },
   ];
   const owned = id => !!(L() && L().own[id]);
   X.mults.push(k => {
@@ -22,9 +26,13 @@
     if ((k === 'atk' || k === 'wpow') && owned('dragon')) m *= 1.5;
     if (k === 'ember' && owned('cathedral')) m *= 2;
     if ((k === 'food' || k === 'steel') && owned('sun')) m *= 2;
+    if ((k === 'food' || k === 'steel') && owned('aurora')) m *= 2;
+    if ((k === 'atk' || k === 'wpow') && owned('leviathan')) m *= 2;
+    if ((k === 'food' || k === 'steel') && owned('titan')) m *= 3;
+    if ((k === 'food' || k === 'steel') && owned('eternal')) m *= 5;
     return m;
   });
-  X.heroKs.push(() => (S().meta && L() && owned('dragon') ? 1.5 : 1));
+  X.heroKs.push(() => (S().meta && L() ? (owned('dragon') ? 1.5 : 1) * (owned('leviathan') ? 2 : 1) : 1));
   function check() {
     const l = L(); if (!l) return;
     LEG.forEach(g => {

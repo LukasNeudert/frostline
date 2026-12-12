@@ -20,7 +20,7 @@ window.Engine = (function () {
     engine: 'assets/loco.webp', greenhouse: 'assets/greenhouse.webp', workshop: 'assets/workshop.webp',
     turret: 'assets/turret.webp', barracks: 'assets/barracks.webp', lab: 'assets/lab.webp',
     medbay: 'assets/medbay.webp', reactor: 'assets/reactor.webp', vault: 'assets/vault.webp', artillery: 'assets/artillery.webp',
-    restaurant: 'assets/restaurant.webp', gym: 'assets/gym.webp', casino: 'assets/casino.webp', spa: 'assets/spa.webp', cinema: 'assets/cinema.webp', dredger: 'assets/dredger.webp', ranch: 'assets/ranch.webp', brig: 'assets/brig.webp', engine_l1: 'assets/loco_l1.webp', engine_l2: 'assets/loco_l2.webp', engine_l3: 'assets/loco_l3.webp', engine_l4: 'assets/loco_l4.webp', engine_t1: 'assets/loco_t1.webp', engine_t2: 'assets/loco_t2.webp', engine_t3: 'assets/loco_t3.webp',
+    restaurant: 'assets/restaurant.webp', gym: 'assets/gym.webp', casino: 'assets/casino.webp', spa: 'assets/spa.webp', cinema: 'assets/cinema.webp', dredger: 'assets/dredger.webp', ranch: 'assets/ranch.webp', brig: 'assets/brig.webp', engine_t1: 'assets/loco_t1.webp', engine_t2: 'assets/loco_t2.webp', engine_t3: 'assets/loco_t3.webp',
     wheel: 'assets/wheel.png', bgBack: 'assets/bg_back.jpg', bgMid: 'assets/bg_mid.webp', chest: 'assets/ico_chest.png',
     enemyTrain: 'assets/enemy_train.webp', enemyBeast: 'assets/enemy_beast.webp', enemyDread: 'assets/enemy_dread.webp',
   };
@@ -34,7 +34,9 @@ window.Engine = (function () {
   const PORTRAIT_KEYS = ['kael', 'mira', 'bram', 'juno', 'sable', 'torvald', 'nyx', 'ignis', 'commander',
     'enemy_raider', 'enemy_wolf', 'enemy_yeti', 'enemy_wraith'];
   const SPR = {}, PIMG = {}, LAZY = {};
-  function lazySpr(k) { if (SPR[k] || LAZY[k]) return; LAZY[k] = 1; const im = new Image(); im.onload = () => { if (im.naturalWidth) SPR[k] = { im, ar: im.naturalWidth / im.naturalHeight }; }; im.src = 'assets/' + k + '.jpg'; }
+  /* pictures that only some players need (legendary locomotives, region backgrounds) load on first use */
+  const LAZY_SRC = { engine_l1: 'assets/loco_l1.webp', engine_l2: 'assets/loco_l2.webp', engine_l3: 'assets/loco_l3.webp', engine_l4: 'assets/loco_l4.webp', engine_l5: 'assets/loco_l5.webp', engine_l6: 'assets/loco_l6.webp', engine_l7: 'assets/loco_l7.webp', engine_l8: 'assets/loco_l8.webp' };
+  function lazySpr(k) { if (SPR[k] || LAZY[k]) return; LAZY[k] = 1; const im = new Image(); im.onload = () => { if (im.naturalWidth) SPR[k] = { im, ar: im.naturalWidth / im.naturalHeight }; }; im.src = LAZY_SRC[k] || 'assets/' + k + '.jpg'; }
   let onAsset = null, assetTimer = 0;
   const sprH = type => SPRITE_CFG[type].w / SPR[type].ar;
   function assetReady() { clearTimeout(assetTimer); assetTimer = setTimeout(() => { if (onAsset) onAsset(); }, 80); }
@@ -819,6 +821,7 @@ window.Engine = (function () {
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (view.bgKey) lazySpr(view.bgKey);
+    if (view.locoSkin) lazySpr(view.locoSkin);
     BANK = view.bgKey && SPR[view.bgKey] ? view.bank || null : null;
     const regBg = view.bgKey && SPR[view.bgKey], BACK = regBg || SPR.bgBack;
     if (BACK) {
