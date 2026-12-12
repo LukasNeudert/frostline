@@ -1010,3 +1010,14 @@ select.name-input { appearance: auto; }
   body.newbie #chat { display: none; }
   #cold-banner { top: calc(var(--hud-top, 90px) + 42px); }
 }
+
+/* ===================== locomotive hull cards ===================== */
+.hull-row { align-items: center; }
+.hull-img { width: 120px; height: 64px; object-fit: contain; flex: none; filter: drop-shadow(0 3px 6px rgba(2, 8, 28, .5)); }
+.hull-img.locked { filter: grayscale(1) brightness(.45); }
+@media (max-width: 760px) and (orientation: portrait) {
+  .hull-row { flex-wrap: wrap; }
+  .hull-row .hull-img { width: 100%; height: 90px; }
+  .hull-row > .flex-1 { flex: 1 1 100%; }
+  .hull-row > .btn, .hull-row > .chip { width: 100%; text-align: center; justify-content: center; }
+}
