@@ -95,9 +95,9 @@
   /* ---------- auto-upgrade ---------- */
   function autoStep() {
     const s = S(), D = FL.D; let best = -1, bc = Infinity;
-    s.wagons.forEach((w, i) => { if (w.level >= D.MAX_WAGON) return; const c = D.upgradeCost(w.type, w.level), sum = Object.keys(c).reduce((a, k) => a + c[k], 0); if (FL.canAfford(c) && sum < bc) { bc = sum; best = i; } });
+    s.wagons.forEach((w, i) => { if (w.level >= D.MAX_WAGON) return; const c = FL.upCost(w.type, w.level), sum = Object.keys(c).reduce((a, k) => a + c[k], 0); if (FL.canAfford(c) && sum < bc) { bc = sum; best = i; } });
     if (best < 0) return;
-    const w = s.wagons[best], c = D.upgradeCost(w.type, w.level);
+    const w = s.wagons[best], c = FL.upCost(w.type, w.level);
     FL.pay(c); w.level++;
     if (w.level % 25 === 0) { toast('⭐ MILESTONE! ' + D.WAGONS[w.type].name + ' reached Lv ' + w.level + ' — output ×2!', 'good'); FL.emit('milestone'); }
     FL.afterChange();

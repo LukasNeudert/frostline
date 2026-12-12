@@ -75,7 +75,7 @@
     let b = $('#auto-raid');
     const btn = $('#raid-btn'); if (!btn) return;
     if (!b) { b = document.createElement('button'); b.id = 'auto-raid'; b.className = 'auto-pill'; b.dataset.action = 'auto-raid'; document.body.appendChild(b); }
-    { const rc = btn.getBoundingClientRect(); b.style.left = Math.round(rc.left + 6) + 'px'; b.style.top = Math.round(rc.top - 16) + 'px'; }
+    { const rc = btn.getBoundingClientRect(); b.style.left = Math.round(rc.left - (b.offsetWidth || 110) - 8) + 'px'; b.style.top = Math.round(rc.top + rc.height / 2 - 15) + 'px'; }   /* to the left of the button, clear of the stage badge */
     const show = autoOpen(), strong = FL.battlePower() >= FL.D.stage(S().stage).power * 1.1;
     const s2 = show + '|' + r.auto + '|' + strong;
     if (s2 === sig) return; sig = s2;

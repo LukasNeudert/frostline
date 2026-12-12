@@ -1096,3 +1096,6 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 
 .sol-btns { display: flex; flex-direction: column; gap: 4px; align-items: stretch; } .sol-row.picked { border-color: #ffc93c; box-shadow: 0 0 12px -3px #ffc93c; }
 .sol-hint { margin: -2px 0 6px; color: #ffe169; } .sol-hint .link { color: #7fe9ff; text-decoration: underline; font-weight: 700; }
+
+.d-more-btn { display: block; width: 100%; margin-top: 10px; padding: 8px; border-radius: 11px; border: 1.5px dashed var(--line); color: #b9cdf0; font-weight: 800; font-size: 12px; letter-spacing: .5px; }
+.d-more-btn:hover { color: #fff; border-color: var(--line-hi); }

@@ -20,8 +20,9 @@
   const at = () => (S().meta && R() ? R().at : 0);
   const def = i => REG[i % REG.length];
   const name = i => def(i).n + (Math.floor(i / REG.length) ? (ROMAN[Math.floor(i / REG.length)] || ' ' + (Math.floor(i / REG.length) + 1)) : '');
-  const mult = i => Math.pow(10, i);
-  const cost = i => { const v = 5e6 * Math.pow(40, i - 1); return { steel: v, food: v }; };
+  const CFG = { mb: 10, cb: 5, base: 5e6, cg: 20 };   // production ×mb and prices ×cb per region; the next region costs base × cg^(n-1)
+  const mult = i => Math.pow(CFG.mb, i);
+  const cost = i => { const v = CFG.base * Math.pow(CFG.cg, i - 1); return { steel: v, food: v }; };
   const can = c => S().res.steel >= c.steel && S().res.food >= c.food;
 
   function listHTML() {
@@ -79,5 +80,5 @@
   });
   let acc = 0;
   FL.hooks.tick.push(dt => { acc += dt; if (acc < 1) return; acc = 0; if (FL.ui.modal === 'regions') FL.refreshModal(); });
-  window.FLRegion = { REG, at, name, k: () => mult(at()), tint: () => def(at()).tint, bank: () => def(at()).bank || null, bg: () => { const i = at() % REG.length; return i ? 'bg_r' + (i + 1) : null; }, mult };
+  window.FLRegion = { REG, at, name, k: () => mult(at()), tint: () => def(at()).tint, bank: () => def(at()).bank || null, bg: () => { const i = at() % REG.length; return i ? 'bg_r' + (i + 1) : null; }, mult, cost, CFG, costK: () => Math.pow(CFG.cb, at()) };
 })();

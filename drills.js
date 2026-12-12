@@ -18,7 +18,9 @@
   const regK = () => (window.FLRegion ? window.FLRegion.k() : 1);
   const boostK = r => (r === 'food' || r === 'steel' ? X.mult(r) : 1);
   const rate = (d, l) => (l <= 0 ? 0 : d.base * l * Math.pow(2, Math.floor(l / 25)) * (d.res === 'gems' ? 1 + (window.FLRegion ? window.FLRegion.at() : 0) : regK()) * boostK(d.res));
-  const upCost = (d, l) => Math.round(d.up * Math.pow(d.g, l - 1));
+  const costK = () => (window.FLRegion ? window.FLRegion.costK() : 1);
+  const upCost = (d, l) => Math.round(d.up * Math.pow(d.g, l - 1) * costK());
+  const buildCost = d => Math.round(d.build * costK());
   const steel = () => S().res.steel;
   function plan(d) {
     const want = BUY[S().buyMode || 0] || 1e9; let n = 0, tot = 0, l = lv(d.id);
@@ -37,9 +39,9 @@
     LIST.forEach(d => {
       const l = lv(d.id);
       if (!l) {
-        const ok = steel() >= d.build;
+        const ok = steel() >= buildCost(d);
         h += '<div class="dr-row locked"><span class="dr-ico">' + d.ico + '</span><div class="flex-1 min-w-0"><b>' + d.n + '</b><div class="h-note">' + d.d + '</div></div>' +
-          '<button class="btn sm ' + (ok ? 'green' : 'ghost off') + '" data-action="dr-build" data-id="' + d.id + '">BUILD · 🔩 ' + fmt(d.build) + '</button></div>';
+          '<button class="btn sm ' + (ok ? 'green' : 'ghost off') + '" data-action="dr-build" data-id="' + d.id + '">BUILD · 🔩 ' + fmt(buildCost(d)) + '</button></div>';
         return;
       }
       const p = plan(d), nextMs = (Math.floor(l / 25) + 1) * 25;
@@ -61,8 +63,8 @@
   }
   function build(id) {
     const d = LIST.find(x => x.id === id); if (!d || lv(id)) return;
-    if (steel() < d.build) return toast('Not enough Steel', 'bad');
-    if (d.build) FL.pay({ steel: d.build });
+    if (steel() < buildCost(d)) return toast('Not enough Steel', 'bad');
+    if (d.build) FL.pay({ steel: buildCost(d) });
     DR().lv[id] = 1; toast('⛏️ ' + d.n + ' is running!', 'good'); FL.emit('sfx:unlock'); FL.refreshModal(); FL.afterChange();
   }
   function add(inc, sec) {
@@ -86,9 +88,9 @@
   /* drills' share is added to the resource rates in the top bar */
   window.FLDrills = {
     income, LIST, lv,
-    nextCost: id => { const d = LIST.find(x => x.id === id); return lv(id) ? upCost(d, lv(id)) : d.build; },
+    nextCost: id => { const d = LIST.find(x => x.id === id); return lv(id) ? upCost(d, lv(id)) : buildCost(d); },
     offline: (sec, r) => { const inc = income(); const f0 = S().res.food, s0 = S().res.steel; add(inc, sec); r.food += Math.max(0, S().res.food - f0); r.steel += Math.max(0, S().res.steel - s0); },
-    canUp: () => LIST.some(d => lv(d.id) ? plan(d).ok : steel() >= d.build),
+    canUp: () => LIST.some(d => lv(d.id) ? plan(d).ok : steel() >= buildCost(d)),
   };
   Object.assign(FL.ACTIONS, {
     'drills-open': () => FL.openModal('drills', listHTML),

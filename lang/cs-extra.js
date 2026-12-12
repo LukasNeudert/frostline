@@ -186,6 +186,35 @@ L10n.add({
   'Train Overview': 'Přehled vlaku', 'The whole economy': 'Celá ekonomika', 'Backpack': 'Batoh', 'Your items': 'Tvoje předměty', 'Events': 'Eventy', 'Bonuses every hour': 'Bonusy každou hodinu', 'Descent': 'Sestup', 'A thousand floors deep': 'Tisíc pater do hloubky',
   'Name, legends, codes': 'Jméno, legendy, kódy', 'Sound': 'Zvuk', 'On / off': 'Zap / vyp',
   'Reach region {n}': 'Dojeď do regionu {n}',
+  '{n} regions reached': 'Projetých regionů: {n}', '{n} drill levels at once': 'Úrovní vrtů najednou: {n}', '{n} Golden Trains caught': 'Chycených Zlatých vlaků: {n}',
+
+  'Production +20% for 60 seconds. The restaurant itself gives': 'Výroba +20 % na 60 sekund. Samotná restaurace dává', 'production all the time.': 'výroby pořád.', 'Production bonus': 'Bonus k výrobě',
+
+  'Quest complete. Tap the golden': 'Úkol splněn. Ťukni nahoře na zlatý štítek', 'chip at the top for gems.': 'a získej diamanty.', '📋 Claim': '📋 Vyzvedni',
+  'Free supplies arrive on a timer. Tap the': 'Zásoby zdarma chodí podle časovače. Ťukni nahoře na štítek', 'chip at the top when it is ready.': ', až bude připravený.', '🎁 Chest': '🎁 Truhla',
+  'Battles make your soldiers stronger. Open': 'Bitvy posilují tvé vojáky. Otevři dole', 'below and press': 'a stiskni', 'SOLDIERS': 'VOJÁCI',
+
+  '⚙️ MORE OPTIONS ▾': '⚙️ DALŠÍ MOŽNOSTI ▾', '▴ FEWER OPTIONS': '▴ MÉNĚ MOŽNOSTÍ', '⭐ Next ×{n} at Lv {n}': '⭐ Další ×{n} na úr. {n}', 'Next ×{n} at Lv {n}': 'Další ×{n} na úr. {n}',
+  '⚠️ {}! Tap the glowing station inside the wagon to fix it.': '⚠️ {}! Ťukni na zářící stanoviště ve vagonu a oprav ho.',
+  'Prisoners {n}/{n}. Each one works the forge: +2% Steel. Raiders are captured after won raids.': 'Vězni {n}/{n}. Každý pracuje u výhně: +2 % oceli. Nájezdníky zajmeš po vyhraných nájezdech.',
+
+  'The {} were seen near {}. Keep your turrets warm and your stores locked.': '{} byli spatřeni u {}. Držte věže v teple a sklady zamčené.',
+  'Two bandit gangs, the {} and the {}, are fighting over a coal depot. Stay clear of {}.': 'Dva bandité, {} a {}, se rvou o uhelné depo. Držte se dál od {}.',
+  'Somebody out there is pulling {n} wagons. That train needs its own postcode.': 'Někdo tam venku táhne {n} vagonů. Ten vlak potřebuje vlastní PSČ.',
+  'Old rail workers say the deeper regions pay ten times better. And burn ten times hotter.': 'Staří železničáři říkají, že vzdálenější regiony platí desetkrát líp. A hoří desetkrát víc.',
+  'Rust Jackals': 'Rezaví šakalové', 'Frost Vultures': 'Mraziví supi', 'Iron Hyenas': 'Železné hyeny', 'Bone Crows': 'Kostění havrani', 'Ash Riders': 'Popeloví jezdci',
+  'Bandit Hauler': 'Banditský tahač', 'Raider Convoy': 'Nájezdnický konvoj', 'Scrapper Ore Train': 'Šrotařský rudný vlak', 'Marauder Supply Run': 'Zásobovací vlak lupičů', 'Warlord War Wagon': 'Válečný vůz vojevůdce',
+  'Bandits': 'Bandité', 'pulled up alongside and want your cargo. Decide in': 'se přiřítili k vlaku a chtějí tvůj náklad. Rozhodni se do',
+  'Rail ambush · {}': 'Přepadení na kolejích · {}', 'Ambush · {}': 'Přepadení · {}', 'Heads up, {}! The {} are closing on your tail with guns out.': 'Pozor, {}! {} se ti lepí na konec vlaku a mají odjištěno.',
+  'Bandits of the {} pulled alongside and wants your cargo. Decide in': 'Bandité z gangu {} se dotáhli k vlaku a chtějí tvůj náklad. Rozhodni se do',
+  'RAIL RADAR — RAID A BANDIT TRAIN · new traffic in': 'KOLEJOVÝ RADAR — PŘEPADNI BANDITSKÝ VLAK · nový provoz za',
+
+  'Production +20% for 60 seconds. The restaurant itself gives <b>+{n}%</b> production all the time.': 'Výroba +20 % na 60 sekund. Samotná restaurace dává <b>+{n} %</b> výroby pořád.',
+  'Chandeliers, copper vats and a hot meal. A well-fed crew works harder: +2% production per level.': 'Lustry, měděné kádě a teplé jídlo. Najedená posádka pracuje víc: +2 % výroby za každou úroveň.',
+  '{n}% restaurant bonus': '{n} % bonus restaurace', '{n}% Restaurant': '{n} % restaurace', '+{n}% restaurant bonus': '+{n} % bonus restaurace', '+{n}% Restaurant': '+{n} % restaurace', '🍽️ Restaurant': '🍽️ Restaurace', '+{n}% production': '+{n} % výroby',
+
+  'regions reached': 'regionů projeto', 'Driller': 'Vrtař', 'drill levels at once': 'úrovní vrtů najednou', 'Deep Driller': 'Hlubinný vrtař', 'Gold Rush': 'Zlatá horečka', 'Golden Trains caught': 'chycených Zlatých vlaků', 'Gold Digger': 'Zlatokop',
+
   'SQUAD · these {n} fight': 'TÝM · tihle {n} bojují', 'RESERVE · {n} more heroes': 'ZÁLOHA · {n} dalších hrdinů', 'New heroes from crates and boss fights show up here.': 'Noví hrdinové z beden a bitev s bossy se objeví tady.',
   'TO SQUAD': 'DO TÝMU', '↔ SWAP HERE': '↔ VYMĚNIT SEM', 'Pick who {} replaces · ': 'Vyber, koho {} nahradí · ', 'Pick who {} replaces ·': 'Vyber, koho {} nahradí ·', 'cancel': 'zrušit',
 

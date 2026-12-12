@@ -145,13 +145,13 @@
     { id: 'upgrades', icon: '⬆️', name: 'Grease Monkey', what: 'wagon upgrades', val: () => stat('upgrade'), tiers: [10, 50, 150], title: 'Chief Mechanic' },
     { id: 'research', icon: '🔬', name: 'Bright Minds', what: 'researches completed', val: () => stat('research'), tiers: [3, 10, 25], title: 'The Professor' },
     { id: 'fuse', icon: '🔥', name: 'Master Smith', what: 'gear pieces fused', val: () => stat('fuse'), tiers: [3, 10, 30], title: 'Master Smith' },
-    { id: 'regions', icon: '🌍', name: 'Rail Baron', what: 'world regions unlocked', val: () => Object.keys(S().map.unlocked).length, tiers: [2, 4, 6], title: 'Rail Baron' },
-    { id: 'conquer', icon: '🏴', name: 'Conqueror', what: 'map outposts conquered', val: () => stat('conquer'), tiers: [3, 8, 12], title: 'Conqueror' },
+    { id: 'regions', icon: '🌍', name: 'Rail Baron', what: 'regions reached', val: () => (S().meta.region ? S().meta.region.best + 1 : 1), tiers: [2, 4, 7], title: 'Rail Baron' },
+    { id: 'conquer', icon: '⛏️', name: 'Driller', what: 'drill levels at once', val: () => (S().meta.drills ? Object.values(S().meta.drills.lv).reduce((a, b) => a + b, 0) : 0), tiers: [50, 250, 800], title: 'Deep Driller' },
     { id: 'fix', icon: '🔧', name: 'Handyman', what: 'wagon faults repaired', val: () => stat('fix'), tiers: [5, 20, 60], title: 'The Fixer' },
     { id: 'gems', icon: '💎', name: 'Big Spender', what: 'gems spent', val: () => S().gemsSpent, tiers: [500, 2000, 10000], title: 'High Roller' },
     { id: 'spin', icon: '🎰', name: 'Lucky Streak', what: 'slot machine spins', val: () => stat('spin'), tiers: [5, 25, 100], title: 'Lucky Devil' },
     { id: 'power', icon: '💪', name: 'Iron Bastion', what: 'combat power', val: () => FL.totalPower(), tiers: [5000, 50000, 150000], title: 'Iron Commander' },
-    { id: 'clan', icon: '🧊', name: 'Giant Hunter', what: 'Clan Boss attacks', val: () => stat('clanHit'), tiers: [3, 15, 60], title: 'Giant Hunter' },
+    { id: 'clan', icon: '🚂', name: 'Gold Rush', what: 'Golden Trains caught', val: () => (S().meta.boom ? S().meta.boom.golds || 0 : 0), tiers: [3, 20, 100], title: 'Gold Digger' },
   ];
   const ACH_GEMS = [20, 60, 200];
   const achReached = a => a.tiers.filter(t => a.val() >= t).length;
@@ -189,7 +189,7 @@
     heroes: { name: 'Heroes', icon: '🦸', total: () => D.HEROES.length, have: () => Object.keys(S().heroes).length, reward: { gems: 300, items: { shard: 30 } } },
     wagons: { name: 'Wagons', icon: '🚃', total: () => Object.keys(D.WAGONS).length, have: () => Object.keys(D.WAGONS).filter(t => FL.wLvl(t)).length, reward: { gems: 300, items: { speed60: 3 } } },
     foes: { name: 'Enemies', icon: '☠️', total: () => FOES.length, have: () => FOES.filter(f => M().seen[f[0]]).length, reward: { gems: 150, items: { rareCrate: 1 } } },
-    regions: { name: 'Regions', icon: '🌍', total: () => FL.WM.REGIONS.length, have: () => Object.keys(S().map.unlocked).length, reward: { gems: 400, items: { rareCrate: 2 } } },
+    regions: { name: 'Regions', icon: '🌍', total: () => (window.FLRegion ? window.FLRegion.REG.length : 7), have: () => Math.min(window.FLRegion ? window.FLRegion.REG.length : 7, S().meta.region ? S().meta.region.best + 1 : 1), reward: { gems: 400, items: { rareCrate: 2 } } },
   };
   const codexBadge = () => Object.keys(CODEX).filter(k => !M().codex[k] && CODEX[k].have() >= CODEX[k].total()).length;
   function codexHTML() {

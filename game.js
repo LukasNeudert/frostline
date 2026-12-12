@@ -100,13 +100,15 @@
   const nAssigned = t => (S.assign[t] || []).filter(Boolean).length;
   const overdrive = () => S.overdriveUntil > now();
   const regK = () => (window.FLRegion && S && S.meta ? window.FLRegion.k() : 1);
+  const costK = () => (window.FLRegion && S && S.meta ? window.FLRegion.costK() : 1);   // prices grow slower than production from region to region
   const baseMult = () => regK() * D.F.engineBoost(wLvl('engine')) * (wLvl('lab') ? D.F.labBoost(wLvl('lab')) : 1) * (1 + 0.03 * (vipLevel() - 1)) * (1 + 0.1 * aw('lab')) * (wLvl('reactor') ? D.F.reactorBoost(wLvl('reactor')) * (1 + 0.06 * aw('reactor')) : 1);
   const LIFE = ['restaurant', 'gym', 'casino', 'spa', 'cinema'];
   const buff = k => (S.buffs[k] || 0) > now();
   const movieOn = type => !!S.movie && S.movie.type === type && S.movie.until > now();
   const moraleRate = () => (S.meta && S.meta.shieldUntil > now() ? 0.06 : 0) - 0.06 + (ui.starving ? -0.25 : 0) + (S.crop === 'wheat' && wLvl('greenhouse') ? 0.01 : 0) + (S.herd === 'cow' && wLvl('ranch') ? 0.0083 : 0) + 0.03 * wLvl('restaurant') * (1 + 0.25 * aw('restaurant')) + 0.012 * LIFE.filter(t => t !== 'restaurant' && wLvl(t)).length;
   const cinemaBonus = () => (wLvl('cinema') ? 0.15 + 0.03 * (wLvl('cinema') - 1) + 0.03 * aw('cinema') : 0) + (movieOn('scifi') ? 0.15 : 0);
-  const warmMult = () => baseMult() * (overdrive() ? 1.5 : 1) * (S.morale >= 80 ? 1.25 : 1) * (buff('feast') ? 1.2 : 1);   // the dredger is not slowed by a cold furnace
+  const restK = () => 1 + 0.02 * wLvl('restaurant') * (1 + 0.25 * aw('restaurant'));
+  const warmMult = () => baseMult() * restK() * (overdrive() ? 1.5 : 1) * (S.morale >= 80 ? 1.25 : 1) * (buff('feast') ? 1.2 : 1);   // the dredger is not slowed by a cold furnace
   const coldK = () => (ui.frozen ? (buff('steam') ? 0.8 : 0.5) : 1);
   const prodMult = () => warmMult() * coldK() * (S.mutiny ? 0.6 : 1);
   /* ---- farming: crops in the Greenhouse, a herd in the Livestock Car, and a crew that eats ---- */
@@ -133,7 +135,7 @@
   const gearBonus = (id, type) => { const tr = (S.gear.eq[id] || {})[type]; return tr == null ? 0 : D.GEAR.types[type].vals[tr] / 100; };
   const gearMult = id => 1 + gearBonus(id, 'rifle') * 0.5 + gearBonus(id, 'vest') * 0.5 + gearBonus(id, 'visor') * 0.35 + gearBonus(id, 'boots') * 0.25;
   const upCost = (type, l) => {
-    const c = D.upgradeCost(type, l), k = 1 - 0.05 * techLv('modular'), o = {};
+    const c = D.upgradeCost(type, l), k = (1 - 0.05 * techLv('modular')) * costK(), o = {};
     for (const key in c) o[key] = Math.max(5, Math.round(c[key] * k / 5) * 5);
     return o;
   };
@@ -146,7 +148,7 @@
   const buildable = () => D.BUILDABLE.filter(t => !wLvl(t) || D.WAGONS[t].repeat);
   const buildCost = t => {
     const def = D.WAGONS[t], n = def.repeat ? S.wagons.filter(w => w.type === t).length : 0, c = {};
-    for (const k in def.build) c[k] = Math.round(def.build[k] * Math.pow(1.6, n) / 10) * 10;
+    for (const k in def.build) c[k] = Math.round(def.build[k] * Math.pow(1.6, n) * costK() / 10) * 10;
     return c;
   };
   const storageCap = () => Math.round(50000 * Math.pow(1.4, wLvl('engine') - 1) * (1 + 0.5 * wLvl('vault')) * regK());
@@ -161,7 +163,7 @@
     barracks: { v: 3, unit: ' Crew capacity', short: ' Crew' }, lab: { v: 10, unit: '% All production', short: '% Prod' },
     medbay: { v: 3, unit: ' Crew capacity', short: ' Crew' }, reactor: { v: 6, unit: '% All production', short: '% Prod' },
     artillery: { v: 20, unit: '% Artillery power', short: '% Artillery' },
-    restaurant: { v: 25, unit: '% Morale upkeep', short: '% Morale' }, gym: { v: 1, unit: ' Shard / min for this hero', short: ' Shard/min' },
+    restaurant: { v: 25, unit: '% restaurant bonus', short: '% Restaurant' }, gym: { v: 1, unit: ' Shard / min for this hero', short: ' Shard/min' },
     casino: { v: 20, unit: '% Casino income', short: '% Casino' }, spa: { v: 3, pre: '-', unit: '% Coal burn', short: '% Coal' },
     cinema: { v: 3, unit: '% Research speed', short: '% Research' }, dredger: { v: 25, unit: '% Coal output', short: '% Coal' },
     ranch: { v: 25, unit: '% Herd output', short: '% Herd' }, brig: { v: 15, pre: '-', unit: '% Unrest', short: '% Unrest' },
@@ -513,17 +515,25 @@
     const cost = max ? null : upCost(w.type, w.level);
     let h = '<div class="d-head"><div class="d-ico">' + def.icon + '</div><div><h3>' + def.name + '</h3><div class="lv">LEVEL ' + w.level + (max ? ' · MAX' : '') + '</div></div>' +
       '<button class="x-btn" data-action="drawer-close">✕</button></div><p class="d-desc">' + def.desc + '</p>';
-    h += actionHTML(w);
-    if (idx > 0 && S.wagons.length > 2) h += '<div class="move-row"><button class="btn sm ghost ' + (idx > 1 ? '' : 'off') + '" data-action="wagon-move" data-d="-1">◀ MOVE FORWARD</button><button class="btn sm ghost ' + (idx < S.wagons.length - 1 ? '' : 'off') + '" data-action="wagon-move" data-d="1">MOVE BACK ▶</button></div>';
+    const alert = S.event && S.event.type === w.type ? '<div class="act-alert">⚠️ ' + S.event.name + '! Tap the glowing station inside the wagon to fix it.</div>' : '';
+    h += alert;
     cur.forEach((s, i) => {
       const ch = nxt && String(nxt[i][1]) !== String(s[1]);
       h += '<div class="stat-row"><span>' + s[0] + '</span><span><b>' + s[1] + '</b>' + (ch ? '<span class="arrow">→</span><span class="next">' + nxt[i][1] + '</span>' : '') + '</span></div>';
     });
-    if (max) return h + '<div class="btn ghost wide off" style="margin-top:10px">MAX LEVEL</div>';
+    if (max) return h + '<div class="btn ghost wide off" style="margin-top:10px">MAX LEVEL</div>' + moreHTML(w, idx);
     const plan = buyPlan(w), nextMs = (Math.floor(w.level / 25) + 1) * 25, msPct = Math.round(100 * (w.level % 25) / 25);
     h += '<div class="ms-row"><span>⭐ Next ×2 at Lv ' + nextMs + '</span><div class="meter"><i style="width:' + msPct + '%"></i></div></div>';
-    return h + costHTML(plan.cost) + '<div class="buy-row"><button class="btn sm ghost buy-mode" data-action="buy-mode">' + BUY_LABEL[S.buyMode || 0] + '</button>' +
+    h += costHTML(plan.cost) + '<div class="buy-row"><button class="btn sm ghost buy-mode" data-action="buy-mode">' + BUY_LABEL[S.buyMode || 0] + '</button>' +
       '<button class="btn wide ' + (canAfford(plan.cost) ? '' : 'off') + '" data-action="upgrade">⬆ ' + (plan.n > 1 ? 'UPGRADE ×' + plan.n + ' · LV ' + (w.level + plan.n) : 'UPGRADE TO LV ' + (w.level + 1)) + '</button></div>';
+    return h + moreHTML(w, idx);
+  }
+  /* extras (special actions, hero slots, moving the wagon) wait behind one button so the upgrade stays the star */
+  function moreHTML(w, idx) {
+    const act = actionHTML(w);
+    const mv = idx > 0 && S.wagons.length > 2 ? '<div class="move-row"><button class="btn sm ghost ' + (idx > 1 ? '' : 'off') + '" data-action="wagon-move" data-d="-1">◀ MOVE FORWARD</button><button class="btn sm ghost ' + (idx < S.wagons.length - 1 ? '' : 'off') + '" data-action="wagon-move" data-d="1">MOVE BACK ▶</button></div>' : '';
+    if (!act && !mv) return '';
+    return '<button class="d-more-btn" data-action="d-more">' + (ui.drawerMore ? '▴ FEWER OPTIONS' : '⚙️ MORE OPTIONS ▾') + '</button>' + (ui.drawerMore ? act.replace(/<div class="act-alert">[\s\S]*?<\/div>/, '') + mv : '');
   }
   function buildHTML() {
     let h = '<div class="d-head"><div class="d-ico">➕</div><div><h3>Add Wagon</h3><div class="lv">CREW ' + crew() + '/' + crewCap() + '</div></div>' +
@@ -571,8 +581,7 @@
         Object.keys(HERDS).map(k => { const c = HERDS[k], ok = w.level >= c.lv; return '<button class="' + on(S.herd === k) + (ok ? '' : ' off') + '" data-action="herd" data-v="' + k + '" title="' + c.d + '">' + (ok ? c.ico + ' ' + c.n : '🔒 Lv ' + c.lv + ' · ' + c.n) + '</button>'; }).join('') + '</div>' +
         '<p style="margin-top:6px">Herd output now: <b>+' + (ranchBase() * prodMult()).toFixed(1) + ' 🍖/s</b>.</p>';
     } else if (t === 'brig') {
-      h += '<h5>⛓️ Cell Block</h5><p>Prisoners <b>' + S.prisoners + '/' + brigCells() + '</b>. Each one works the forge: +2% Steel. Raiders are captured after won raids; mutiny ringleaders end up here too.</p>' +
-        '<div class="meter"><i style="width:' + Math.round(S.unrest || 0) + '%;background:linear-gradient(90deg,#ffb04a,#ff5a3a)"></i></div><p>Unrest <b>' + Math.round(S.unrest || 0) + '%</b> — rises while morale is under 55%. At 100% the crew mutinies.</p>' +
+      h += '<h5>⛓️ Cell Block</h5><p>Prisoners <b>' + S.prisoners + '/' + brigCells() + '</b>. Each one works the forge: +2% Steel. Raiders are captured after won raids.</p>' +
         '<button class="btn sm wide ' + (S.prisoners ? 'green' : 'ghost off') + '" data-action="ransom">🗝️ RANSOM ALL · +' + 15 * S.prisoners + ' 💎</button>';
     } else if (t === 'workshop') {
       h += '<h5>🔥 Gear Forge</h5><p>Forge hero gear from Steel and Scrap, then fuse three identical pieces into a higher tier.</p>' +
@@ -1518,7 +1527,7 @@
   const LIFE_ACT = {
     restaurant: w => {
       const on = buff('feast'), c = feastCost(w);
-      return '<h5>🍽️ Host Grand Feast</h5><p>Morale jumps to 100% and production gets +20% for 60s. Morale now: <b>' + Math.round(S.morale) + '%</b> (' + (moraleRate() >= 0 ? '+' : '') + (moraleRate() * 60).toFixed(1) + ' / min).</p>' +
+      return '<h5>🍽️ Host Grand Feast</h5><p>Production +20% for 60 seconds. The restaurant itself gives <b>+' + Math.round((restK() - 1) * 100) + '%</b> production all the time.</p>' +
         (on ? '<div class="btn sm ghost wide off">FEAST RUNNING · ' + cdSpan(S.buffs.feast) + '</div>' :
           '<button class="btn sm wide ' + (canAfford(c) ? '' : 'off') + '" data-action="feast">HOST FEAST · 🍖 ' + fmt(c.food) + '</button>');
     },
@@ -1637,7 +1646,7 @@
     const cprod = coalBase() * m, cnet = cprod - burn, left = cnet < 0 ? S.res.coal / -cnet : Infinity, urgent = left < 300;
     const bon = [];
     const add = (label, k) => { if (Math.abs(k - 1) > 0.001) bon.push('<span class="ov-chip ' + (k < 1 ? 'bad' : '') + '">' + label + ' ' + (k > 1 ? '+' : '−') + Math.round(Math.abs(k - 1) * 100) + '%</span>'); };
-    add('😊 Morale', S.morale >= 80 ? 1.25 : 1); add('🚂 Locomotive', D.F.engineBoost(wLvl('engine')));
+    add('😊 Morale', S.morale >= 80 ? 1.25 : 1); add('🍽️ Restaurant', restK()); add('🚂 Locomotive', D.F.engineBoost(wLvl('engine')));
     add('🔬 Lab', wLvl('lab') ? D.F.labBoost(wLvl('lab')) * (1 + 0.1 * aw('lab')) : 1);
     add('☢️ Reactor', wLvl('reactor') ? D.F.reactorBoost(wLvl('reactor')) * (1 + 0.06 * aw('reactor')) : 1);
     add('👑 VIP', 1 + 0.03 * (vipLevel() - 1)); add('⚡ Overdrive', overdrive() ? 1.5 : 1); add('🍽️ Feast', buff('feast') ? 1.2 : 1);
@@ -1667,7 +1676,7 @@
       case 'barracks': return ['+' + (D.F.barracksCrew(l) + Math.round(3 * aw(t))) + ' crew', ''];
       case 'medbay': return ['+' + (D.F.medbayCrew(l) + Math.round(3 * aw(t))) + ' crew', ''];
       case 'vault': return ['+' + Math.round(share(0.5 * wLvl(t)) * 100) + '% storage', ''];
-      case 'restaurant': return ['+' + (1.8 * l * (1 + 0.25 * aw(t))).toFixed(1) + ' morale/min', ''];
+      case 'restaurant': return ['+' + Math.round((restK() - 1) * 100) + '% production', ''];
       case 'gym': return [l + ' shard/min per hero', ''];
       case 'casino': return ['+' + (l * 2 * (1 + 0.2 * aw(t))).toFixed(1) + ' Gems/min', ''];
       case 'spa': return ['−' + Math.min(30, 5 * l) + '% coal burn', ''];
@@ -1819,6 +1828,7 @@
     hero: el => { ui.heroSel = el.dataset.id; openModal('heroes', heroModalHTML, true); },
     'hero-select': el => { ui.heroSel = el.dataset.id; refreshModal(); },
     'hero-level': heroLevelUp,
+    'd-more': () => { ui.drawerMore = !ui.drawerMore; renderDrawer(true); },
     'hero-ascend': heroAscend,
     'hero-deploy': el => heroDeploy(+el.dataset.slot),
     'recruit-open': () => { ui.pullHTML = ''; ui.pulling = false; openModal('recruit', recruitHTML); },
@@ -2017,7 +2027,7 @@
     D, Eng, WM, HERO, ui, ACTIONS, $, $$, now, rand, pick, clamp, fmt, fmtTime, toast, floatText, shake, retrigger, paint,
     gain, pay, canAfford, deny, costHTML, rewardHTML, openModal, refreshModal, closeModal, afterChange, save, addChat, renderHeroBar,
     escHTML: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
-    wLvl, heroCost, currentQuest, totalPower, battlePower, autoClear, squadPower, heroPower, vipLevel, storageCap, rollOne, startBattle, emit, crewN: () => crew(), renderMapCard,
+    wLvl, heroCost, currentQuest, upCost, totalPower, battlePower, autoClear, squadPower, heroPower, vipLevel, storageCap, rollOne, startBattle, emit, crewN: () => crew(), renderMapCard,
     hooks: { boot: [], tick: [], hud: [], emit: [] },
     get S() { return S; },
     rates: () => ({ food: S.res.food < storageCap() ? foodBase() * prodMult() : 0, steel: S.res.steel < storageCap() ? steelBase() * prodMult() : 0, coal: coalBurn() }),

@@ -121,9 +121,9 @@ window.DATA = (function () {
   Object.assign(WAGONS, {
     restaurant: {
       name: 'Restaurant & Brewery', icon: '🍽️', power: 60, crew: 3, life: true,
-      desc: 'Chandeliers, copper vats and a hot meal. Keeps the crew\'s morale from sinking.',
+      desc: 'Chandeliers, copper vats and a hot meal. A well-fed crew works harder: +2% production per level.',
       build: { food: 1500, steel: 800 }, up: { food: 700, steel: 400 }, g: 1.5,
-      stats: l => [['Morale upkeep', '+' + (1.8 * l).toFixed(1) + ' / min'], ['Combat power', 60 * l]],
+      stats: l => [['Production bonus', '+' + (2 * l) + '%'], ['Combat power', 60 * l]],
     },
     gym: {
       name: 'Gym & Sparring Arena', icon: '🥊', power: 90, crew: 3, life: true,

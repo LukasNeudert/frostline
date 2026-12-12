@@ -35,16 +35,16 @@
   /* ======================= RADIO ======================= */
   const NAMES = ['King_of_Frost', 'Rustbucket', 'Tundra_Tom', 'IronNadia', 'Volkov', 'SnowLeopard', 'Babushka99', 'Kolya_Diesel', 'Mad_Stoker', 'Aurora', 'Wolfsbane', 'Captain_Zima'];
   const CLANS = ['Iron Wolves', 'NordStar', 'Ash Riders', 'White Convoy', 'Boiler Saints', 'Last Mile'];
+  const GANGS = ['Rust Jackals', 'Frost Vultures', 'Iron Hyenas', 'Bone Crows', 'Ash Riders'];   // bandit gangs (no real or fake players)
   const PLACES = ['the northern line', 'the Ural tunnel', 'the Rhine viaduct', 'the Baltic spur', 'the Alaska bridge', 'the Gobi cut'];
   const GOSSIP = [
-    () => 'Watch ' + pick(PLACES) + '! ' + pick(NAMES) + ' just raided clan ' + pick(CLANS) + ' and rolled away with ' + fmt(Math.round(rand(8, 60)) * 1000) + ' steel.',
-    () => 'Clan ' + pick(CLANS) + ' and clan ' + pick(CLANS) + ' are trading shots over a coal depot. Stay clear of ' + pick(PLACES) + '.',
-    () => pick(NAMES) + ' pulled a legendary hero from a supply crate. Some people have all the luck.',
+    () => 'The ' + pick(GANGS) + ' were seen near ' + pick(PLACES) + '. Keep your turrets warm and your stores locked.',
+    () => 'Two bandit gangs, the ' + pick(GANGS) + ' and the ' + pick(GANGS) + ', are fighting over a coal depot. Stay clear of ' + pick(PLACES) + '.',
     () => 'Traffic report: ' + Math.round(rand(3, 14)) + ' trains stuck behind a snow slide on ' + pick(PLACES) + '. Bring a plow.',
     () => 'A caller swears they saw lights under the ice near ' + pick(PLACES) + '. We say: less moonshine, more coal.',
     () => 'Market whisper: steel is up, food is down, and nobody is selling coal. Same as yesterday, then.',
-    () => pick(NAMES) + ' just coupled wagon number ' + Math.round(rand(9, 24)) + '. That train needs its own postcode.',
-    () => 'Clan ' + pick(CLANS) + ' took down their Leviathan in record time. Frostborn, are you going to let that stand?',
+    () => 'Somebody out there is pulling ' + Math.round(rand(9, 24)) + ' wagons. That train needs its own postcode.',
+    () => 'Old rail workers say the deeper regions pay ten times better. And burn ten times hotter.',
     () => 'Tonight\'s low: minus ' + Math.round(rand(48, 71)) + '. If your boiler dies, you die. This has been your weather.',
   ];
   let lineTimer = 0;
@@ -66,7 +66,7 @@
     if (!l.radar || l.radar.key !== key) {
       const p = Math.max(800, FL.totalPower()), k = X.stageK();
       l.radar = { key, hit: {}, list: [0.7, 1, 1.4].map((f, i) => ({
-        name: pick(NAMES) + '\'s ' + pick(['Hauler', 'Convoy', 'Ore Train', 'Supply Run', 'War Wagon']), clan: pick(CLANS), power: Math.round(p * f * rand(0.92, 1.08) / 10) * 10,
+        name: pick(['Bandit Hauler', 'Raider Convoy', 'Scrapper Ore Train', 'Marauder Supply Run', 'Warlord War Wagon']), clan: pick(GANGS), power: Math.round(p * f * rand(0.92, 1.08) / 10) * 10,
         loot: { steel: Math.round(260 * k * (1 + i)), food: Math.round(180 * k * (1 + i)), gems: 10 + 10 * i, scrap: 3 + 3 * i },
       })) };
     }
@@ -80,13 +80,13 @@
     const r = radar(), t = r.list[i]; if (!t || r.hit[i]) return;
     r.hit[i] = 1; L().cur = { loot: t.loot, name: t.name };
     const k = active('war') ? 2 : 1, loot = {}; Object.keys(t.loot).forEach(x => { loot[x] = t.loot[x] * k; });
-    sideBattle('ambush', t.name, 'Rail ambush · clan ' + t.clan, t.power, loot);
+    sideBattle('ambush', t.name, 'Rail ambush · ' + t.clan, t.power, loot);
   }
   function incoming() {
     const l = L(), p = Math.max(600, Math.round(FL.totalPower() * rand(0.75, 1.05) / 10) * 10);
-    l.inc = { name: pick(NAMES), clan: pick(CLANS), power: p, until: now() + 45000 };
+    l.inc = { name: pick(GANGS), clan: '', power: p, until: now() + 45000 };
     FL.emit('sfx:alarm');
-    broadcast('Heads up, ' + me() + '! ' + l.inc.name + ' of clan ' + l.inc.clan + ' is closing on your tail with guns out.', 'alert');
+    broadcast('Heads up, ' + me() + '! The ' + l.inc.name + ' are closing on your tail with guns out.', 'alert');
     FL.openModal('ambush', incomingHTML);
   }
   function toll(silent) {
@@ -98,7 +98,7 @@
   function incomingHTML() {
     const i = L().inc; if (!i) return '<button class="x-btn close" data-action="modal-close">✕</button><h2>ALL CLEAR</h2><p class="sub">The rails behind you are empty.</p>';
     const mine = FL.totalPower(), odds = mine >= i.power * 1.1 ? ['FAVORABLE', '#7dffa8'] : mine >= i.power * 0.85 ? ['EVEN FIGHT', '#ffe169'] : ['DANGEROUS', '#ff8a7a'];
-    return '<h2>🏴 AMBUSH!</h2><p class="sub"><b>' + esc(i.name) + '</b> of clan <b>' + i.clan + '</b> pulled alongside and wants your cargo. Decide in <b><span class="cd" data-until="' + i.until + '"></span></b> or they take the toll themselves.</p>' +
+    return '<h2>🏴 AMBUSH!</h2><p class="sub">Bandits <b>' + esc(i.name) + '</b> pulled up alongside and want your cargo. Decide in <b><span class="cd" data-until="' + i.until + '"></span></b> or they take the toll themselves.</p>' +
       '<div class="flex justify-between text-sm font-bold mb-3"><span style="color:#8ec5ff">⚔️ You ' + fmt(mine) + '</span><span style="color:' + odds[1] + '">' + odds[0] + '</span><span style="color:#ff9a8a">Them ' + fmt(i.power) + ' ☠️</span></div>' +
       '<div class="flex gap-3 flex-wrap"><button class="btn red flex-1" data-action="amb-defend">⚔️ DEFEND THE TRAIN</button><button class="btn ghost flex-1" data-action="amb-toll">PAY TOLL · 6% 🍖 🔩</button></div>' +
       '<p class="sub" style="margin-top:10px">Win: you keep everything and loot their wagons. Lose: they take 10% of your Food and Steel. A 🛡 Shield in your Backpack stops ambushes.</p>';
@@ -169,9 +169,9 @@
     h += on.length ? on.map(e => '<div class="live-row on"><span class="lv-ico">' + e.ico + '</span><div class="flex-1 min-w-0"><b>' + e.name + '</b><div class="h-note">' + e.fx + '</div></div><span class="chip">ends in <span class="cd" data-until="' + until(e.id) + '"></span></span>' +
       (e.id === 'phantom' ? (l.phantom[phKey] ? '<span class="chip">✔ Caught</span>' : '<button class="btn sm red" data-action="live-phantom">⚔️ CHASE IT</button>') : '') + '</div>').join('') : '<div class="h-note" style="padding:6px 2px">Nothing running right now.</div>';
     h += '<div class="h-sec">COMING UP</div>' + [1, 2, 3, 4].map(i => { const e = scheduled(now() + i * HOUR); return '<div class="live-row"><span class="lv-ico">' + e.ico + '</span><div class="flex-1 min-w-0"><b>' + e.name + '</b><div class="h-note">' + e.fx + '</div></div><span class="chip">in <span class="cd" data-until="' + (slot() + i) * HOUR + '"></span></span></div>'; }).join('');
-    h += '<div class="h-sec">🛤️ RAIL RADAR — AMBUSH A RIVAL TRAIN · new traffic in <span class="cd" data-until="' + (r.key + 1) * RADAR_MS + '"></span></div>' +
+    h += '<div class="h-sec">🛤️ RAIL RADAR — RAID A BANDIT TRAIN · new traffic in <span class="cd" data-until="' + (r.key + 1) * RADAR_MS + '"></span></div>' +
       r.list.map((t, i) => { const mine = FL.totalPower(), c = mine >= t.power * 1.1 ? '#7dffa8' : mine >= t.power * 0.85 ? '#ffe169' : '#ff8a7a';
-        return '<div class="live-row"><span class="lv-ico">🏴</span><div class="flex-1 min-w-0"><b>' + esc(t.name) + '</b> <span class="h-note">clan ' + t.clan + '</span><div class="h-note">Power <b style="color:' + c + '">' + fmt(t.power) + '</b> · cargo ' + X.rewardChips(t.loot) + (ph || active('war') ? (active('war') ? ' <span class="chip">×2 War Drums</span>' : '') : '') + '</div></div>' +
+        return '<div class="live-row"><span class="lv-ico">🏴</span><div class="flex-1 min-w-0"><b>' + esc(t.name) + '</b> <span class="h-note">' + t.clan + '</span><div class="h-note">Power <b style="color:' + c + '">' + fmt(t.power) + '</b> · cargo ' + X.rewardChips(t.loot) + (ph || active('war') ? (active('war') ? ' <span class="chip">×2 War Drums</span>' : '') : '') + '</div></div>' +
           (r.hit[i] ? '<span class="chip">✔ Hit</span>' : '<button class="btn sm red" data-action="live-ambush" data-i="' + i + '">⚔️ AMBUSH</button>') + '</div>'; }).join('');
     h += '<div class="h-sec">🎁 MAILBOX</div>' + (l.mail.length ? l.mail.map(m => '<div class="live-row"><span class="lv-ico">🎁</span><div class="flex-1 min-w-0"><b>' + esc(m.from) + '</b><div class="h-note">' + esc(m.text) + '</div></div><button class="btn sm green" data-action="mail-claim" data-id="' + m.id + '">CLAIM 💎 ' + m.gems + '</button></div>').join('') : '<div class="h-note" style="padding:6px 2px">No mail.</div>');
     h += '<div class="h-sec">📻 VOICE OF THE WASTELAND — RECENT BROADCASTS</div><div class="radio-log">' + (l.log.length ? l.log.slice(0, 14).map(x => '<div class="rl ' + x.kind + '"><i>' + new Date(x.t).toTimeString().slice(0, 5) + '</i> ' + esc(x.text) + '</div>').join('') : '<div class="h-note">…static…</div>') + '</div>';
@@ -229,7 +229,7 @@
       sideBattle('phantom', 'The Phantom Train', 'Live event · ghost line', p, { gems: Math.round(120 + 20 * k), steel: Math.round(900 * k), food: Math.round(600 * k), scrap: 25 });
     },
     'mail-claim': el => { const l = L(), i = l.mail.findIndex(m => String(m.id) === el.dataset.id); if (i < 0) return; const m = l.mail.splice(i, 1)[0]; FL.gain({ gems: m.gems }); toast('🎁 Mail from ' + m.from + ': +' + m.gems + ' 💎', 'good'); FL.emit('sfx:claim'); FL.afterChange(); X.refreshHub(); },
-    'amb-defend': () => { const i = L().inc; if (!i) return FL.closeModal(); i.until = now() + 600000; const k = X.stageK(); sideBattle('defense', i.name + '\'s raiders', 'Ambush · clan ' + i.clan, i.power, { steel: Math.round(220 * k), food: Math.round(150 * k), gems: 15, scrap: 4 }); },
+    'amb-defend': () => { const i = L().inc; if (!i) return FL.closeModal(); i.until = now() + 600000; const k = X.stageK(); sideBattle('defense', i.name, 'Ambush · ' + i.name, i.power, { steel: Math.round(220 * k), food: Math.round(150 * k), gems: 15, scrap: 4 }); },
     'amb-toll': () => toll(false),
     'adm-start': el => { const e = EV[el.dataset.id], l = L(); l.forced[e.id] = now() + (+el.dataset.m) * 60000; delete l.off[slot() + ':' + e.id]; broadcast(e.on, 'event'); toast(e.ico + ' EVENT STARTED: ' + e.name, 'good'); FL.save(); X.refreshHub(); },
     'adm-stop': el => { const l = L(); l.forced[el.dataset.id] = 0; l.off[slot() + ':' + el.dataset.id] = 1; broadcast('That is it, folks — ' + EV[el.dataset.id].name + ' is over. Back to ordinary misery.', 'event'); FL.save(); X.refreshHub(); },
