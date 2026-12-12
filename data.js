@@ -9,20 +9,23 @@ window.DATA = (function () {
     return o;
   };
 
-  const MAX_WAGON = 30;
-  const MAX_HERO = 50;
+  const MAX_WAGON = 1000;
+  const MAX_HERO = 300;
   const MAX_STARS = 5;
 
+  /* every 25 levels a wagon doubles its output: the heart of the endless climb */
+  const MS = l => Math.pow(2, Math.floor(l / 25));
   const F = {
-    engineBoost: l => 1 + 0.06 * (l - 1),
-    coalBurn: l => 0.55 * Math.pow(1.15, l - 1),
+    milestone: MS,
+    engineBoost: l => (1 + 0.06 * (l - 1)) * MS(l),
+    coalBurn: l => 0.55 * (1 + 0.15 * (l - 1)),
     engineCrew: l => 3 * (l - 1),
-    foodRate: l => 2.2 * l,
-    steelRate: l => 1.3 * l,
+    foodRate: l => 2.2 * l * MS(l),
+    steelRate: l => 1.3 * l * MS(l),
     labBoost: l => 1 + 0.04 * l,
     barracksCrew: l => 6 * l,
     medbayCrew: l => 4 * l,
-    coalRate: l => 0.2 * l,
+    coalRate: l => 0.2 * l * MS(l),
     reactorBoost: l => 1.15 + 0.03 * (l - 1),
   };
 
@@ -261,7 +264,7 @@ window.DATA = (function () {
       n, boss, kind,
       title: STAGE_TITLE[kind],
       count: boss ? 1 : (n < 3 ? 3 : 4),
-      power: Math.round(1300 * Math.pow(1.3, Math.min(n, 12) - 1) * Math.pow(1.23, Math.min(Math.max(0, n - 12), 10)) * Math.pow(1.065, Math.max(0, n - 22))),
+      power: Math.round(1300 * Math.pow(1.3, Math.min(n, 12) - 1) * Math.pow(1.23, Math.min(Math.max(0, n - 12), 8)) * Math.pow(1.3, Math.max(0, n - 20))),   // the wall that makes a New Line worth it
       rewards: {
         coal: Math.round((100 + 30 * n) * Math.pow(1.13, n - 1)),
         food: Math.round((50 + 15 * n) * Math.pow(1.13, n - 1)),
@@ -365,7 +368,7 @@ window.DATA = (function () {
     F, RES, WAGONS, BUILDABLE, RARITY, HEROES, COMMANDER, QUESTS, SHOP, FREE_GEMS, GACHA, VIP_STEPS,
     RAID_FOOD, CHEST_CD, CHAT, ENEMY_NAMES, ENEMY_SKILL, MAX_WAGON, MAX_HERO, MAX_STARS,
     stage,
-    upgradeCost: (type, l) => scale(WAGONS[type].up, 1 + (WAGONS[type].g - 1) * 0.6 * Math.pow(l - 1, 4), 2),
+    upgradeCost: (type, l) => scale(WAGONS[type].up, 1 + (WAGONS[type].g - 1) * 0.22, l),
     heroCost: l => ({ food: r5(95 * Math.pow(1.38, l - 1)), steel: r5(12 * Math.pow(1.38, l - 1)) }),   // heroes eat food; steel stays for the wagons
     ascendCost: stars => 40 * stars,
   };

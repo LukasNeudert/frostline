@@ -1,4 +1,35 @@
 'use strict';
+L10n.add({
+  /* endless climb + New Line */
+  'Next ×2 at Lv {n}': 'Další ×2 na úr. {n}',
+  'UPGRADE ×{n} · LV {n}': 'VYLEPŠIT ×{n} · ÚR. {n}',
+  'MILESTONE! {} reached Lv {n} — output ×2!': 'MILNÍK! {} má úr. {n} — výkon ×2!',
+  'Commander pushed {} to Lv {n}. Output doubled!': 'Velitel vytáhl {} na úr. {n}. Výkon se zdvojnásobil!',
+  '+{n} LEVELS!': '+{n} ÚROVNÍ!',
+  'STAGE {n} CLEARED': 'ETAPA {n} DOBYTA',
+  'AUTO ⚔️ ON': 'AUTO ⚔️ ZAP', 'AUTO · WAITING': 'AUTO · ČEKÁ', 'AUTO OFF': 'AUTO VYP',
+  'Auto-raid clears stages by itself while your squad is clearly stronger. Click to switch off.': 'Auto-výprava dobývá etapy sama, dokud je tvůj tým jasně silnější. Klikni pro vypnutí.',
+  'Switch on auto-raid: the train clears stages by itself whenever your squad clearly outclasses them.': 'Zapni auto-výpravu: vlak bude dobývat etapy sám, kdykoli je tvůj tým jasně silnější.',
+  'Auto-raid ON — stages fall on their own while you are clearly stronger': 'Auto-výprava ZAP — etapy padají samy, dokud jsi jasně silnější',
+  'Auto-raid OFF': 'Auto-výprava VYP',
+  'NEW LINE': 'NOVÁ TRASA',
+  'New Line +{n}': 'Nová trasa +{n}',
+  '{n} Embers': '{n} uhlíků',
+  'Your train is on': 'Tvůj vlak jede po trase',
+  ', stage {n}. Send it down a new line: the stage and every wagon start again from level 1 — but the Embers you carry make the whole climb faster.': ', etapa {n}. Pošli ho na novou trasu: etapa i všechny vagony začnou znovu od úrovně 1 — ale žhavé uhlíky, které vezeš, celý výstup zrychlí.',
+  'EMBERS NOW': 'UHLÍKY TEĎ', 'AFTER THE RESTART': 'PO RESTARTU',
+  '+{n}% production': '+{n} % produkce',
+  '+{n}% production · +{n}% power': '+{n} % produkce · +{n} % síly',
+  'You keep: heroes, gear, research, relics, clan, Bastion, codes and every endgame record. You lose: stage, wagon levels and stored resources.': 'Zůstává ti: hrdinové, výbava, výzkum, relikvie, klan, Bašta, kódy a všechny endgame rekordy. Přijdeš o: etapu, úrovně vagonů a uskladněné suroviny.',
+  'START {} · +{n} EMBERS': 'VYRAZIT: {} · +{n} UHLÍKŮ',
+  'REACH STAGE {n} TO EARN EMBERS': 'DOJEĎ DO ETAPY {n} A ZÍSKÁŠ UHLÍKY',
+  'Tip: restart when stages stop falling. The further you get, the more Embers: stage {n} gives {n}, stage {n} gives {n}, stage {n} gives {n}.': 'Tip: restartuj, když etapy přestanou padat. Čím dál dojedeš, tím víc uhlíků: etapa {n1} dá {n2}, etapa {n3} dá {n4}, etapa {n5} dá {n6}.',
+  'Lines travelled:': 'Projeté trasy:', 'best stage:': 'nejlepší etapa:',
+  '{}! +{n} Embers — production +{n}% from now on': '{}! +{n} uhlíků — produkce od teď +{n} %',
+  'NEW LINE unlocked! Tap the fiery button at the top: restart for Embers and climb much faster': 'NOVÁ TRASA odemčena! Klepni na ohnivé tlačítko nahoře: restartuj za žhavé uhlíky a stoupej mnohem rychleji',
+  'The Northern Line': 'Severní trasa', 'The Iron Coast': 'Železné pobřeží', 'The Frozen Steppe': 'Zamrzlá step', 'The Dead Cities': 'Mrtvá města', 'The Ash Desert': 'Popelová poušť', 'The White Silence': 'Bílé ticho', 'The Drowned Coast': 'Utopené pobřeží', 'The Core Line': 'Trasa k jádru',
+  'A whistle in the dark: {} turned the train onto {} with {n} Embers in the firebox.': 'Písknutí ve tmě: {} stočil vlak na trasu {} s {n} uhlíky v topeništi.',
+});
 /* later additions: new heroes, the guide, menu groups, extractors on the map, mercenary fighters, special bonuses */
 L10n.add({
   /* menu groups */

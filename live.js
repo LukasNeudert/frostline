@@ -157,6 +157,7 @@
     const on = EVENTS.filter(e => active(e.id));
     let h = on.map(e => '<button class="live-chip on" data-action="live-open">' + e.ico + ' ' + e.short + ' <span class="cd" data-until="' + until(e.id) + '"></span></button>').join('');
     if (!on.length) { const nx = scheduled(now() + HOUR); h = '<button class="live-chip" data-action="live-open">📡 Next: ' + nx.short + ' <span class="cd" data-until="' + (slot() + 1) * HOUR + '"></span></button>'; }
+    (window.FLBarChips || []).forEach(f => { h += f(); });
     h += '<button class="live-chip" data-action="auction-open">⚖️ Auction</button>';
     const mail = L().mail.length; if (mail) h += '<button class="live-chip mail" data-action="live-open">🎁 Mail ' + mail + '</button>';
     if (h !== barSig) { barSig = h; box.innerHTML = h; }

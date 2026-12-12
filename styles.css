@@ -962,3 +962,14 @@ select.name-input { appearance: auto; }
   #modal-card .grid:has(> div > .roster) { display: block; }
   #modal-card .grid:has(> div > .roster) > div:first-child { margin-bottom: 10px; }
 }
+
+/* ===================== endless climb: milestones, buy modes, auto-raid, new line ===================== */
+.ms-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; font-size: 12px; color: #ffe169; font-weight: 700; } .ms-row .meter { flex: 1; height: 7px; } .ms-row .meter i { background: linear-gradient(90deg, #ffc93c, #fff08a); }
+.buy-row { display: flex; gap: 6px; align-items: stretch; } .buy-row .btn.wide { flex: 1; } .buy-mode { min-width: 62px; font-size: 14px !important; }
+.auto-pill { position: fixed; z-index: 11; height: 30px; padding: 0 12px; border-radius: 15px; border: 2px solid #3a4d73; background: rgba(8, 18, 42, .85); color: #b9cdf0; font-size: 12px; font-weight: 800; letter-spacing: .5px; white-space: nowrap; }
+.auto-pill.on { border-color: #2fd866; color: #b8ffcf; background: rgba(20, 90, 50, .85); box-shadow: 0 0 12px -2px #2fd866; } .auto-pill.idle { border-color: #ffc93c; color: #ffe169; background: rgba(90, 64, 12, .85); box-shadow: none; }
+.auto-pill[hidden] { display: none; }
+.live-chip.route-hot { border-color: #ff8a3c; color: #fff; background: linear-gradient(#ff8a5c, #c2371f); animation: routePulse 1.6s ease-in-out infinite; }
+@keyframes routePulse { 50% { box-shadow: 0 0 16px 2px rgba(255, 120, 60, .7); } }
+.route-box { display: flex; align-items: stretch; gap: 10px; margin: 6px 0; } .rb-col { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 13px; background: rgba(8, 18, 42, .75); border: 1.5px solid var(--line); text-align: center; }
+.rb-col small { font-size: 10px; color: var(--dim); letter-spacing: 1px; } .rb-col b { font-size: 26px; color: #ffb04a; } .rb-col span { font-size: 12px; color: #cfe1ff; } .rb-col.on { border-color: #ff8a3c; background: rgba(90, 40, 12, .55); } .rb-arrow { align-self: center; font-size: 26px; color: #ffb04a; }

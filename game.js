@@ -11,11 +11,14 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const SUF = ['', 'k', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
   const fmt = n => {
     n = Math.floor(n);
-    if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
-    if (n >= 1e4) return (n / 1e3).toFixed(1) + 'k';
-    return n.toLocaleString('en-US');
+    if (!isFinite(n)) return '∞';
+    if (Math.abs(n) < 1e4) return n.toLocaleString('en-US');
+    if (Math.abs(n) < 1e6) return (n / 1e3).toFixed(1) + 'k';
+    const e = Math.floor(Math.log10(Math.abs(n)) / 3);
+    return e < SUF.length ? (n / Math.pow(1000, e)).toFixed(2) + SUF[e] : n.toExponential(2).replace('+', '');
   };
   const fmtTime = ms => {
     const s = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(s / 60);
@@ -172,7 +175,7 @@
     return Math.round(h.base * (1 + 0.18 * ((lvl || st.level) - 1)) * (1 + 0.3 * (st.stars - D.RARITY[h.rarity].stars)) * (1 + 0.08 * (st.gear || 0)) * (noGear ? 1 : gearMult(id)) * (buff('spar') ? 1.1 : 1) * (window.FLMeta && window.FLMeta.heroK ? window.FLMeta.heroK(id) : 1));
   }
   const squadPower = () => S.squad.reduce((a, id) => a + heroPower(id), 0);
-  const wagonPower = () => Math.round(S.wagons.reduce((a, w) => a + D.WAGONS[w.type].power * w.level * (w.type === 'turret' || w.type === 'artillery' ? 1 + 0.2 * aw(w.type) : 1), 0));
+  const wagonPower = () => Math.round(metaK('wpow') * S.wagons.reduce((a, w) => a + D.WAGONS[w.type].power * w.level * D.F.milestone(w.level) * (w.type === 'turret' || w.type === 'artillery' ? 1 + 0.2 * aw(w.type) : 1), 0));
   const heroCost = l => {
     const c = D.heroCost(l), k = 1 - Math.min(0.3, 0.02 * S.trained), r = v => Math.max(5, Math.round(v * k / 5) * 5);
     return { food: r(c.food), steel: r(c.steel) };
@@ -194,6 +197,7 @@
     standard: ['Standard', '+10% squad HP in raids'], incendiary: ['Incendiary', '+15% squad damage in raids'], cryo: ['Cryo Rounds', 'Enemies attack 20% less often'],
   };
   const totalPower = () => squadPower() + wagonPower();
+  const battlePower = () => Math.round(totalPower() * Math.sqrt((1 + 0.1 * techLv('ap')) * metaK('atk') * (1 + 0.1 * techLv('plating')) * (1 + 0.03 * Math.min(10, wLvl('spa'))) * (1 + 0.05 * Math.min(10, wLvl('medbay')))));
 
   const canAfford = c => Object.keys(c).every(k => S.res[k] >= c[k]);
   /* notify the meta systems (achievements, pass tasks, codex) about something that happened */
@@ -511,7 +515,10 @@
       h += '<div class="stat-row"><span>' + s[0] + '</span><span><b>' + s[1] + '</b>' + (ch ? '<span class="arrow">→</span><span class="next">' + nxt[i][1] + '</span>' : '') + '</span></div>';
     });
     if (max) return h + '<div class="btn ghost wide off" style="margin-top:10px">MAX LEVEL</div>';
-    return h + costHTML(cost) + '<button class="btn wide ' + (canAfford(cost) ? '' : 'off') + '" data-action="upgrade">⬆ UPGRADE TO LV ' + (w.level + 1) + '</button>';
+    const plan = buyPlan(w), nextMs = (Math.floor(w.level / 25) + 1) * 25, msPct = Math.round(100 * (w.level % 25) / 25);
+    h += '<div class="ms-row"><span>⭐ Next ×2 at Lv ' + nextMs + '</span><div class="meter"><i style="width:' + msPct + '%"></i></div></div>';
+    return h + costHTML(plan.cost) + '<div class="buy-row"><button class="btn sm ghost buy-mode" data-action="buy-mode">' + BUY_LABEL[S.buyMode || 0] + '</button>' +
+      '<button class="btn wide ' + (canAfford(plan.cost) ? '' : 'off') + '" data-action="upgrade">⬆ ' + (plan.n > 1 ? 'UPGRADE ×' + plan.n + ' · LV ' + (w.level + plan.n) : 'UPGRADE TO LV ' + (w.level + 1)) + '</button></div>';
   }
   function buildHTML() {
     let h = '<div class="d-head"><div class="d-ico">➕</div><div><h3>Add Wagon</h3><div class="lv">CREW ' + crew() + '/' + crewCap() + '</div></div>' +
@@ -660,17 +667,40 @@
     if (id) { const a = Eng.anchor(S.wagons.findIndex(w => w.type === at.type)); floatText(HERO[id].name + ': ' + SLOT_BONUS[at.type], a.x, a.y + 30, '#8dffa8', true); }
     renderHeroBar(); afterChange();
   }
+  const BUY = [1, 10, 100, 0];   // 0 = as many as you can afford
+  const BUY_LABEL = ['×1', '×10', '×100', 'MAX'];
+  /* how many levels the current buy mode would purchase, and what they cost together */
+  function buyPlan(w) {
+    const want = BUY[S.buyMode || 0] || 1000, tot = {}, res = Object.assign({}, S.res);
+    let n = 0, lv = w.level;
+    while (n < want && lv < D.MAX_WAGON) {
+      const c = upCost(w.type, lv), ok = Object.keys(c).every(k => res[k] >= c[k]);
+      if (!ok && n > 0) break;
+      for (const k in c) { tot[k] = (tot[k] || 0) + c[k]; res[k] -= c[k]; }
+      n++; lv++;
+      if (!ok) break;
+    }
+    return { n, cost: tot };
+  }
   function upgradeWagon() {
     const w = S.wagons[ui.sel];
     if (!w) return;
     if (w.level >= D.MAX_WAGON) return toast('Already at max level');
-    const cost = upCost(w.type, w.level);
-    if (!canAfford(cost)) return deny(cost);
-    pay(cost); w.level++;
+    const want = BUY[S.buyMode || 0] || 1000;
+    let n = 0;
+    while (n < want && w.level < D.MAX_WAGON) {
+      const cost = upCost(w.type, w.level);
+      if (!canAfford(cost)) break;
+      pay(cost); w.level++; n++;
+      if (w.level % 25 === 0) {
+        toast('⭐ MILESTONE! ' + D.WAGONS[w.type].name + ' reached Lv ' + w.level + ' — output ×2!', 'good');
+        addChat('SYSTEM', 'Commander pushed ' + D.WAGONS[w.type].name + ' to Lv ' + w.level + '. Output doubled!', 'sys'); emit('sfx:unlock'); emit('milestone');
+      }
+    }
+    if (!n) return deny(upCost(w.type, w.level));
     const a = Eng.anchor(ui.sel);
-    floatText('LEVEL UP!', a.x, a.y, '#ffe169', true);
-    shake(); questEvent('upgrade');
-    if (w.level % 5 === 0) addChat('SYSTEM', 'Commander upgraded ' + D.WAGONS[w.type].name + ' to Lv ' + w.level + '!', 'sys');
+    floatText(n > 1 ? '+' + n + ' LEVELS!' : 'LEVEL UP!', a.x, a.y, '#ffe169', true);
+    shake(); for (let i = 0; i < Math.min(n, 25); i++) questEvent('upgrade');
     afterChange();
   }
   function buildWagon(type) {
@@ -880,7 +910,7 @@
 
   /* ======================= RAID / AUTO-BATTLER ======================= */
   function raidIntroHTML() {
-    const st = D.stage(S.stage), my = Math.round(totalPower() * Math.sqrt((1 + 0.1 * techLv('ap')) * metaK('atk') * (1 + 0.1 * techLv('plating')) * (1 + 0.03 * wLvl('spa')) * (1 + 0.05 * wLvl('medbay')))), ratio = my / (my + st.power);
+    const st = D.stage(S.stage), my = battlePower(), ratio = my / (my + st.power);
     const odds = my >= st.power * 1.15 ? ['FAVORABLE', '#7dffa8'] : my >= st.power * 0.9 ? ['EVEN FIGHT', '#ffe169'] : ['DANGEROUS', '#ff8a7a'];
     return '<button class="x-btn close" data-action="modal-close">✕</button><h2>EXPEDITION · STAGE ' + st.n + '</h2><p class="sub">' + st.title + ' — a 15-second train battle. Fire Ultimates when they are charged.</p>' +
       '<div class="vs-row flex items-center justify-between gap-4 mb-2"><div class="flex gap-2">' +
@@ -910,8 +940,8 @@
       pay(cost);
     }
     const st = custom || D.stage(S.stage), hasT = !!wLvl('turret');
-    const turretP = hasT ? D.WAGONS.turret.power * wLvl('turret') * (1 + 0.2 * aw('turret')) : 0;
-    const artP = wLvl('artillery') ? D.WAGONS.artillery.power * wLvl('artillery') * (1 + 0.2 * aw('artillery')) : 0;
+    const turretP = hasT ? metaK('wpow') * D.WAGONS.turret.power * wLvl('turret') * D.F.milestone(wLvl('turret')) * (1 + 0.2 * aw('turret')) : 0;
+    const artP = wLvl('artillery') ? metaK('wpow') * D.WAGONS.artillery.power * wLvl('artillery') * D.F.milestone(wLvl('artillery')) * (1 + 0.2 * aw('artillery')) : 0;
     const ids = custom && custom.ids ? custom.ids.filter(id => S.heroes[id]) : S.squad.slice();
     if (!(custom && custom.ids) && techLv('command')) { const extra = Object.keys(S.heroes).filter(id => ids.indexOf(id) < 0).sort((a, b) => heroPower(b) - heroPower(a))[0]; if (extra) ids.push(extra); }
     const baseSum = ids.reduce((a, id) => a + heroPower(id, 0, true), 0) || 1;
@@ -1110,6 +1140,19 @@
     B.scene.ev.push({ k: 'ult', type: h.ult, i: h.i });
     B.scene.nums.push({ text: '-' + Math.round(dmg), big: true });
     hitEnemy(B, dmg);
+  }
+  /* auto-raid: no battle screen, used only when the squad clearly outclasses the stage */
+  function autoClear() {
+    const st = D.stage(S.stage), cost = { food: D.RAID_FOOD };
+    if (!canAfford(cost) || battlePower() < st.power * 1.1) return false;
+    pay(cost);
+    const vk = 1 + 0.05 * wLvl('vault'), r = {};
+    for (const k in st.rewards) r[k] = k === 'gems' || k === 'scrap' ? st.rewards[k] : Math.round(st.rewards[k] * vk);
+    gain(r); S.stage++;
+    questEvent('raidWin'); if (st.boss) emit('bossWin');
+    S.squad.forEach(id => { if (S.heroes[id]) S.heroes[id].shards += 2; });
+    floatText('⚔️ STAGE ' + st.n + ' CLEARED', innerWidth - 160, innerHeight - 140, '#8dffa8', true);
+    afterChange(); return true;
   }
   function finishBattle(win) {
     const B = ui.battle;
@@ -1783,6 +1826,7 @@
     },
     'drawer-close': closeDrawer,
     upgrade: upgradeWagon,
+    'buy-mode': () => { S.buyMode = ((S.buyMode || 0) + 1) % BUY.length; ui.drawerSig = ''; renderDrawer(true); save(); },
     build: el => buildWagon(el.dataset.type),
     'modal-close': closeModal,
     'map-open': openMap,
@@ -1968,7 +2012,7 @@
     D, Eng, WM, HERO, ui, ACTIONS, $, $$, now, rand, pick, clamp, fmt, fmtTime, toast, floatText, shake, retrigger, paint,
     gain, pay, canAfford, deny, costHTML, rewardHTML, openModal, refreshModal, closeModal, afterChange, save, addChat, renderHeroBar,
     escHTML: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
-    wLvl, totalPower, squadPower, heroPower, vipLevel, storageCap, rollOne, startBattle, emit, crewN: () => crew(), renderMapCard,
+    wLvl, totalPower, battlePower, autoClear, squadPower, heroPower, vipLevel, storageCap, rollOne, startBattle, emit, crewN: () => crew(), renderMapCard,
     hooks: { boot: [], tick: [], hud: [], emit: [] },
     get S() { return S; },
     rates: () => ({ food: S.res.food < storageCap() ? foodBase() * prodMult() : 0, steel: S.res.steel < storageCap() ? steelBase() * prodMult() : 0, coal: coalBurn() }),

@@ -284,13 +284,13 @@
   }
 
   /* ======================= TAB ======================= */
-  const SUBS = [['core', '⛏️ Descent to the Core'], ['run', '❄️ Frost Run'], ['world', '🚂 New World'], ['fame', '🏆 Hall of Fame']];
+  const SUBS = [['core', '⛏️ Descent to the Core'], ['run', '❄️ Frost Run'], ['fame', '🏆 Hall of Fame']];
   function endHTML() {
     const sub = FL.ui.endTab || 'core';
     return '<div class="sub-tabs">' + SUBS.map(s => '<button class="sub-tab ' + (s[0] === sub ? 'on' : '') + '" data-action="end-tab" data-v="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>' +
       (sub === 'run' ? runTabHTML() : sub === 'world' ? worldHTML() : sub === 'fame' ? fameHTML() : coreHTML());
   }
-  const endBadge = () => { const e = S().meta && E(); if (!e) return 0; return (drillNow() >= Math.max(5, drillRate() * 6) ? 1 : 0) + (S().stage >= needStage() ? 1 : 0); };
+  const endBadge = () => { const e = S().meta && E(); if (!e) return 0; return (drillNow() >= Math.max(5, drillRate() * 6) ? 1 : 0); };
   FL.hooks.boot.push(() => {
     const m = S().meta; if (!m) return;
     m.end = Object.assign({ floor: 0, cry: 0, fails: { key: '', n: 0 }, drillAt: now(), best: 0, runs: { key: '', n: 0 }, week: { key: weekKey(), best: 0 }, mile: {}, runCount: 0, mark: 0, medals: 0, perks: {}, worlds: [], frame: 'iron', aura: '' }, m.end || {});
