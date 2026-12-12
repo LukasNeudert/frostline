@@ -186,6 +186,18 @@ L10n.add({
   'Train Overview': 'Přehled vlaku', 'The whole economy': 'Celá ekonomika', 'Backpack': 'Batoh', 'Your items': 'Tvoje předměty', 'Events': 'Eventy', 'Bonuses every hour': 'Bonusy každou hodinu', 'Descent': 'Sestup', 'A thousand floors deep': 'Tisíc pater do hloubky',
   'Name, legends, codes': 'Jméno, legendy, kódy', 'Sound': 'Zvuk', 'On / off': 'Zap / vyp',
   'Reach region {n}': 'Dojeď do regionu {n}',
+  /* leaderboards and invites */
+  'Leaderboards': 'Žebříčky', 'Real players': 'Skuteční hráči', 'Invite Friends': 'Pozvi přátele', 'Gifts for both of you': 'Dárky pro oba',
+  '🏆 LEADERBOARDS': '🏆 ŽEBŘÍČKY', '🗺️ Farthest': '🗺️ Nejdál', '🎖️ Level': '🎖️ Úroveň', '🏅 Badges': '🏅 Odznaky', 'region {n} · level {n} · 🏅 {n}': 'region {n} · úroveň {n} · 🏅 {n}',
+  '🏆 Leaderboards with real players are starting soon. Your records are already being counted.': '🏆 Žebříčky se skutečnými hráči spouštíme brzy. Tvoje výsledky se už počítají.',
+  'Loading…': 'Načítám…', 'Be the first on the board!': 'Buď první v žebříčku!', 'Other players see your nickname and these numbers. Nothing else.': 'Ostatní hráči uvidí tvou přezdívku a tato čísla. Nic dalšího.',
+  'Your nickname': 'Tvoje přezdívka', 'SAVE': 'ULOŽIT', 'At least {n} characters': 'Aspoň {n} znaky', '✔ Nickname saved': '✔ Přezdívka uložena',
+  '🤝 INVITE FRIENDS': '🤝 POZVI PŘÁTELE', 'Send your link. Your friend gets 💎 300 and a Turbo Boiler right away; you collect bigger and bigger rewards for every friend who reaches region 2.': 'Pošli svůj odkaz. Kamarád hned dostane 💎 300 a Turbo kotel; ty sbíráš čím dál větší odměny za každého kamaráda, který dojede do regionu 2.',
+  '🤝 Invites are starting soon together with the leaderboards.': '🤝 Pozvánky spouštíme brzy spolu se žebříčky.', 'YOUR CODE': 'TVŮJ KÓD', '📤 SHARE LINK': '📤 SDÍLET ODKAZ', '📋 COPY': '📋 KOPÍROVAT',
+  'REWARDS · {n} friends counted': 'ODMĚNY · započítaných přátel: {n}', '{n} friends': '{n} přátel', 'YOUR FRIENDS': 'TVOJI PŘÁTELÉ', 'Nobody yet — send your link!': 'Zatím nikdo — pošli svůj odkaz!',
+  "GOT A FRIEND'S CODE?": 'MÁŠ KÓD OD KAMARÁDA?', 'USE': 'POUŽÍT', 'That code does not look right': 'Tenhle kód nevypadá správně', '✔ Code saved — the gift arrives in a moment': '✔ Kód uložen — dárek dorazí za chvilku',
+  '📋 Link copied': '📋 Odkaz zkopírován', 'invites': 'pozvánky', "🤝 Your friend's code worked! +300 💎 and Turbo Boiler for 1 hour": '🤝 Kód od kamaráda platí! +300 💎 a Turbo kotel na 1 hodinu',
+
   /* commander level and badges */
   'Commander Level': 'Úroveň velitele', 'XP and rewards': 'XP a odměny', 'Badges': 'Odznaky', 'Hundreds to collect': 'Stovky ke sbírání', 'COMMANDER LEVEL': 'ÚROVEŇ VELITELE',
   '🎖️ COMMANDER LEVEL {n}': '🎖️ ÚROVEŇ VELITELE {n}', 'Everything you do gives XP: upgrades, milestones, expeditions, bosses, Golden Trains, chests, new regions and badges. Every level: production +1% for ever.': 'Všechno, co děláš, dává XP: vylepšování, milníky, výpravy, bossové, Zlaté vlaky, truhly, nové regiony i odznaky. Každá úroveň: výroba +1 % navždy.',

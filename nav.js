@@ -65,6 +65,7 @@
       ['work-open', '⭐', 'Star Workshop', 'Endless upgrades'], ['vip-open', '🛒', 'Shop & VIP', 'Boosts and multipliers'],
       ['ev-open', '🎪', 'Weekly Event', 'Tickets and rewards'], ['tech-open', '🔬', 'Research', 'Permanent upgrades'],
       ['level-open', '🎖️', 'Commander Level', 'XP and rewards'], ['badges-open', '🏅', 'Badges', 'Hundreds to collect'],
+      ['board-open', '🏆', 'Leaderboards', 'Real players'], ['invite-open', '🤝', 'Invite Friends', 'Gifts for both of you'],
       ['codex-open', '🏆', 'Codex', 'Achievements and collection'], ['more-hub', '🎖', 'Survival Pass', '30 days of rewards', 'pass'],
       ['overview-open', '📋', 'Train Overview', 'The whole economy'], ['more-hub', '🎒', 'Backpack', 'Your items', 'inventory'],
       ['live-open', '📡', 'Events', 'Bonuses every hour'], ['end-open', '⛏️', 'Descent', 'A thousand floors deep'],

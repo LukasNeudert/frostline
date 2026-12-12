@@ -1,0 +1,100 @@
+'use strict';
+/* THE LAST STOKER — real leaderboards and invites.
+   Talks to a small Supabase database (see server/leaderboard.sql). Until BOARD_URL and BOARD_KEY are filled in,
+   the screens say "starting soon" and show the player's own records — there are never any made-up players.
+   Players are anonymous: a random id in the save, a nickname, and a few numbers. */
+(function () {
+  const FL = window.FL; if (!FL) return;
+  const { $, fmt, toast } = FL;
+  const BOARD_URL = '';   // e.g. https://xxxx.supabase.co
+  const BOARD_KEY = '';   // the project's publishable (anon) key — safe to ship, the database only allows the checked functions
+  const online = () => !!(BOARD_URL && BOARD_KEY);
+  const S = () => FL.S, BD = () => S().meta.board;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- identity ---------- */
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+  const codeOf = id => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let h = 2166136261; for (const ch of id) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } let c = ''; for (let i = 0; i < 6; i++) { c += A[h % A.length]; h = Math.floor(h / A.length) || (h ^ 0x9e3779b9) >>> 0; } return c; };
+  const link = () => location.origin + location.pathname + '?ref=' + BD().code;
+  const nick = () => (S().meta.name && S().meta.name !== 'Commander' ? S().meta.name : '');
+
+  /* ---------- server calls ---------- */
+  const H = () => ({ apikey: BOARD_KEY, Authorization: 'Bearer ' + BOARD_KEY, 'Content-Type': 'application/json' });
+  const rpc = (fn, body) => fetch(BOARD_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H(), body: JSON.stringify(body) }).then(r => (r.ok ? r.json().catch(() => null) : null)).catch(() => null);
+  const get = q => fetch(BOARD_URL + '/rest/v1/stoker_scores?' + q, { headers: H() }).then(r => (r.ok ? r.json() : [])).catch(() => []);
+  const mine = () => ({ region: (S().meta.region ? S().meta.region.best : 0) + 1, level: window.FLRank ? window.FLRank.level() : 1, stage: S().stage, badges: window.FLRank ? window.FLRank.totalBadges() : 0 });
+  async function submit() {
+    if (!online() || !nick()) return;
+    const m = mine();
+    await rpc('stoker_submit', { p_id: BD().id, p_name: nick(), p_region: m.region, p_level: m.level, p_stage: m.stage, p_badges: m.badges });
+    if (!BD().joined) {
+      const ok = await rpc('stoker_join', { p_id: BD().id, p_code: BD().code, p_ref: BD().ref || null });
+      BD().joined = 1;
+      if (ok === true && !BD().gift) { BD().gift = 1; FL.gain({ gems: 300 }); const b = S().meta.boom; if (b) b.t.turbo = Math.max(Date.now(), b.t.turbo || 0) + 3600000; toast('🤝 Your friend\'s code worked! +300 💎 and Turbo Boiler for 1 hour', 'good'); FL.afterChange(); }
+    }
+  }
+
+  /* ---------- leaderboards ---------- */
+  const TABS = [['far', '🗺️ Farthest', 'order=region.desc,level.desc'], ['lvl', '🎖️ Level', 'order=level.desc,region.desc'], ['badge', '🏅 Badges', 'order=badges.desc,level.desc']];
+  let tab = 'far', rows = null, loading = false;
+  async function load() { if (!online()) return; loading = true; const t = TABS.find(x => x[0] === tab); rows = await get('select=id,name,region,level,badges&' + t[2] + '&limit=50'); loading = false; if (FL.ui.modal === 'board') FL.refreshModal(); }
+  function boardHTML() {
+    const m = mine();
+    let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>🏆 LEADERBOARDS</h2>';
+    h += '<div class="sub-tabs">' + TABS.map(t => '<button class="sub-tab ' + (t[0] === tab ? 'on' : '') + '" data-action="board-tab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+    h += '<div class="star-bal"><b>' + esc(nick() || '—') + '</b><small>region ' + m.region + ' · level ' + m.level + ' · 🏅 ' + m.badges + '</small></div>';
+    if (!nick()) h += nameHTML();
+    if (!online()) return h + '<div class="h-note board-soon">🏆 Leaderboards with real players are starting soon. Your records are already being counted.</div>';
+    if (loading || !rows) return h + '<div class="h-note">Loading…</div>';
+    h += '<div class="board-list">' + rows.map((r, i) => '<div class="board-row' + (r.id === BD().id ? ' me' : '') + '"><span class="br-n">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span><b class="flex-1 min-w-0">' + esc(r.name) + '</b><small>' +
+      (tab === 'badge' ? '🏅 ' + r.badges : tab === 'lvl' ? 'Lv ' + r.level : 'R' + r.region + ' · Lv ' + r.level) + '</small></div>').join('') + '</div>';
+    if (!rows.length) h += '<div class="h-note">Be the first on the board!</div>';
+    return h + '<div class="h-note" style="margin-top:6px">Other players see your nickname and these numbers. Nothing else.</div>';
+  }
+  const nameHTML = () => '<div class="adm-line" style="margin:6px 0"><input id="board-name" class="name-input" maxlength="16" placeholder="Your nickname" autocomplete="off"><button class="btn sm green" data-action="board-name">SAVE</button></div>';
+
+  /* ---------- invites ---------- */
+  const TIERS = [[1, { gems: 200 }, 0], [3, { gems: 500 }, 5], [5, { gems: 1000 }, 10], [10, { gems: 2000 }, 15], [25, { gems: 5000 }, 40], [50, { gems: 10000 }, 100], [100, { gems: 25000 }, 250]];
+  let friends = null;
+  async function loadFriends() { if (!online()) return; friends = (await rpc('stoker_invites', { p_code: BD().code })) || []; if (FL.ui.modal === 'invite') FL.refreshModal(); }
+  const qualified = () => (friends || []).filter(f => f.region >= 2).length;
+  function inviteHTML() {
+    let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>🤝 INVITE FRIENDS</h2>' +
+      '<p class="sub">Send your link. Your friend gets 💎 300 and a Turbo Boiler right away; you collect bigger and bigger rewards for every friend who reaches region 2.</p>';
+    if (!online()) return h + '<div class="h-note board-soon">🤝 Invites are starting soon together with the leaderboards.</div>';
+    h += '<div class="inv-code"><small>YOUR CODE</small><b>' + BD().code + '</b></div><div class="flex gap-2"><button class="btn green flex-1" data-action="inv-share">📤 SHARE LINK</button><button class="btn ghost" data-action="inv-copy">📋 COPY</button></div>';
+    const q = qualified();
+    h += '<div class="h-sec">REWARDS · ' + q + ' friends counted</div><div class="ev-track">' + TIERS.map((t, i) => {
+      const got = BD().claimed[i], ok = q >= t[0];
+      return '<div class="ev-tier' + (got ? ' got' : ok ? ' ready' : '') + '"><span class="ev-n">' + t[0] + '</span><div class="flex-1 min-w-0"><b>' + t[0] + ' friends</b><div class="h-note"><span>💎 ' + fmt(t[1].gems) + '</span>' + (t[2] ? ' · <span>⭐ ' + t[2] + '</span>' : '') + '</div></div>' +
+        (got ? '<span class="chip">✔</span>' : '<button class="btn sm ' + (ok ? 'green' : 'ghost off') + '" data-action="inv-claim" data-i="' + i + '">CLAIM</button>') + '</div>';
+    }).join('') + '</div>';
+    h += '<div class="h-sec">YOUR FRIENDS</div>' + (friends === null ? '<div class="h-note">Loading…</div>' : !friends.length ? '<div class="h-note">Nobody yet — send your link!</div>' :
+      '<div class="board-list">' + friends.map(f => '<div class="board-row"><span class="br-n">' + (f.region >= 2 ? '✔' : '⏳') + '</span><b class="flex-1 min-w-0">' + esc(f.name) + '</b><small>R' + f.region + ' · Lv ' + f.level + '</small></div>').join('') + '</div>');
+    if (!BD().ref && (S().meta.playSec || 0) < 3 * 3600) h += '<div class="h-sec">GOT A FRIEND\'S CODE?</div><div class="adm-line"><input id="inv-ref" class="name-input" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters"><button class="btn sm green" data-action="inv-ref">USE</button></div>';
+    return h;
+  }
+
+  /* ---------- wiring ---------- */
+  FL.hooks.boot.push(() => {
+    const m = S().meta; if (!m) return;
+    m.board = Object.assign({ id: '', code: '', ref: '', joined: 0, gift: 0, claimed: {} }, m.board || {});
+    if (!m.board.id) m.board.id = uuid();
+    if (!m.board.code) m.board.code = codeOf(m.board.id);
+    const ref = (new URLSearchParams(location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (ref && !m.board.ref && ref !== m.board.code && (m.playSec || 0) < 3 * 3600) m.board.ref = ref;
+  });
+  let acc = 50;
+  FL.hooks.tick.push(dt => { acc += dt; if (acc < 60) return; acc = 0; if (S().meta && BD()) submit(); });
+  Object.assign(FL.ACTIONS, {
+    'board-open': () => { rows = null; FL.openModal('board', boardHTML); load(); },
+    'board-tab': el => { tab = el.dataset.v; rows = null; FL.refreshModal(); load(); },
+    'board-name': () => { const i = $('#board-name'), v = (i && i.value || '').trim().slice(0, 16); if (v.length < 2) return toast('At least 2 characters', 'bad'); S().meta.name = v; FL.save(); toast('✔ Nickname saved', 'good'); submit().then(load); FL.refreshModal(); },
+    'invite-open': () => { friends = null; FL.openModal('invite', inviteHTML); loadFriends(); },
+    'inv-share': async () => { const url = link(), text = 'Jedu posledním vlakem lidstva. Přidej se k The Last Stoker a dostaneš 300 💎 navíc!'; if (navigator.share) { try { await navigator.share({ title: 'The Last Stoker', text, url }); } catch (e) { /* cancelled */ } } else FL.ACTIONS['inv-copy'](); },
+    'inv-copy': async () => { try { await navigator.clipboard.writeText(link()); toast('📋 Link copied', 'good'); } catch (e) { toast(link()); } },
+    'inv-ref': () => { const i = $('#inv-ref'), v = (i && i.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length !== 6 || v === BD().code) return toast('That code does not look right', 'bad'); BD().ref = v; BD().joined = 0; FL.save(); toast('✔ Code saved — the gift arrives in a moment', 'good'); submit(); FL.refreshModal(); },
+    'inv-claim': el => { const i = +el.dataset.i, t = TIERS[i]; if (!t || BD().claimed[i] || qualified() < t[0]) return; BD().claimed[i] = 1; FL.gain(t[1]); if (t[2] && window.FLWork) window.FLWork.giveStars(t[2], 'invites'); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
+  });
+  window.FLBoard = { online, submit };
+})();

@@ -1156,3 +1156,12 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 @media (max-width: 760px) { .badge-grid { grid-template-columns: repeat(2, 1fr); } }
 
 .lvl-badge .xp-bar { display: none; }
+
+/* ===================== leaderboards and invites ===================== */
+.board-list { display: flex; flex-direction: column; gap: 5px; }
+.board-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 11px; background: rgba(8, 18, 42, .75); border: 1.5px solid var(--line); }
+.board-row.me { border-color: #ffc93c; background: rgba(90, 64, 12, .45); } .board-row small { color: #9fe3ff; font-weight: 700; white-space: nowrap; }
+.br-n { width: 30px; text-align: center; font-weight: 900; color: #ffe169; flex: none; }
+.board-soon { padding: 14px; margin-top: 8px; border-radius: 13px; border: 1.5px dashed #7fe9ff; text-align: center; color: #cfe1ff; }
+.inv-code { display: flex; flex-direction: column; align-items: center; padding: 12px; margin: 6px 0 8px; border-radius: 14px; border: 2px dashed #ffc93c; background: rgba(90, 64, 12, .35); }
+.inv-code small { color: #cfe1ff; letter-spacing: 2px; } .inv-code b { font-size: 34px; letter-spacing: 6px; color: #ffe169; }
