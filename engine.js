@@ -33,7 +33,8 @@ window.Engine = (function () {
   };
   const PORTRAIT_KEYS = ['kael', 'mira', 'bram', 'juno', 'sable', 'torvald', 'nyx', 'ignis', 'commander',
     'enemy_raider', 'enemy_wolf', 'enemy_yeti', 'enemy_wraith'];
-  const SPR = {}, PIMG = {};
+  const SPR = {}, PIMG = {}, LAZY = {};
+  function lazySpr(k) { if (SPR[k] || LAZY[k]) return; LAZY[k] = 1; const im = new Image(); im.onload = () => { if (im.naturalWidth) SPR[k] = { im, ar: im.naturalWidth / im.naturalHeight }; }; im.src = 'assets/' + k + '.jpg'; }
   let onAsset = null, assetTimer = 0;
   const sprH = type => SPRITE_CFG[type].w / SPR[type].ar;
   function assetReady() { clearTimeout(assetTimer); assetTimer = setTimeout(() => { if (onAsset) onAsset(); }, 80); }
@@ -299,6 +300,7 @@ window.Engine = (function () {
       drawPine(i * sp + to + rnd(i + 5) * 50, groundY + 6 + rnd(i + 3) * 12, 36 + rnd(i + 9) * 44);
     }
   }
+  let BANK = null;   // colour of the ground under the rails (per region)
   function drawTrack() {
     const x0 = VX0 - 2, w = VX1 - VX0 + 4, yb = Math.max(H, VY1) + 2;
     ctx.fillStyle = '#4a5f85'; ctx.fillRect(x0, railY + 2, w, 12);
@@ -308,7 +310,7 @@ window.Engine = (function () {
     ctx.fillStyle = '#1c2638'; ctx.fillRect(x0, railY, w, 4);
     ctx.fillStyle = '#c3d5ef'; ctx.fillRect(x0, railY, w, 1.5);
     // foreground snow bank
-    ctx.fillStyle = lin(0, railY + 12, 0, H, '#eef6ff', '#86abd9');
+    ctx.fillStyle = lin(0, railY + 12, 0, H, BANK ? BANK[0] : '#eef6ff', BANK ? BANK[1] : '#86abd9');
     ctx.beginPath(); ctx.moveTo(x0, yb);
     for (let x = x0; x <= x0 + w + 16; x += 16) ctx.lineTo(x, railY + 15 + 3 * Math.sin((x - dist) / 60) + 2 * Math.sin((x - dist) / 23));
     ctx.lineTo(x0 + w + 16, yb); ctx.closePath(); ctx.fill();
@@ -816,7 +818,9 @@ window.Engine = (function () {
     VX0 = cam.fx - cam.px / cam.s; VX1 = cam.fx + (W - cam.px) / cam.s; VY1 = cam.fy + (H - cam.py) / cam.s;
 
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const BACK = (view.bgKey && SPR[view.bgKey]) || SPR.bgBack;
+    if (view.bgKey) lazySpr(view.bgKey);
+    BANK = view.bgKey && SPR[view.bgKey] ? view.bank || null : null;
+    const regBg = view.bgKey && SPR[view.bgKey], BACK = regBg || SPR.bgBack;
     if (BACK) {
       ctx.fillStyle = '#16306e'; ctx.fillRect(0, 0, W, groundY);
       const bh = railY + (H - railY) * 0.55; drawTiled(BACK.im, 0.04, bh, bh);
@@ -827,11 +831,11 @@ window.Engine = (function () {
       drawViaduct();
     }
     drawGround();
-    if (view.bgTint) { ctx.fillStyle = view.bgTint; ctx.fillRect(0, 0, W, H); }
+    if (view.bgTint && !regBg) { ctx.fillStyle = view.bgTint; ctx.fillRect(0, 0, W, H); }
     if (ez > 0) { ctx.fillStyle = 'rgba(6,14,40,' + (0.5 * ez).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
     ctx.save();
     ctx.translate(cam.px, cam.py); ctx.scale(cam.s, cam.s); ctx.translate(-cam.fx, -cam.fy);
-    if (SPR.bgMid) drawTiled(SPR.bgMid.im, 0.3, railY + 3, Math.min(150, groundY * 0.34), VX0, VX1);
+    if (SPR.bgMid && !regBg) drawTiled(SPR.bgMid.im, 0.3, railY + 3, Math.min(150, groundY * 0.34), VX0, VX1);
     drawTrack();
     drawSmoke(dt);
     drawTrain(view, ez);

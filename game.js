@@ -1965,7 +1965,7 @@
   function view() {
     return {
       wagons: S.wagons.map(w => ({ type: w.type, level: w.level, jug: w.jug, canUpgrade: w.level < D.MAX_WAGON && canAfford(upCost(w.type, w.level)) })),
-      skin: S.meta ? S.meta.skin : null, locoTier: S.meta && S.meta.world ? S.meta.world.loco : 0, locoSkin: window.FLLegend ? window.FLLegend.sprite() : null, bgTint: window.FLRegion ? window.FLRegion.tint() : null, bgKey: window.FLRegion ? window.FLRegion.bg() : null, showSlot: true, frozen: ui.frozen, hover: ui.hover, sel: ui.sel,
+      skin: S.meta ? S.meta.skin : null, locoTier: S.meta && S.meta.world ? S.meta.world.loco : 0, locoSkin: window.FLLegend ? window.FLLegend.sprite() : null, bgTint: window.FLRegion ? window.FLRegion.tint() : null, bgKey: window.FLRegion ? window.FLRegion.bg() : null, bank: window.FLRegion ? window.FLRegion.bank() : null, showSlot: true, frozen: ui.frozen, hover: ui.hover, sel: ui.sel,
       zoom: ui.zoom, boost: overdrive(),
       alertKey: S.event ? S.wagons.findIndex(w => w.type === S.event.type) : null,
       interior: S.wagons.map(w => (!STATION[w.type] ? null : {

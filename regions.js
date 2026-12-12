@@ -9,12 +9,12 @@
   const S = () => FL.S, R = () => S().meta.region;
   const REG = [
     { n: 'The Northern Line', ico: '❄️', d: 'Snow, pines and the old viaduct. Where every stoker starts.', tint: null },
-    { n: 'The Frozen Plains', ico: '🧊', d: 'Endless blue ice. The cold bites, the steel flows.', tint: 'rgba(60,170,255,.34)' },
-    { n: 'The Ash Desert', ico: '🏜️', d: 'Grey dunes under an orange sky. Coal burns hot here.', tint: 'rgba(255,120,30,.38)' },
-    { n: 'The Dead Cities', ico: '🏚️', d: 'Ruined towers full of old-world scrap.', tint: 'rgba(60,55,80,.48)' },
-    { n: 'The White Silence', ico: '🌫️', d: 'A storm that never ends. Only the brave go further.', tint: 'rgba(255,255,255,.34)' },
-    { n: 'The Drowned Coast', ico: '🌊', d: 'Frozen sea and sunken ships along the rails.', tint: 'rgba(10,140,150,.40)' },
-    { n: 'The Core of the World', ico: '🌋', d: 'Lava under the ice. The last stop — for now.', tint: 'rgba(220,40,10,.40)' },
+    { n: 'The Frozen Plains', bank: ['#e8f7ff', '#6fb4e2'], ico: '🧊', d: 'Endless blue ice. The cold bites, the steel flows.', tint: 'rgba(60,170,255,.34)' },
+    { n: 'The Ash Desert', bank: ['#d2bd9c', '#7a6650'], ico: '🏜️', d: 'Grey dunes under an orange sky. Coal burns hot here.', tint: 'rgba(255,120,30,.38)' },
+    { n: 'The Dead Cities', bank: ['#e4e8f4', '#8790b2'], ico: '🏚️', d: 'Ruined towers full of old-world scrap.', tint: 'rgba(60,55,80,.48)' },
+    { n: 'The White Silence', bank: ['#ffffff', '#c3d1e4'], ico: '🌫️', d: 'A storm that never ends. Only the brave go further.', tint: 'rgba(255,255,255,.34)' },
+    { n: 'The Drowned Coast', bank: ['#e6f5ff', '#76a6cc'], ico: '🌊', d: 'Frozen sea and sunken ships along the rails.', tint: 'rgba(10,140,150,.40)' },
+    { n: 'The Core of the World', bank: ['#4b3b38', '#1a1212'], ico: '🌋', d: 'Lava under the ice. The last stop — for now.', tint: 'rgba(220,40,10,.40)' },
   ];
   const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'];
   const at = () => (S().meta && R() ? R().at : 0);
@@ -79,5 +79,5 @@
   });
   let acc = 0;
   FL.hooks.tick.push(dt => { acc += dt; if (acc < 1) return; acc = 0; if (FL.ui.modal === 'regions') FL.refreshModal(); });
-  window.FLRegion = { REG, at, name, k: () => mult(at()), tint: () => def(at()).tint, bg: () => { const i = at() % REG.length; return i ? 'bg_r' + (i + 1) : null; }, mult };
+  window.FLRegion = { REG, at, name, k: () => mult(at()), tint: () => def(at()).tint, bank: () => def(at()).bank || null, bg: () => { const i = at() % REG.length; return i ? 'bg_r' + (i + 1) : null; }, mult };
 })();
