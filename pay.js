@@ -26,6 +26,9 @@
     { id: 'speedL', kc: 149, ico: '⏭️', cs: 'Velký balíček zrychlení', en: 'Big Speed-Up Pack', give: { items: { speed5: 12, speed15: 8, speed30: 10 } }, hours: 8, bonus: 33 },
   ];
   const P = id => PACKS.find(p => p.id === id);
+  const gaItem = p => ({ item_id: p.id, item_name: p.en, item_category: p.give.gems ? 'gems' : 'speed', price: p.kc, quantity: 1 });
+  const ga = (name, p, extra) => { if (window.EMBGA) window.EMBGA.event(name, Object.assign({ currency: 'CZK', value: p ? p.kc : 0, items: p ? [gaItem(p)] : PACKS.map(gaItem) }, extra || {})); };
+  let listSeen = 0;
   const name = p => T(p.cs, p.en);
   const shop = () => { const m = M(); m.shop = Object.assign({ got: [], starter: 0, spentKc: 0 }, m.shop || {}); return m.shop; };
   const contents = p => {
@@ -39,6 +42,7 @@
   /* ---------- the shop section (shown at the top of the 🛒 shop) ---------- */
   function shopHTML() {
     if (!visible()) return '';
+    if (Date.now() - listSeen > 60000) { listSeen = Date.now(); ga('view_item_list', null, { value: 0, item_list_name: 'shop' }); }
     const sh = shop(), price = p => '<span class="pk-price">' + p.kc + ' Kč</span>';
     const card = p => '<button class="pk-card' + (p.tag ? ' hot' : '') + '" data-action="pay-pick" data-id="' + p.id + '">' +
       (p.tag ? '<span class="pk-tag">' + T(p.tag[0], p.tag[1]) + '</span>' : '') +
@@ -70,7 +74,7 @@
     const p = P(FL.ui.payPick); if (!p || busy) return;
     const ok = $('#pay-ok'); if (!ok || !ok.checked) { toast(T('Nejdřív zaškrtni souhlas s podmínkami', 'Please tick the box first'), 'bad'); return; }
     const tok = A() && await A().token(); if (!tok) { toast(T('Přihlas se prosím znovu', 'Please sign in again'), 'bad'); return A().open(); }
-    busy = true; FL.refreshModal();
+    busy = true; FL.refreshModal(); ga('begin_checkout', p);
     let r = null, j = {};
     try { r = await fetch(B().url + '/functions/v1/stoker-pay', { method: 'POST', headers: { apikey: B().key, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ pack: p.id, lang: cs() ? 'cs' : 'en' }) }); j = await r.json().catch(() => ({})); } catch (e) { r = null; }
     busy = false;
@@ -118,12 +122,12 @@
   function backFromStripe() {
     const q = new URLSearchParams(location.search), paid = q.get('paid'); if (!paid) return;
     q.delete('paid'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
-    try { sessionStorage.removeItem('emberail.paying'); } catch (e) { /* ignore */ }
-    if (paid === 'cancel') { toast(T('Platba zrušena, nic se nestrhlo', 'Payment cancelled, nothing was charged')); return; }
+    let boughtPack = null; try { boughtPack = sessionStorage.getItem('emberail.paying'); sessionStorage.removeItem('emberail.paying'); } catch (e) { /* ignore */ }
+    if (paid === 'cancel') { if (window.EMBGA) window.EMBGA.event('checkout_cancel'); toast(T('Platba zrušena, nic se nestrhlo', 'Payment cancelled, nothing was charged')); return; }
     FL.openModal('pay-wait', () => '<div class="text-center"><div class="pk-big">⏳</div><h2>' + T('PŘIPISUJI NÁKUP…', 'ADDING YOUR PURCHASE…') + '</h2><p class="sub">' + T('Platba proběhla. Za pár vteřin to máš ve hře.', 'Payment done. It will be in your game in a few seconds.') + '</p></div>');
     let tries = 0;
     const poll = async () => {
-      await claim(); if (shop().got.includes(paid)) { if (FL.ui.modal === 'pay-wait') FL.closeModal(); return; }
+      await claim(); if (shop().got.includes(paid)) { if (FL.ui.modal === 'pay-wait') FL.closeModal(); const p = P(boughtPack); if (p) ga('purchase', p, { transaction_id: paid }); return; }
       if (++tries < 20) return setTimeout(poll, 2500);
       if (FL.ui.modal === 'pay-wait') FL.closeModal();
       toast(T('Platba je zaplacená, nákup se připíše hned, jak ho Stripe potvrdí. Nic dalšího dělat nemusíš.', 'Paid. The purchase is added as soon as Stripe confirms it, nothing else to do.'), 'good');
@@ -141,7 +145,7 @@
     'pay-pick': el => {
       const p = P(el.dataset.id); if (!p) return;
       if (p.once && shop().starter) return toast(T('Startovní balíček už máš', 'You already have the Starter Pack'), 'bad');
-      FL.ui.payPick = p.id;
+      FL.ui.payPick = p.id; ga('select_item', p, { item_list_name: 'shop' });
       if (!A() || !A().signedIn()) { toast(T('Nákupy se ukládají k účtu, aby se nikdy neztratily. Přihlas se e-mailem, je to zdarma.', 'Purchases are kept on your account so they never get lost. Sign in with your e-mail, it is free.'), 'good'); return A() && A().open(); }
       FL.openModal('pay', confirmHTML);
     },

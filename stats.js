@@ -10,7 +10,16 @@
   const live = () => location.protocol === 'https:' && !admin();
   const id = () => (window.FLBoard && window.FLBoard.id ? window.FLBoard.id() : '');
   const q = [];
-  const track = (e, v) => { if (q.length < 60) q.push({ e, v: v == null ? null : +v }); };
+  /* the same events also go to Google Analytics (analytics.js), with GA's standard names where one exists */
+  const GA = { tut: 'tutorial_step', tut_done: 'tutorial_complete', level: 'level_up', region: 'unlock_region', legend: 'unlock_legend', boss: 'boss_win', golden: 'golden_train',
+    app_install: 'app_install', push_on: 'notifications_on', push_off: 'notifications_off', nickname: 'set_nickname', invited: 'join_invite', signin: 'login' };
+  const ga = (e, v) => {
+    if (!window.EMBGA || e === 'open' || e === 'leave') return;
+    if (e.startsWith('scr:')) return window.EMBGA.event('select_content', { content_type: 'screen', content_id: e.slice(4) });
+    const p = {}; if (v != null) p[e === 'level' ? 'level' : e === 'region' ? 'region' : e === 'boss' ? 'stage' : e === 'tut' ? 'step' : 'value'] = +v;
+    window.EMBGA.event(e === 'signin' && v ? 'sign_up' : GA[e] || e, p);
+  };
+  const track = (e, v) => { if (q.length < 60) q.push({ e, v: v == null ? null : +v }); if (!admin()) ga(e, v); };
   function state() {
     const m = S().meta, t = m.tut || {};
     return { sec: Math.round(m.playSec || 0), reg: (m.region ? m.region.best : 0) + 1, lv: window.FLRank ? window.FLRank.level() : 1, st: S().stage,
