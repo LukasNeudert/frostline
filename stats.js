@@ -14,7 +14,7 @@
   function state() {
     const m = S().meta, t = m.tut || {};
     return { sec: Math.round(m.playSec || 0), reg: (m.region ? m.region.best : 0) + 1, lv: window.FLRank ? window.FLRank.level() : 1, st: S().stage,
-      tut: t.done ? 99 : (t.step || 0), app: !!(window.FLApp && window.FLApp.standalone()), lang: window.L10n ? window.L10n.lang : 'en', ref: (m.board && m.board.ref) || null };
+      tut: t.done ? 99 : (t.step || 0), app: !!(window.FLApp && window.FLApp.standalone()), lang: window.L10n ? window.L10n.lang : 'en', ref: (m.board && m.board.ref) || null, acct: !!(window.FLAccount && window.FLAccount.signedIn()) };
   }
   let lastFlush = 0;
   function flush(leaving) {

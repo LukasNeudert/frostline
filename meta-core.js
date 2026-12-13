@@ -232,6 +232,7 @@
     return '<div class="prof-head"><div class="ph-ava"><canvas width="192" height="192" id="prof-avatar"></canvas></div><div class="flex-1 min-w-0">' +
       '<input id="cmd-name" class="name-input ph-name" maxlength="16" value="' + m.name.replace(/"/g, '&quot;') + '">' +
       '<div class="ph-chips"><span class="tag" style="--rar:#ffc93c">VIP ' + FL.vipLevel() + '</span>' + (m.title ? '<span class="chip gold">🏅 ' + m.title + '</span>' : '') + '<span class="h-note">✏️ Tap the name to rename</span></div></div></div>' +
+      (window.FLAccount ? (window.FLAccount.signedIn() ? '<button class="acct-row" data-action="acct-open"><span>☁️</span><b>Saved in the cloud</b><small class="no-tr">' + window.FLAccount.email() + '</small></button>' : '<button class="acct-row off" data-action="acct-open"><span>☁️</span><b>Save your progress</b><small>Free account · 💎 300 + ⭐ 5</small></button>') : '') +
       (window.FLRank && window.FLRank.profileHTML ? window.FLRank.profileHTML() : '') + (window.FLLegend ? window.FLLegend.profileHTML() : '') +
       '<div class="h-sec">TITLE</div><div class="flex gap-2 flex-wrap">' +
       (tl.length ? [''].concat(tl).map(t => '<button class="sub-tab ' + (m.title === t ? 'on' : '') + '" data-action="title-set" data-v="' + t + '">' + (t || 'No title') + '</button>').join('') : '<span class="h-note">Finish all three tiers of an achievement to earn its title.</span>') + '</div>' +

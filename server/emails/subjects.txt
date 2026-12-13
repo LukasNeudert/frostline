@@ -1,0 +1,6 @@
+confirm_signup: 🔥 Vítej v Emberailu! Tvůj kód: {{ .Token }}
+magic_link: 🔥 Tvůj přihlašovací kód do Emberailu: {{ .Token }}
+change_email: Emberail: potvrď nový e-mail
+reset_password: Emberail: obnovení přístupu
+reauthentication: Emberail: potvrzovací kód
+invite: Pozvánka do hry Emberail 🚂

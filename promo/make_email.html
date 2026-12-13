@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Emberail — e-mail header maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;padding:16px;background:#0b1a3a;color:#dbe9ff;font-family:Fredoka,sans-serif}canvas{max-width:100%;display:block;margin:8px 0}</style></head>
+<body><h1>E-mail header (open through the local server; POSTs to the save server on 8643)</h1><canvas id="c" width="1200" height="440"></canvas>
+<script>
+const F = (w, px) => w + ' ' + px + 'px Fredoka, sans-serif';
+const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+async function make(save) {
+  await Promise.all([document.fonts.load(F(700, 80)), document.fonts.load(F(600, 30))]);
+  const art = await load('art/train_wide.jpg'), cv = document.getElementById('c'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
+  /* picture: the train, cover-cropped, a little lower than centre */
+  const s = Math.max(W / art.width, H / art.height), dw = art.width * s, dh = art.height * s;
+  x.drawImage(art, (W - dw) / 2, (H - dh) * 0.62, dw, dh);
+  /* dark fade at the top and bottom so the logo reads and the picture melts into the e-mail */
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(8,18,42,.85)'); g.addColorStop(.38, 'rgba(8,18,42,.15)'); g.addColorStop(.72, 'rgba(8,18,42,.1)'); g.addColorStop(1, 'rgba(11,26,58,1)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  /* logo */
+  x.textAlign = 'center'; x.font = F(700, 96); x.lineJoin = 'round';
+  x.lineWidth = 16; x.strokeStyle = 'rgba(2,8,28,.9)'; x.strokeText('EMBERAIL', W / 2, 118);
+  const lg = x.createLinearGradient(0, 40, 0, 130); lg.addColorStop(0, '#fff3b0'); lg.addColorStop(.55, '#ffd24a'); lg.addColorStop(1, '#ff8a2a');
+  x.fillStyle = lg; x.fillText('EMBERAIL', W / 2, 118);
+  x.font = F(600, 30); x.lineWidth = 8; x.strokeText('KEEP THE FIRE ALIVE', W / 2, 164); x.fillStyle = '#9fe3ff'; x.fillText('KEEP THE FIRE ALIVE', W / 2, 164);
+  if (save) {
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.86));
+    const res = await fetch('http://127.0.0.1:8643/email_header.jpg', { method: 'POST', body: blob });
+    return res.status + ' ' + Math.round(blob.size / 1024) + 'kB';
+  }
+}
+make(false);
+</script></body></html>

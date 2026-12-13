@@ -17,7 +17,8 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return r; }).catch(() => caches.match('index.html')));
+    const isGame = /\/(index\.html)?$/.test(url.pathname);   // only the game page is kept for offline starts (not e.g. privacy.html)
+    e.respondWith(fetch(req).then(r => { if (isGame && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); } return r; }).catch(() => (isGame ? caches.match('index.html') : caches.match(req))));
     return;
   }
   e.respondWith(caches.open(CACHE).then(c => c.match(req).then(hit => {
