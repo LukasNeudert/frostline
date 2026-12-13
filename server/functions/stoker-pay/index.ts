@@ -16,6 +16,7 @@ const PACKS: Record<string, { kc: number; cs: string; en: string; once?: boolean
   legend: { kc: 599, cs: 'Legendární balíček · 3 000 diamantů, legendární hrdina, 5 vzácných beden, 20 úlomků', en: 'Legendary Bundle · 3,000 gems, legendary hero, 5 rare crates, 20 shards' },
   speedS: { kc: 49, cs: 'Balíček zrychlení · 2 hodiny', en: 'Speed-Up Pack · 2 hours' },
   speedL: { kc: 149, cs: 'Velký balíček zrychlení · 8 hodin', en: 'Big Speed-Up Pack · 8 hours' },
+  pass: { kc: 149, cs: 'Zlatý pass+ · zlatá řada odměn na celou sezónu a 10 úrovní passu hned', en: 'Gold Pass+ · the gold reward row for the whole season and 10 pass levels at once' },
 };
 const ORIGINS = ['https://emberail.com', 'https://www.emberail.com', 'http://localhost:8642', 'http://127.0.0.1:8642'];
 

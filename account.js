@@ -91,7 +91,7 @@
   }
 
   /* ---------- screens ---------- */
-  let step = 'email', email = '', busy = false, msg = '';
+  let step = 'email', email = '', busy = false, msg = '', mode = 'new';   /* mode: 'new' = save progress (new account), 'login' = I already have an account */
   const privacy = '<a href="privacy.html" target="_blank" rel="noopener" class="acct-link">Privacy</a>';
   function acctHTML() {
     let h = '<button class="x-btn close" data-action="modal-close">✕</button>';
@@ -103,7 +103,9 @@
         '<div class="flex gap-2" style="margin-top:8px"><button class="btn sm ghost flex-1" data-action="acct-out">SIGN OUT</button><button class="btn sm ghost flex-1" data-action="acct-del">DELETE ACCOUNT</button></div>' +
         '<p class="h-note text-center" style="margin-top:8px">' + privacy + '</p>';
     }
-    h += '<div class="text-center"><h2>☁️ SAVE YOUR PROGRESS</h2><p class="sub">Create a free account with your e-mail — no password. Your train is then safe even if you change phones, and you can play on a computer too.</p>' +
+    h += '<div class="acct-modes"><button class="' + (mode === 'new' ? 'on' : '') + '" data-action="acct-mode" data-v="new">🆕 ' + (cs() ? 'Nový účet' : 'New account') + '</button><button class="' + (mode === 'login' ? 'on' : '') + '" data-action="acct-mode" data-v="login">🔑 ' + (cs() ? 'Mám účet' : 'I have an account') + '</button></div>';
+    if (mode === 'login') h += '<div class="text-center"><h2>🔑 ' + (cs() ? 'PŘIHLÁŠENÍ' : 'SIGN IN') + '</h2><p class="sub">' + (cs() ? 'Zadej e-mail, se kterým už hraješ. Pošleme ti kód (žádné heslo) a hra načte tvůj vlak, kmen i nákupy.' : 'Enter the e-mail you already play with. We send you a code (no password) and the game loads your train, clan and purchases.') + '</p></div>';
+    else h += '<div class="text-center"><h2>☁️ SAVE YOUR PROGRESS</h2><p class="sub">Create a free account with your e-mail — no password. Your train is then safe even if you change phones, and you can play on a computer too.</p>' +
       '<div class="acct-reward"><span>🎁</span><b>💎 ' + REWARD.gems + ' + ⭐ ' + REWARD_STARS + '</b><small>for creating an account</small></div></div>';
     if (step === 'email') {
       h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="' + (cs() ? 'tvuj@email.cz' : 'your@email.com') + '" value="' + esc(email) + '"><button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
@@ -126,6 +128,8 @@
   /* ---------- actions ---------- */
   Object.assign(FL.ACTIONS, {
     'acct-open': () => { msg = ''; FL.openModal('acct', acctHTML); },
+    'acct-login': () => { msg = ''; mode = 'login'; step = 'email'; FL.openModal('acct', acctHTML); },
+    'acct-mode': el => { const i = $('#acct-email'); if (i) email = i.value.trim(); mode = el.dataset.v === 'login' ? 'login' : 'new'; msg = ''; FL.refreshModal(); },
     'acct-send': async () => {
       const i = $('#acct-email'), v = (i && i.value || '').trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { msg = cs() ? 'Zkontroluj e-mail' : 'Please check the e-mail address'; return FL.refreshModal(); }
@@ -172,6 +176,7 @@
   /* resolves once this device and the cloud agree (no reload coming), so purchases are only collected into the save that stays */
   let readyDone; const ready = new Promise(r => { readyDone = r; });
   FL.hooks.boot.push(() => {
+    if (/[?&]login\b/.test(location.search) && !signedIn()) { const q = new URLSearchParams(location.search); q.delete('login'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); setTimeout(() => FL.ACTIONS['acct-login'](), 1200); }
     const m = S().meta; if (!m) return readyDone();
     m.acct = Object.assign({}, m.acct || {});
     if (!signedIn()) return readyDone();

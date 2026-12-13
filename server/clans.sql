@@ -403,3 +403,7 @@ begin
   delete from auth.users where id = uid;
   return true;
 end $function$;
+
+-- ===== refunds, error reports, admin revenue: see migration refunds_errors_revenue (applied 2026-12-13) =====
+-- stoker_purchases.payment_intent / refunded_at / refund_reason; stoker_claim() returns `refunded`
+-- stoker_errors + stoker_log() (anon), stoker_admin_errors(key), stoker_revenue(key); cleanup after 60 days

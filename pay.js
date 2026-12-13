@@ -32,6 +32,7 @@
     { id: 'g9000', kc: 999, img: 'g9000', cs: 'Hora diamantů', en: 'Mountain of Gems', give: { gems: 9000 }, extra: 2400 },
     { id: 'g20000', kc: 1999, img: 'g20000', cs: 'Vagon diamantů', en: 'Wagon of Gems', give: { gems: 20000 }, extra: 6800, tag: ['NEJVÝHODNĚJŠÍ', 'BEST VALUE'] },
     { id: 'speedS', kc: 49, img: 'speedS', cs: 'Balíček zrychlení', en: 'Speed-Up Pack', give: { items: SPEED_S }, hours: 2 },
+    { id: 'pass', kc: 149, img: 'pass', cs: 'Zlatý pass+', en: 'Gold Pass+', give: { pass: true } },
     { id: 'speedL', kc: 149, img: 'speedL', cs: 'Velký balíček zrychlení', en: 'Big Speed-Up Pack', give: { items: { speed5: 12, speed15: 8, speed30: 10 } }, hours: 8, pct: 33 },
   ];
   const P = id => PACKS.find(p => p.id === id);
@@ -53,6 +54,7 @@
     if (g.gems) out.push('💎 ' + num(g.gems) + (p.month ? ' ' + T('hned', 'now') : ''));
     if (p.month) out.push('📅 ' + MONTH_DAILY + ' 💎 ' + T('denně · 30 dní', 'a day · 30 days'));
     if (g.hero) out.push('🦸 ' + T('legendární hrdina', 'legendary hero'));
+    if (g.pass) { out.push('✨ ' + T('zlatá řada odměn celou sezónu', 'gold reward row all season')); out.push('⏩ +10 ' + T('úrovní passu hned', 'pass levels now')); }
     if (g.items) {
       const it = g.items;
       if (it.rareCrate) out.push('🧰 ' + it.rareCrate + '× ' + T('vzácná bedna', 'rare crate'));
@@ -83,6 +85,8 @@
         '<span class="pk-chips"><i>📅 ' + MONTH_DAILY + ' 💎 ' + T('každý den', 'every day') + '</i></span></span>' +
         (monthReady() ? '<button class="pk-price claim" data-action="pk-month">' + T('VYZVEDNOUT', 'CLAIM') + '</button>' : '<span class="pk-done">✔ ' + T('Zítra zas', 'Tomorrow') + '</span>') + '</div>';
     } else h += wide(P('month'), '<span class="pk-tag inline">' + T('CELKEM 2 700 💎', '2,700 💎 IN TOTAL') + '</span>');
+    const pa = M().pass;
+    if (!(pa && pa.premium)) h += wide(P('pass'), '<span class="pk-tag inline">' + T('SURVIVAL PASS · SEZÓNA ', 'SURVIVAL PASS · SEASON ') + (pa ? pa.season : 1) + '</span>');
     h += wide(P('explorer')) + wide(P('legend'), '<span class="pk-tag inline">' + T('EPICKÝ', 'EPIC') + '</span>');
 
     /* gems */
@@ -149,10 +153,21 @@
     const sh = shop(), give = Object.assign({}, p.give);
     if (row.bonus && give.gems) give.gems *= 2;
     window.FLMeta.grant(give, innerWidth / 2, innerHeight / 2);
+    if (give.pass) { const pa = M().pass; if (pa) { pa.premium = true; pa.xp = Math.min((pa.xp || 0) + 10 * 250, 49 * 250); } }
     if (p.month) { const from = Math.max(Date.now(), sh.monthUntil || 0); sh.monthUntil = from + MONTH_DAYS * DAY; sh.monthDay = ''; }
-    if (window.FLBoom) window.FLBoom.boom(give.gems ? '+' + num(give.gems) + ' 💎' : '⏩ ' + p.hours + ' h', (row.bonus ? T('×2 PRVNÍ NÁKUP! ', '×2 FIRST BUY! ') : T('DĚKUJEME! ', 'THANK YOU! ')) + name(p).toUpperCase(), '#7fe9ff');
+    if (window.FLBoom) window.FLBoom.boom(give.gems ? '+' + num(give.gems) + ' 💎' : give.pass ? '✨ GOLD' : '⏩ ' + p.hours + ' h', (row.bonus ? T('×2 PRVNÍ NÁKUP! ', '×2 FIRST BUY! ') : T('DĚKUJEME! ', 'THANK YOU! ')) + name(p).toUpperCase(), '#7fe9ff');
     toast('✅ ' + name(p) + ': ' + chips(Object.assign({}, p, { give })).join(' · '), 'good');
     FL.emit('sfx:unlock');
+  }
+  function revoke(p, row) {
+    const sh = shop(), g = p.give, res = S().res;
+    const gems = (g.gems || 0) * (row.bonus ? 2 : 1) + (p.month ? MONTH_DAILY * MONTH_DAYS : 0);
+    const took = Math.min(res.gems, gems); res.gems -= took;
+    if (g.items) for (const id in g.items) { const have = window.FLMeta.invCount(id); window.FLMeta.invAdd(id, -Math.min(have, g.items[id])); }
+    if (p.month) sh.monthUntil = 0;
+    if (g.pass && M().pass) M().pass.premium = false;
+    sh.spentKc = Math.max(0, (sh.spentKc || 0) - p.kc);
+    toast('↩️ ' + T('Platba za „' + name(p) + '“ byla vrácena, obsah byl odebrán', 'The payment for "' + name(p) + '" was refunded, its content was removed') + (took ? ' (−' + num(took) + ' 💎)' : ''), 'bad');
   }
   async function claim() {
     if (claiming || !A() || !A().signedIn() || !M()) return 0;
@@ -166,6 +181,11 @@
     rows.slice().reverse().forEach(row => {                 // oldest first
       const p = P(row.pack); if (!p) return;
       sh.bought[p.id] = 1; if (p.once) sh.starter = 1;
+      if (row.refunded) {                                  // money went back: take the content back once (or never give it)
+        sh.revoked = sh.revoked || [];
+        if (!sh.revoked.includes(row.session_id)) { sh.revoked.push(row.session_id); if (sh.got.includes(row.session_id)) { revoke(p, row); n++; } else sh.got.push(row.session_id); }
+        return;
+      }
       if (sh.got.includes(row.session_id)) return;
       sh.got.push(row.session_id); if (sh.got.length > 600) sh.got.shift();
       sh.spentKc += p.kc; n++;

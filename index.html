@@ -49,6 +49,7 @@
   .nav .mini { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: Fredoka; font-weight: 700; font-size: 22px; letter-spacing: 1px; color: #ffd24a; text-shadow: 0 2px 0 #3a1c00; }
   .nav .mini img { width: 36px; height: 36px; border-radius: 10px; }
   .nav .right { display: flex; align-items: center; gap: 8px; }
+  .signin { color: #e6eeff; font: 700 14px Fredoka, system-ui, sans-serif; text-decoration: none; padding: 6px 8px; border-radius: 10px; } .signin:hover { color: #ffd24a; }
   .lang { border: 1.5px solid var(--line); background: rgba(7, 19, 49, .6); color: var(--mut); border-radius: 10px; padding: 6px 10px; font: 700 13px Fredoka; cursor: pointer; }
 
   /* ---------- buttons ---------- */
@@ -164,6 +165,7 @@
   <a class="mini" href="#top"><img src="assets/icon-192.png" alt="">EMBERAIL</a>
   <div class="right">
     <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+    <a class="signin" href="play.html?login=1" data-t="nav_login">Přihlásit</a>
     <a class="btn play small" href="play.html" data-play data-t="nav_play">Hrát</a>
   </div>
 </nav>
@@ -265,7 +267,7 @@
   'use strict';
   /* ---------- language: follows the game's choice, then the browser ---------- */
   var EN = {
-    nav_play: 'Play', invite: '🤝 A friend invited you! Start now and get <b>💎 300</b> and a Turbo Boiler.', kicker: 'Keep the fire alive',
+    nav_play: 'Play', nav_login: 'Sign in', invite: '🤝 A friend invited you! Start now and get <b>💎 300</b> and a Turbo Boiler.', kicker: 'Keep the fire alive',
     lead: 'The world froze. Humanity\'s last train must not stop. Stoke the boiler, couple new wagons and lead your crew to new worlds — free, in your browser and on your phone.',
     play: '🚂 PLAY FREE', install: '📲 Add to home screen', c1: '⚡ No download', c2: '🌙 Earns while offline', c3: '🗺️ 14 worlds and beyond', c4: '🏆 Player leaderboards',
     f_tag: 'How it plays', f_h: 'Easy to start. Endlessly deep.', f_p: 'A few taps and the train is rolling. Then it won\'t let you go.',

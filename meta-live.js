@@ -8,7 +8,7 @@
   const midnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); };
 
   /* =====================================================================  SURVIVAL PASS  */
-  const XP_PER = 250, MAX_LV = 50, SEASON = 30 * DAY, GOLD_COST = 800;
+  const XP_PER = 250, MAX_LV = 50, SEASON = 30 * DAY, GOLD_COST = 1200;
   const DAILY = [
     { id: 'd_login', text: 'Daily check-in', stat: 'login', target: 1, xp: 50 },
     { id: 'd_raid', text: 'Win 3 Expeditions', stat: 'raidWin', target: 3, xp: 60 },
@@ -79,7 +79,7 @@
       '<div class="flex justify-between gap-2 flex-wrap"><b class="text-lg">🎖 SURVIVAL PASS</b><span class="h-note">Season ends in ' + Math.max(0, Math.ceil((p.start + SEASON - now()) / DAY)) + ' days</span></div>' +
       '<div class="meter pass-xp"><i style="width:' + (into / XP_PER * 100) + '%"></i></div><div class="h-note">' + (lv >= MAX_LV ? 'Max level reached' : into + ' / ' + XP_PER + ' XP to level ' + (lv + 1)) + ' · finish daily and weekly tasks to earn XP</div></div>' +
       '<div class="flex flex-col gap-2">' + (n ? '<button class="btn sm green" data-action="pass-all">CLAIM ALL (' + n + ')</button>' : '') +
-      (p.premium ? '<span class="chip gold">✨ GOLD PASS ACTIVE</span>' : '<button class="btn sm" data-action="pass-gold">✨ ACTIVATE GOLD · 💎 ' + GOLD_COST + '</button>') + '</div></div>' +
+      (p.premium ? '<span class="chip gold">✨ GOLD PASS ACTIVE</span>' : '<button class="btn sm gold pass-buy" data-action="pay-pick" data-id="pass">✨ GOLD PASS+ · 149 Kč<small>+10 levels now</small></button><button class="btn sm ghost" data-action="pass-gold">✨ GOLD · 💎 ' + GOLD_COST + '</button>') + '</div></div>' +
       '<div class="pass-rows"><span>FREE</span><span></span><span class="g">GOLD</span></div><div class="pass-track" data-keep="pass">' + cols + '</div>' +
       '<div class="task-cols"><div><div class="h-sec">DAILY TASKS · resets in ' + cd(midnight()) + '</div>' + DAILY.map(t => taskHTML(t, p.dBase, p.dClaim, false)).join('') + '</div>' +
       '<div><div class="h-sec">WEEKLY TASKS · resets in ' + Math.max(1, Math.ceil((p.start + (p.wKey + 1) * 7 * DAY - now()) / DAY)) + ' days</div>' + WEEKLY.map(t => taskHTML(t, p.wBase, p.wClaim, true)).join('') + '</div></div>';

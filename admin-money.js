@@ -1,0 +1,52 @@
+'use strict';
+/* EMBERAIL — admin: money and problems. Uses the same stats key as the statistics (localStorage 'frostline.statsKey').
+   - revenue from the shop (live payments only, refunds left out): today, 7 and 30 days, all time, payers, average per payer,
+     what sells, the last 14 days and the latest purchases
+   - problems: player reports ("Report a problem") and script errors from players' games, grouped */
+(function () {
+  const FL = window.FL, X = window.FLMeta; if (!FL || !X) return;
+  const key = () => { try { return localStorage.getItem('frostline.statsKey') || ''; } catch (e) { return ''; } };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const kc = n => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Kč';
+  const PACK = { starter: 'Startovní balíček', g300: 'Kapsa diamantů', g650: 'Hrst diamantů', g1800: 'Truhla diamantů', g4000: 'Trezor diamantů', g9000: 'Hora diamantů', g20000: 'Vagon diamantů', month: 'Měsíční zásoby', explorer: 'Průzkumník', legend: 'Legendární balíček', speedS: 'Zrychlení 2 h', speedL: 'Zrychlení 8 h', pass: 'Zlatý pass+' };
+  const call = async (fn, body) => { const B = window.FLBoard; if (!B || !B.call) return null; return B.call(fn, body); };
+  let money = null, probs = null, at = 0, loading = false, showProbs = false;
+  async function load() {
+    if (loading || !key()) return; loading = true;
+    [money, probs] = await Promise.all([call('stoker_revenue', { p_key: key() }), call('stoker_admin_errors', { p_key: key(), p_seen: showProbs })]);
+    loading = false; at = Date.now(); if (FL.ui.modal === 'hub') X.refreshHub();
+  }
+  const card = (t, v, s) => '<div class="ov-card"><h4>' + t + '</h4><div class="ov-big">' + v + '</div><div class="ov-sub">' + (s || '') + '</div></div>';
+  function moneyHTML() {
+    let h = '<div class="h-sec">💰 TRŽBY Z OBCHODU (ostré platby, bez vrácených)</div>';
+    if (!key()) return '';
+    if (!money) { if (!loading && Date.now() - at > 3000) setTimeout(load, 0); return h + '<div class="h-note">Načítám…</div>'; }
+    const m = money;
+    h += '<div class="ov-cards">' + card('DNES', kc(m.today), m.today_n + ' nákupů') + card('7 DNÍ', kc(m.d7), '30 dní: ' + kc(m.d30)) + card('CELKEM', kc(m.total), m.count + ' nákupů · ' + m.refunds + ' vráceno') +
+      card('PLATÍCÍ HRÁČI', m.payers, m.players ? (Math.round(1000 * m.payers / m.players) / 10) + ' % ze ' + m.players + ' hráčů' : '') + card('NA PLATÍCÍHO', kc(m.arppu), 'průměrně utratí') + '</div>';
+    const bp = m.by_pack || [], mx = Math.max(1, ...bp.map(x => +x.sum));
+    h += '<div class="h-sec">CO SE PRODÁVÁ</div>' + (bp.length ? '<div class="st-bars">' + bp.map(x => '<div class="st-bar"><span>' + esc(PACK[x.pack] || x.pack) + '</span><i style="width:' + Math.round(100 * x.sum / mx) + '%"></i><b>' + x.n + '× · ' + kc(x.sum) + '</b></div>').join('') + '</div>' : '<div class="h-note">Zatím žádný ostrý nákup.</div>');
+    const ds = m.days || [], dm = Math.max(1, ...ds.map(x => +x.sum));
+    if (ds.length) h += '<div class="h-sec">POSLEDNÍCH 14 DNÍ</div><div class="st-bars">' + ds.map(x => '<div class="st-bar"><span>' + String(x.d).slice(5) + '</span><i style="width:' + Math.round(100 * x.sum / dm) + '%"></i><b>' + kc(x.sum) + '</b></div>').join('') + '</div>';
+    const rc = m.recent || [];
+    if (rc.length) h += '<div class="h-sec">POSLEDNÍ NÁKUPY</div><div class="adm-list">' + rc.map(x => '<div class="adm-row' + (x.refunded ? ' off' : '') + '"><b>' + esc(PACK[x.pack] || x.pack) + (x.bonus ? ' · ×2' : '') + '</b><span>' + kc(x.kc) + (x.refunded ? ' · ↩️ vráceno' : '') + '</span><small>' + new Date(x.at).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + '</small></div>').join('') + '</div>';
+    return h + '<div class="h-note">Podrobnosti a výplaty najdeš ve Stripe (Platby).</div>';
+  }
+  function probsHTML() {
+    if (!key()) return '';
+    let h = '<div class="h-sec">🐞 PROBLÉMY HRÁČŮ</div>';
+    if (!probs) return h + '<div class="h-note">Načítám…</div>';
+    const p = probs;
+    h += '<div class="ov-cards">' + card('NOVÁ HLÁŠENÍ', p.new_reports, 'od hráčů') + card('CHYBY ZA 24 H', p.errors_24h, 've hrách hráčů') + '</div>';
+    h += '<button class="btn sm wide" data-action="adm-probs">' + (showProbs ? '▲ SKRÝT' : '▼ ZOBRAZIT HLÁŠENÍ A CHYBY') + '</button>';
+    if (!showProbs) return h;
+    h += '<div class="h-sec">HLÁŠENÍ HRÁČŮ</div>' + ((p.reports || []).length ? p.reports.map(r => '<div class="adm-rep' + (r.seen ? '' : ' new') + '"><small>' + new Date(r.at).toLocaleString('cs-CZ') + (r.email ? ' · <a class="acct-link" href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + '</small><p>' + esc(r.msg) + '</p><small class="adm-ua">' + esc((r.info && [r.info.screen, r.info.app ? 'aplikace' : 'prohlížeč', 'R' + r.info.region, r.info.play_min + ' min'].join(' · ')) || '') + ' · ' + esc((r.ua || '').replace(/Mozilla\/5\.0 /, '').slice(0, 90)) + '</small></div>').join('') : '<div class="h-note">Žádná hlášení. 🎉</div>');
+    h += '<div class="h-sec">CHYBY (7 DNÍ, SESKUPENÉ)</div>' + ((p.errors || []).length ? p.errors.map(e => '<div class="adm-rep err"><small>' + e.n + '× · ' + e.players + ' hráčů · naposledy ' + new Date(e.last).toLocaleString('cs-CZ') + ' · verze ' + esc(e.ver) + '</small><p>' + esc(e.msg) + '</p>' + (e.stack ? '<pre>' + esc(e.stack) + '</pre>' : '') + '<small class="adm-ua">' + esc((e.ua || '').slice(0, 120)) + '</small></div>').join('') : '<div class="h-note">Žádné chyby. 🎉</div>');
+    return h;
+  }
+  window.FLAdminExtra = (window.FLAdminExtra || []).concat([() => moneyHTML() + probsHTML() + (key() ? '<button class="btn sm" style="margin-top:6px" data-action="adm-money-reload">🔄 OBNOVIT TRŽBY A PROBLÉMY</button>' : '')]);
+  Object.assign(FL.ACTIONS, {
+    'adm-money-reload': () => { money = null; probs = null; load(); X.refreshHub(); },
+    'adm-probs': () => { showProbs = !showProbs; if (showProbs) load(); else X.refreshHub(); },
+  });
+})();

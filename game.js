@@ -1798,7 +1798,8 @@
      ['ico_crate.png', 'Heroes', 'Level them up, recruit more from crates.'],
      ['ico_swords.png', 'Raids', 'Bring back coal, steel and gems.']]
       .map(c => '<div class="intro-card"><div class="ic-ico">' + (c[3] || '<img src="assets/' + c[0] + '" alt="">') + '</div><b>' + c[1] + '</b><small>' + c[2] + '</small></div>').join('') +
-    '</div><button class="btn wide intro-go" data-action="modal-close">🚂 ALL ABOARD!</button>';
+    '</div><button class="btn wide intro-go" data-action="modal-close">🚂 ALL ABOARD!</button>' +
+    '<button class="btn wide ghost intro-login" data-action="acct-login">🔑 I already have an account · sign in</button>';
   const resetHTML = () => '<h2>Reset progress?</h2><p class="sub">This wipes your train, heroes and resources and starts a fresh run. This cannot be undone.</p>' +
     '<div class="flex gap-3 justify-end"><button class="btn ghost" data-action="modal-close">CANCEL</button><button class="btn red" data-action="reset-confirm">RESET EVERYTHING</button></div>';
 
