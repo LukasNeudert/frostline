@@ -67,4 +67,5 @@ create or replace function public.stoker_invites(p_code text)
 returns table (name text, region int, level int) language sql security definer set search_path = public as $$
   select name, region, level from public.stoker_scores where invited_by = upper(p_code) order by region desc, level desc limit 200;
 $$;
+revoke all on function public.stoker_invites from public;
 grant execute on function public.stoker_invites to anon, authenticated;

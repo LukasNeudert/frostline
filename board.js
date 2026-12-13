@@ -6,8 +6,8 @@
 (function () {
   const FL = window.FL; if (!FL) return;
   const { $, fmt, toast } = FL;
-  const BOARD_URL = '';   // e.g. https://xxxx.supabase.co
-  const BOARD_KEY = '';   // the project's publishable (anon) key — safe to ship, the database only allows the checked functions
+  const BOARD_URL = 'https://jzeqqcgspwtjaqjrdmsk.supabase.co';
+  const BOARD_KEY = 'sb_publishable_rIg12jkoFo20t_OjgFBQGg_QelGePrF';   // the project's publishable (anon) key — safe to ship, the database only allows the checked functions
   const online = () => !!(BOARD_URL && BOARD_KEY);
   const S = () => FL.S, BD = () => S().meta.board;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
