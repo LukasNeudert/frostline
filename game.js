@@ -1788,12 +1788,15 @@
     $('#modal').classList.remove('open');
     if (backToOv) openOverview();
   }
-  const introHTML = () => '<div class="text-center"><h2>❄️ EMBERAIL</h2><p class="sub">The world froze. Your armored train is the last warm place left — keep it moving.</p></div>' +
-    '<div class="stat-row"><span>🪨 Coal</span><b>Burns every second. Hit zero and the Bastion freezes.</b></div>' +
-    '<div class="stat-row"><span>🚃 Wagons</span><b>Click a wagon to upgrade it, or + to add a new one.</b></div>' +
-    '<div class="stat-row"><span>🦸 Heroes</span><b>Level them up, recruit more from Supply Crates.</b></div>' +
-    '<div class="stat-row"><span>⚔️ Raids</span><b>Send expeditions for Coal, Steel and Gems.</b></div>' +
-    '<button class="btn wide" style="margin-top:14px" data-action="modal-close">ALL ABOARD!</button>';
+  const introHTML = () => '<div class="intro-hero"><img src="assets/landing/hero.jpg" alt=""><div class="intro-logo">EMBERAIL<span>KEEP THE FIRE ALIVE</span></div></div>' +
+    '<p class="intro-lead">The world froze. Your armored train is the last warm place left — keep it moving.</p>' +
+    '<div class="intro-grid">' +
+    [['ico_coal.png', 'Coal', 'Keeps the train warm. Never let it run out.'],
+     ['', 'Wagons', 'Tap a wagon to upgrade it.', '<img src="assets/loco.webp" alt="">'],
+     ['ico_crate.png', 'Heroes', 'Level them up, recruit more from crates.'],
+     ['ico_swords.png', 'Raids', 'Bring back coal, steel and gems.']]
+      .map(c => '<div class="intro-card"><div class="ic-ico">' + (c[3] || '<img src="assets/' + c[0] + '" alt="">') + '</div><b>' + c[1] + '</b><small>' + c[2] + '</small></div>').join('') +
+    '</div><button class="btn wide intro-go" data-action="modal-close">🚂 ALL ABOARD!</button>';
   const resetHTML = () => '<h2>Reset progress?</h2><p class="sub">This wipes your train, heroes and resources and starts a fresh run. This cannot be undone.</p>' +
     '<div class="flex gap-3 justify-end"><button class="btn ghost" data-action="modal-close">CANCEL</button><button class="btn red" data-action="reset-confirm">RESET EVERYTHING</button></div>';
 
