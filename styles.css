@@ -1348,3 +1348,6 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .km-segs { display: flex; gap: 6px; } .km-seg { flex: 1; padding: 9px 4px; border-radius: 10px; font-size: 12.5px; font-weight: 700; color: #fff; background: rgba(8, 18, 42, .7); border: 1.5px solid var(--line); } .km-seg.on { border-color: #46d38a; background: rgba(20, 110, 70, .5); }
 .live-chip.km-chip { border-color: #ff8a3c; color: #fff; background: linear-gradient(#b8452a, #6a1f12); }
 #navbar .nb-emb { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.board-row.board-clan { width: 100%; text-align: left; color: #fff; align-items: center; gap: 8px; }
+.board-clan .km-emb { width: 38px; height: 38px; } .board-clan b { display: flex; flex-direction: column; } .board-clan b small { font-size: 11px; color: #b9cdf0; font-weight: 600; }
+.sub-tabs { flex-wrap: wrap; }

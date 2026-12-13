@@ -35,9 +35,28 @@
   }
 
   /* ---------- leaderboards ---------- */
-  const TABS = [['far', '🗺️ Farthest', 'order=region.desc,level.desc'], ['lvl', '🎖️ Level', 'order=level.desc,region.desc'], ['badge', '🏅 Badges', 'order=badges.desc,level.desc']];
+  const TABS = [['far', '🗺️ Farthest', 'order=region.desc,level.desc'], ['lvl', '🎖️ Level', 'order=level.desc,region.desc'], ['badge', '🏅 Badges', 'order=badges.desc,level.desc'], ['clan', '🛡️ Clans', 'order=power.desc'], ['clanw', '👹 Clan bosses', 'order=boss_kills.desc,power.desc']];
+  /* the clan week, same as the server: ISO week in Prague time, e.g. 2026-50 */
+  const isoWeek = () => {
+    const p = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Prague' })), d = new Date(Date.UTC(p.getFullYear(), p.getMonth(), p.getDate()));
+    const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+    const y = d.getUTCFullYear(), w = Math.ceil(((d - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); return y + '-' + String(w).padStart(2, '0');
+  };
+  const getClans = q => fetch(BOARD_URL + '/rest/v1/stoker_clans?select=id,name,tag,emblem,members,power,boss_kills,boss_week&' + q + '&limit=50', { headers: H() }).then(r => (r.ok ? r.json() : [])).catch(() => []);
   let tab = 'far', rows = null, loading = false;
-  async function load() { if (!online()) return; loading = true; const t = TABS.find(x => x[0] === tab); rows = await get('select=id,name,region,level,badges&' + t[2] + '&limit=50'); loading = false; if (FL.ui.modal === 'board') FL.refreshModal(); }
+  async function load() {
+    if (!online()) return; loading = true; const t = TABS.find(x => x[0] === tab);
+    rows = tab === 'clan' ? await getClans(t[2]) : tab === 'clanw' ? await getClans(t[2] + '&boss_week=eq.' + isoWeek() + '&boss_kills=gt.0') : await get('select=id,name,region,level,badges&' + t[2] + '&limit=50');
+    loading = false; if (FL.ui.modal === 'board') FL.refreshModal();
+  }
+  function clanRows() {
+    const my = window.FLKmen && window.FLKmen.inClan() ? window.FLKmen.state().clan.id : null;
+    if (!rows.length) return '<div class="h-note board-soon">' + (tab === 'clanw' ? 'No clan has beaten a boss this week yet. Be the first!' : 'No clans yet. Found the first one!') + '</div><button class="btn wide green" data-action="km-open">🛡️ CLANS</button>';
+    return '<div class="board-list">' + rows.map((c, i) => '<button class="board-row board-clan' + (c.id === my ? ' me' : '') + '" data-action="km-preview" data-id="' + c.id + '"><span class="br-n">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span>' +
+      '<img class="km-emb" src="assets/clan/e' + (+c.emblem || 0) + '.webp" alt=""><b class="flex-1 min-w-0"><span><span class="no-tr">' + esc(c.name) + '</span> <span class="km-tag">[' + esc(c.tag) + ']</span></span><small>👥 ' + c.members + '/30</small></b>' +
+      '<small>' + (tab === 'clanw' ? '👹 ' + c.boss_kills : '⚔️ ' + FL.fmt(c.power)) + '</small></button>').join('') + '</div>' +
+      (my ? '' : '<button class="btn wide" style="margin-top:8px" data-action="km-open">🛡️ FIND OR FOUND A CLAN</button>');
+  }
   function boardHTML() {
     const m = mine();
     let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>🏆 LEADERBOARDS</h2>';
@@ -46,6 +65,7 @@
     if (!nick()) h += nameHTML();
     if (!online()) return h + '<div class="h-note board-soon">🏆 Leaderboards with real players are starting soon. Your records are already being counted.</div>';
     if (loading || !rows) return h + '<div class="h-note">Loading…</div>';
+    if (tab === 'clan' || tab === 'clanw') return h + '<div class="h-note">' + (tab === 'clan' ? 'Clans by total power of their members.' : 'Clan bosses beaten this week. A new boss every Monday.') + '</div>' + clanRows();
     h += '<div class="board-list">' + rows.map((r, i) => '<div class="board-row' + (r.id === BD().id ? ' me' : '') + '"><span class="br-n">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span><b class="flex-1 min-w-0">' + esc(r.name) + '</b><small>' +
       (tab === 'badge' ? '🏅 ' + r.badges : tab === 'lvl' ? 'Lv ' + r.level : 'R' + r.region + ' · Lv ' + r.level) + '</small></div>').join('') + '</div>';
     if (!rows.length) h += '<div class="h-note">Be the first on the board!</div>';
