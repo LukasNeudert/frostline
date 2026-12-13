@@ -14,7 +14,14 @@
     { n: 'The Dead Cities', bank: ['#e4e8f4', '#8790b2'], ico: '🏚️', d: 'Ruined towers full of old-world scrap.', tint: 'rgba(60,55,80,.48)' },
     { n: 'The White Silence', bank: ['#ffffff', '#c3d1e4'], ico: '🌫️', d: 'A storm that never ends. Only the brave go further.', tint: 'rgba(255,255,255,.34)' },
     { n: 'The Drowned Coast', bank: ['#e6f5ff', '#76a6cc'], ico: '🌊', d: 'Frozen sea and sunken ships along the rails.', tint: 'rgba(10,140,150,.40)' },
-    { n: 'The Core of the World', bank: ['#4b3b38', '#1a1212'], ico: '🌋', d: 'Lava under the ice. Beyond it the rails go on — and on.', tint: 'rgba(220,40,10,.40)' },
+    { n: 'The Core of the World', bank: ['#4b3b38', '#1a1212'], ico: '🌋', d: 'Lava under the ice. The rails go on beyond it.', tint: 'rgba(220,40,10,.40)' },
+    { n: 'The Crystal Caverns', bank: ['#c9c6ea', '#7d78b8'], ico: '💎', d: 'A frozen cave full of glowing crystals.', tint: 'rgba(140,110,255,.34)' },
+    { n: 'The Iron Forest', bank: ['#7a4a35', '#3a2218'], ico: '🌲', d: 'Rusty metal trees and old machines in their roots.', tint: 'rgba(120,80,40,.40)' },
+    { n: 'The Aurora Fields', bank: ['#2a8a96', '#0f4a55'], ico: '🌌', d: 'Polar night lit by the northern lights.', tint: 'rgba(40,200,160,.32)' },
+    { n: 'The Sky Bridges', bank: ['#e8e8ec', '#9aa0aa'], ico: '🌉', d: 'Stone bridges high above the clouds.', tint: 'rgba(255,210,120,.30)' },
+    { n: 'The Glass Lake', bank: ['#5fd6c8', '#1f8f84'], ico: '🧿', d: 'Clear ice with strange lights deep below.', tint: 'rgba(30,200,190,.34)' },
+    { n: 'The Lost Spaceport', bank: ['#bdb6c9', '#6e6680'], ico: '🚀', d: 'Old-world rockets asleep under the snow.', tint: 'rgba(120,80,170,.38)' },
+    { n: 'The Storm Peaks', bank: ['#4a4f58', '#1d2026'], ico: '⚡', d: 'Black mountains where lightning never stops.', tint: 'rgba(60,110,255,.38)' },
   ];
   const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'];
   const at = () => (S().meta && R() ? R().at : 0);
@@ -35,7 +42,7 @@
   const can = c => S().res.steel >= c.steel && S().res.food >= c.food;
 
   function listHTML() {
-    const cur = at(), show = Math.max(cur + 4, REG.length + 3);
+    const cur = at(), show = Math.max(cur + 4, REG.length);
     let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>🗺️ REGIONS</h2>' +
       '<p class="sub">Collect Steel and Food to open the next region. When you travel, wagons and drills start again from level 1 — but everything there produces ×10 more.</p>' + (window.FLDepth ? window.FLDepth.regionExtraHTML() : '') + '<div class="h-sec">🗺️ ALL REGIONS</div><div class="reg-list">';
     for (let i = 0; i < show; i++) {
