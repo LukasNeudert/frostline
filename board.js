@@ -186,5 +186,30 @@
     return r || 'offline';
   }
   const nameMsg = r => ({ taken: 'This nickname is taken, try another one', rude: 'That nickname is not allowed', short: 'At least 2 characters', offline: 'Could not check the nickname, try again in a moment' })[r] || 'Could not save the nickname';
+  /* gifts the team sends from the admin panel: collected with this device's id and a secret only this device knows */
+  let giftShow = null;
+  function giftHTML() {
+    const g = giftShow || { gems: 0, msgs: [] };
+    return '<div class="text-center"><div class="km-big">🎁</div><h2>A GIFT FROM THE EMBERAIL TEAM</h2>' +
+      '<div class="gift-amt">+' + FL.fmt(g.gems) + ' 💎</div>' +
+      g.msgs.map(m => '<p class="gift-msg">„' + FL.escHTML(m) + '“</p>').join('') +
+      '<button class="btn wide green" style="margin-top:14px" data-action="modal-close">THANKS! 🙏</button></div>';
+  }
+  function showGift() {
+    if (!giftShow) return;
+    if (FL.ui.modal || (FL.ui.battle && !FL.ui.battle.over)) return setTimeout(showGift, 3000);
+    FL.openModal('gift', giftHTML); FL.emit('sfx:unlock'); setTimeout(() => { if (FL.ui.modal !== 'gift') giftShow = null; }, 1000);
+  }
+  async function checkGifts() {
+    if (!online() || !BD() || !BD().id || !(window.crypto && crypto.getRandomValues)) return;
+    if (!BD().gsec) { const a = new Uint8Array(16); crypto.getRandomValues(a); BD().gsec = Array.from(a).map(b => b.toString(16).padStart(2, '0')).join(''); FL.save(); }
+    const g = await rpc('stoker_gift_claim', { p_id: BD().id, p_secret: BD().gsec });
+    if (!Array.isArray(g) || !g.length) return;
+    const gems = g.reduce((a, x) => a + (+x.gems || 0), 0);
+    FL.gain({ gems }); FL.afterChange(); FL.save();
+    giftShow = { gems: (giftShow ? giftShow.gems : 0) + gems, msgs: (giftShow ? giftShow.msgs : []).concat(g.map(x => x.msg).filter(Boolean)) };
+    showGift();
+  }
+  setTimeout(checkGifts, 8000); setInterval(checkGifts, 120000);
   window.FLBoard = { online, submit, call, claimName, nameMsg, useFriendCode, usePromo, useCode, codeMsg, hasRef: () => !!(BD() && BD().ref), url: BOARD_URL, key: BOARD_KEY, id: () => (S().meta && BD() ? BD().id : '') };
 })();

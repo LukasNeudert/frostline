@@ -1369,3 +1369,11 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .intro-go.green { display: flex; flex-direction: column; align-items: center; height: auto; min-height: 60px; line-height: 1.2; } .intro-go small { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; opacity: .9; }
 .intro-skip { display: block; margin: 12px auto 0; padding: 6px 10px; background: none; border: 0; color: #9fb3d9; font-size: 13.5px; text-decoration: underline; }
 .acct-ref { margin-top: 10px; text-align: left; } .acct-ref summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: #ffe169; padding: 4px 0; } .acct-ref .code-in { margin-top: 6px; }
+
+/* admin: gift to one player · game: gift window */
+.adm-gift-btn{padding:2px 8px;margin-left:6px;min-height:0}
+.adm-gift{background:rgba(255,212,90,.08);border:2px solid rgba(255,212,90,.5);border-radius:14px;padding:10px;margin:4px 0 10px;display:flex;flex-direction:column;gap:8px}
+.adm-gift-amts{display:flex;flex-wrap:wrap;gap:6px}
+.adm-gift small{opacity:.7}
+.gift-amt{font-size:46px;font-weight:700;color:#ffd45a;margin:6px 0 4px;text-shadow:0 3px 0 #0a1530}
+.gift-msg{font-size:17px;line-height:1.4;margin:8px 4px 0;color:#dbe7ff;font-style:italic}

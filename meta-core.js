@@ -273,7 +273,7 @@
     const body = $('#hub-body'); if (!body) return;
     const html = tab().html();
     if (html === FL.ui.hubSig) return;
-    const ae = document.activeElement; if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT') && body.contains(ae)) return;   // never rebuild under a field being typed in
+    const ae = document.activeElement; if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA') && body.contains(ae)) return;   // never rebuild under a field being typed in
     const keep = $$('[data-keep]', body).map(e => [e.dataset.keep, e.scrollLeft, e.scrollTop]), top = body.scrollTop;
     FL.ui.hubSig = html; body.innerHTML = html; FL.paint(body);
     keep.forEach(k => { const e = $('[data-keep="' + k[0] + '"]', body); if (e) { e.scrollLeft = k[1]; e.scrollTop = k[2]; } });

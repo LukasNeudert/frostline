@@ -1,0 +1,5 @@
+-- Gifts from the admin panel to one player (see migrations emberail_admin_gifts + emberail_gift_claim_fix).
+-- stoker_gifts(player_id, gems, msg, claimed_at); stoker_gift_keys(player_id, secret_hash) = trust on first use per device.
+-- stoker_admin_gift(p_key, p_player, p_gems, p_msg) → true (admin key checked by stoker_admin_ok)
+-- stoker_gift_claim(p_id, p_secret) → [{gems, msg}] unclaimed gifts, marked claimed; wrong secret → []
+-- stoker_admin_players now also returns id, gifted (sum of gems sent) and gift_wait (not yet collected).
