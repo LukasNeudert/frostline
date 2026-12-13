@@ -15,7 +15,7 @@
   /* ---------- identity ---------- */
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
   const codeOf = id => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let h = 2166136261; for (const ch of id) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } let c = ''; for (let i = 0; i < 6; i++) { c += A[h % A.length]; h = Math.floor(h / A.length) || (h ^ 0x9e3779b9) >>> 0; } return c; };
-  const link = () => location.origin + location.pathname + '?ref=' + BD().code;
+  const link = () => location.origin + '/?ref=' + BD().code;   // the landing page shows the invite and passes the code into the game
   const nick = () => (S().meta.name && S().meta.name !== 'Commander' ? S().meta.name : '');
 
   /* ---------- server calls ---------- */

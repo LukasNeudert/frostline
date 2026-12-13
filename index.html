@@ -1,10 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Emberail</title>
-<meta name="description" content="Řiď poslední vlak lidstva zamrzlou pustinou. Přistavuj vagony, verbuj hrdiny, přepadej cizí vlaky. Hraj zdarma v prohlížeči.">
+<title>Emberail — poslední vlak lidstva</title>
+<meta name="description" content="Svět zamrzl a poslední vlak lidstva nesmí zastavit. Idle hra zdarma v prohlížeči i na mobilu: vylepšuj vagony, jezdi do nových regionů, sbírej legendární lokomotivy.">
 <meta name="theme-color" content="#0b1a3a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Emberail">
@@ -19,168 +19,341 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Emberail">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+  /* players who already have a train go straight to the game (an installed app always does) */
+  (function () {
+    var q = location.search, stay = /[?&]home\b/.test(q);
+    var has = false; try { has = !!(localStorage.getItem('frostline.save.v1') || localStorage.getItem('emberail.auth')); } catch (e) {}
+    var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (!stay && (has || app)) location.replace('play.html' + q);
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="base.css?v=20261218a">
-<link rel="stylesheet" href="styles.css?v=20261213p">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/landing/hero.jpg">
+<style>
+  :root { --bg: #071331; --bg2: #0b1a3a; --line: #23396b; --ink: #e6eeff; --mut: #a9bce3; --gold: #ffc93c; --gold2: #ff8a2a; --ice: #9fe3ff; --green: #46d38a; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.6 Nunito, system-ui, sans-serif; overflow-x: hidden; }
+  h1, h2, h3, .btn, .logo, .tag { font-family: Fredoka, system-ui, sans-serif; }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .wrap { width: min(1120px, 100% - 32px); margin: 0 auto; }
+
+  /* ---------- top bar ---------- */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px max(16px, env(safe-area-inset-left)); transition: background .25s, box-shadow .25s; }
+  .nav.solid { background: rgba(7, 19, 49, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
+  .nav .mini { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: Fredoka; font-weight: 700; font-size: 22px; letter-spacing: 1px; color: #ffd24a; text-shadow: 0 2px 0 #3a1c00; }
+  .nav .mini img { width: 36px; height: 36px; border-radius: 10px; }
+  .nav .right { display: flex; align-items: center; gap: 8px; }
+  .lang { border: 1.5px solid var(--line); background: rgba(7, 19, 49, .6); color: var(--mut); border-radius: 10px; padding: 6px 10px; font: 700 13px Fredoka; cursor: pointer; }
+
+  /* ---------- buttons ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; cursor: pointer; text-decoration: none; font-weight: 700; letter-spacing: .5px; border-radius: 16px; transition: transform .15s ease, box-shadow .2s ease, filter .2s; }
+  .btn:active { transform: translateY(2px) scale(.98); }
+  .btn.play { font-size: 24px; padding: 18px 34px; color: #3a1c00; background: linear-gradient(180deg, #fff1a8, var(--gold) 45%, var(--gold2)); box-shadow: 0 6px 0 #a65400, 0 14px 40px -6px rgba(255, 160, 40, .75); animation: glow 2.4s ease-in-out infinite; }
+  .btn.play:hover { filter: brightness(1.06); transform: translateY(-2px); }
+  .btn.small { font-size: 16px; padding: 10px 18px; border-radius: 12px; }
+  .btn.ghost { color: var(--ink); background: rgba(12, 28, 66, .7); border: 2px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--ice); }
+  @keyframes glow { 0%, 100% { box-shadow: 0 6px 0 #a65400, 0 14px 40px -6px rgba(255, 160, 40, .7); } 50% { box-shadow: 0 6px 0 #a65400, 0 18px 60px -4px rgba(255, 190, 60, 1); } }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 100svh; display: grid; align-items: end; overflow: hidden; isolation: isolate; }
+  .hero .bg { position: absolute; inset: -6% 0 0; background: url(assets/landing/hero.jpg) center 62% / cover no-repeat; z-index: -3; transform: scale(1.04); will-change: transform; }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(ellipse 70% 45% at 50% 62%, rgba(7, 19, 49, .55), transparent 70%), linear-gradient(180deg, rgba(7, 19, 49, .7) 0%, rgba(7, 19, 49, .12) 26%, rgba(7, 19, 49, .35) 52%, rgba(7, 19, 49, .92) 84%, var(--bg) 100%); }
+  #fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .hero .in { padding: 120px 0 64px; text-align: center; }
+  .logo { margin: 0; font-size: clamp(56px, 13vw, 132px); line-height: .95; font-weight: 700; letter-spacing: 2px;
+    background: linear-gradient(180deg, #fff6c2, #ffd24a 50%, #ff8a2a); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 #3a1c00) drop-shadow(0 10px 30px rgba(255, 140, 40, .45)); animation: rise .9s cubic-bezier(.2, .9, .2, 1.2) both; }
+  .kicker { margin: 10px 0 0; font: 700 clamp(14px, 3.4vw, 20px) Fredoka; letter-spacing: 6px; color: var(--ice); text-transform: uppercase; text-shadow: 0 2px 8px #000; animation: rise .9s .1s both; }
+  .lead { max-width: 640px; margin: 22px auto 30px; font-size: clamp(18px, 2.6vw, 22px); color: #f2f6ff; text-shadow: 0 2px 10px rgba(0, 0, 0, .9); animation: rise .9s .2s both; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; animation: rise .9s .3s both; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 28px; animation: rise .9s .4s both; }
+  .chip { padding: 7px 14px; border-radius: 999px; background: rgba(7, 19, 49, .72); border: 1.5px solid rgba(159, 227, 255, .35); font: 600 14px Fredoka; color: #dff4ff; backdrop-filter: blur(4px); }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  .invite { display: none; margin: 0 auto 18px; width: fit-content; max-width: 100%; padding: 10px 18px; border-radius: 14px; background: linear-gradient(135deg, rgba(70, 211, 138, .3), rgba(7, 19, 49, .85)); border: 2px solid var(--green); font: 600 17px Fredoka; animation: rise .9s both, pulse 2s 1s infinite; }
+  .invite.on { display: block; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(70, 211, 138, .15); } }
+  .scroll { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 26px; opacity: .7; animation: bob 1.6s infinite; text-decoration: none; }
+  @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+
+  /* ---------- sections ---------- */
+  section { padding: 84px 0; position: relative; }
+  .h { text-align: center; margin: 0 auto 44px; max-width: 720px; }
+  .h .tag { display: inline-block; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--gold); background: rgba(255, 201, 60, .12); border: 1px solid rgba(255, 201, 60, .35); text-transform: uppercase; }
+  .h h2 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; }
+  .h p { margin: 0; color: var(--mut); font-size: 18px; }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
+  .reveal.seen { opacity: 1; transform: none; }
+
+  /* features */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { position: relative; padding: 24px 22px; border-radius: 20px; background: linear-gradient(160deg, rgba(30, 60, 130, .45), rgba(11, 26, 58, .9)); border: 1.5px solid var(--line); overflow: hidden; transition: transform .25s, border-color .25s; }
+  .card:hover { transform: translateY(-4px); border-color: rgba(255, 201, 60, .6); }
+  .card .ic { width: 58px; height: 58px; display: grid; place-items: center; font-size: 30px; border-radius: 16px; background: rgba(255, 201, 60, .14); border: 1.5px solid rgba(255, 201, 60, .4); margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 22px; }
+  .card p { margin: 0; color: var(--mut); font-size: 16px; }
+
+  /* regions */
+  .regions { background: linear-gradient(180deg, var(--bg), #0a1838 30%, #0a1838 70%, var(--bg)); }
+  .rail { display: flex; gap: 14px; overflow-x: auto; padding: 6px 16px 18px; scroll-snap-type: x mandatory; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .rail::-webkit-scrollbar { display: none; }
+  .reg { flex: 0 0 auto; width: 250px; scroll-snap-align: center; border-radius: 18px; overflow: hidden; background: var(--bg2); border: 1.5px solid var(--line); position: relative; }
+  .reg img { width: 100%; height: 150px; object-fit: cover; transition: transform .5s; }
+  .reg:hover img { transform: scale(1.06); }
+  .reg .t { padding: 10px 14px 14px; font: 600 17px Fredoka; }
+  .reg .n { position: absolute; top: 10px; left: 10px; padding: 2px 10px; border-radius: 999px; background: rgba(7, 19, 49, .85); font: 700 13px Fredoka; color: var(--gold); }
+  .reg.more { display: grid; place-items: center; text-align: center; padding: 20px; background: linear-gradient(160deg, rgba(255, 201, 60, .18), rgba(11, 26, 58, .95)); border-color: rgba(255, 201, 60, .5); }
+  .reg.more b { display: block; font: 700 46px Fredoka; color: var(--gold); line-height: 1; }
+
+  /* legends */
+  .legends { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .leg { text-align: center; padding: 16px 12px 18px; border-radius: 18px; background: radial-gradient(circle at 50% 30%, rgba(255, 201, 60, .14), rgba(11, 26, 58, .95) 70%); border: 1.5px solid var(--line); transition: transform .25s, border-color .25s; }
+  .leg:hover { transform: translateY(-4px) rotate(-.5deg); border-color: var(--gold); }
+  .leg img { height: 110px; width: 100%; object-fit: contain; margin: 0 auto 8px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .6)); }
+  .leg h3 { margin: 0; font-size: 18px; } .leg small { display: block; color: var(--gold); font: 600 14px Fredoka; } .leg em { display: block; margin-top: 4px; font-style: normal; font-size: 13px; color: var(--mut); }
+
+  /* play anywhere */
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; }
+  .shot { border-radius: 26px; overflow: hidden; border: 2px solid var(--line); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8), 0 0 0 8px rgba(255, 255, 255, .03); transform: rotate(-1.5deg); }
+  .steps { list-style: none; margin: 18px 0 26px; padding: 0; display: grid; gap: 12px; }
+  .steps li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: rgba(12, 28, 66, .6); border: 1.5px solid var(--line); }
+  .steps > li > b { flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #3a1c00; font: 700 16px Fredoka; }
+
+  /* faq */
+  .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+  details { border-radius: 16px; background: rgba(12, 28, 66, .6); border: 1.5px solid var(--line); padding: 4px 18px; }
+  summary { cursor: pointer; list-style: none; padding: 14px 0; font: 600 19px Fredoka; display: flex; justify-content: space-between; gap: 10px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--gold); font-size: 24px; line-height: 1; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 16px; color: var(--mut); }
+
+  /* final call */
+  .final { text-align: center; overflow: hidden; isolation: isolate; }
+  .final::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(assets/landing/r10.jpg) center / cover; opacity: .35; filter: saturate(1.2); }
+  .final::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--bg), rgba(7, 19, 49, .4) 40%, var(--bg)); }
+  .final h2 { font-size: clamp(32px, 6vw, 56px); margin: 0 0 12px; }
+
+  footer { padding: 36px 0 calc(36px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); color: #7f93bd; font-size: 14px; text-align: center; }
+  footer a { color: var(--ice); text-decoration: none; } footer p { margin: 4px 0; }
+
+  /* sticky play button on phones */
+  .dock { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; display: none; transform: translateY(140%); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  .dock.on { transform: none; } .dock .btn { width: 100%; font-size: 20px; padding: 15px; }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .legends { grid-template-columns: repeat(2, 1fr); } .split { grid-template-columns: 1fr; } .shot { transform: none; } }
+  @media (max-width: 620px) {
+    body { font-size: 16px; } section { padding: 64px 0; } .grid { grid-template-columns: 1fr; gap: 12px; }
+    .hero .bg { background-image: url(assets/landing/hero_tall.jpg); background-position: center 70%; }
+    .hero .in { padding-bottom: 84px; } .btn.play { font-size: 21px; padding: 16px 28px; width: 100%; } .ctas .ghost { width: 100%; }
+    .dock { display: block; } .nav .btn.small { display: none; } .reg { width: 220px; } .reg img { height: 130px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+</style>
 </head>
 <body>
-<div id="game">
-  <canvas id="scene"></canvas>
 
-  <!-- ================= TOP HUD ================= -->
-  <header id="topbar" class="absolute top-0 left-0 right-0 flex items-center justify-between gap-3 px-3 pt-2">
-    <div class="flex items-center gap-3">
-      <div class="logo no-tr hidden xl:block">THE LAST<span>STOKER</span></div>
-      <div class="flex items-center gap-2">
-        <div class="avatar-frame" data-action="profile-open" title="Commander profile, inventory, pass, clan and achievements"><i id="profile-dot" class="note-dot"></i>
-          <canvas id="cmd-avatar" width="96" height="96"></canvas>
-          <span id="vip" class="vip-badge" data-action="vip-open" title="VIP Shop — boosts and multipliers">VIP 1</span>
-        </div>
-        <div class="pill power" title="Total Combat Power — wagons + squad heroes">
-          <span class="text-lg">⚔️</span><b id="power">0</b>
-        </div>
-      </div>
-    </div>
-
-    <div id="resbar" class="flex items-center gap-2">
-      <div class="pill res" id="res-coal" title="Coal — fuel for the locomotive">
-        <img class="ico" src="assets/ico_coal.png" alt="🪨">
-        <div class="flex flex-col leading-none"><b id="v-coal">0</b><small id="r-coal"></small></div>
-        <button class="plus" data-action="shop" data-res="coal" aria-label="Get coal">+</button>
-      </div>
-      <div class="pill res" id="res-food" title="Food">
-        <img class="ico" src="assets/ico_food.png" alt="🍖">
-        <div class="flex flex-col leading-none"><b id="v-food">0</b><small id="r-food"></small></div>
-        <button class="plus" data-action="shop" data-res="food" aria-label="Get food">+</button>
-      </div>
-      <div class="pill res" id="res-steel" title="Steel">
-        <img class="ico" src="assets/ico_steel.png" alt="🔩">
-        <div class="flex flex-col leading-none"><b id="v-steel">0</b><small id="r-steel"></small></div>
-        <button class="plus" data-action="shop" data-res="steel" aria-label="Get steel">+</button>
-      </div>
-      <div class="pill res gems" id="res-gems" title="Gems — premium currency">
-        <img class="ico" src="assets/ico_gems.png" alt="💎">
-        <div class="flex flex-col leading-none"><b id="v-gems">0</b></div>
-        <button class="plus" data-action="vip-open" aria-label="Shop">+</button>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <div class="pill" id="temp" title="Ambient temperature"><span>❄️</span><b id="v-temp">-46°C</b></div>
-      <div class="pill" title="Crew / capacity"><span>👥</span><b id="v-crew">0/0</b></div>
-      <div class="pill" id="morale" title="Crew morale"><span id="m-ico">😊</span><b id="v-morale">100%</b></div>
-      <button class="reset-btn" id="mute-btn" data-action="mute" title="Sound on / off">♪ On</button>
-      <button class="reset-btn" data-action="reset" title="Reset Progress">⟲ Reset</button>
-    </div>
-  </header>
-
-  <!-- ================= LEFT SIDEBAR ================= -->
-  <aside id="sidebar" class="absolute left-3 flex flex-col gap-3">
-    <div id="quest" class="panel quest"></div>
-    <button id="chest" class="chest" data-action="chest" title="Supply Chest">
-      <canvas id="chest-cv" width="128" height="128"></canvas>
-      <span id="chest-timer" class="chest-timer">--:--</span>
-    </button>
-    <div class="side-row"><button class="map-btn" data-action="map-open" title="Global Rail Network">🌍<span>WORLD MAP</span></button><button class="map-btn tech" data-action="tech-open" title="Tech Research">🔬<span>TECH</span></button></div>
-    <div class="side-row"><button class="ov-btn" data-action="overview-open" title="Train Overview">📋 TRAIN</button><button class="ov-btn codex" data-action="codex-open" title="Achievements and Codex">🏅 CODEX</button></div>
-    <div class="side-row"><button class="ov-btn camp" data-action="camp-open" title="Campaign chapters, old-world parts and locomotive hulls">📜 CAMPAIGN<i id="camp-dot" class="note-dot">!</i></button><button id="end-btn" class="ov-btn end" data-action="end-open" title="Descent to the Core, Frost Run, New World, Hall of Fame" hidden>⛏️ ENDGAME<i id="end-dot" class="note-dot">!</i></button></div>
-  </aside>
-
-  <!-- ================= BOTTOM HUD ================= -->
-  <footer id="bottombar" class="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-3 px-3 pb-3">
-    <div id="heroes" class="flex items-end gap-2"></div>
-
-    <div id="chat" class="panel chat flex-1 min-w-0">
-      <div class="chat-head"><span>💬 <span id="chat-kind">Clan chat</span> · <b id="chat-clan">Frostborn</b> <button type="button" class="hq-btn" data-action="clan-open">🛡 HQ</button></span><span class="online"><i></i><span id="chat-online">18</span> online</span></div>
-      <div id="chat-log" class="chat-log"></div>
-      <form id="chat-form" class="chat-form" autocomplete="off">
-        <input id="chat-input" maxlength="80" placeholder="Message your clan…" />
-        <button type="submit">Send</button>
-      </form>
-    </div>
-
-    <button id="raid-btn" class="cta" data-action="raid-open">
-      <img class="cta-ico" src="assets/ico_swords.png" alt="⚔️">
-      <span class="cta-txt">EXPEDITION<br>/ RAID</span>
-      <span id="raid-stage" class="cta-stage">Stage 1</span>
-    </button>
-  </footer>
-
-  <!-- ================= OVERLAYS ================= -->
-  <button id="mutiny-btn" class="mutiny-btn" data-action="mutiny-open">⛓️ MUTINY — RESOLVE</button>
-  <button id="back-btn" class="back-btn" data-action="zoom-out">🔙 BACK TO TRAIN</button>
-  <button id="scroll-l" class="scroll-arrow l" data-action="scroll-l" aria-label="Scroll train left">‹</button>
-  <button id="scroll-r" class="scroll-arrow r" data-action="scroll-r" aria-label="Scroll train right">›</button>
-  <aside id="drawer" class="panel drawer"></aside>
-  <div id="worldmap" class="worldmap">
-    <canvas id="map-cv"></canvas>
-    <div class="map-top">
-      <button class="map-back" data-action="map-close">🔙 BACK TO TRAIN INTERIOR</button>
-      <div class="map-title">🌍 GLOBAL RAIL NETWORK</div>
-      <div class="pill map-stats" id="map-stats"></div>
-    </div>
-    <aside id="map-card" class="panel map-card"></aside>
-    <div class="map-legend panel"><span>⛏️ Depot</span><span>📦 Wreck</span><span>🚧 Checkpoint</span><span>🗝️ Secret spur</span><span>👑 Mega-boss</span><span><i style="background:#3dff7a"></i> open</span><span><i style="background:#ff3b2f"></i> blocked</span></div>
-    <div class="map-ctrl"><button data-action="map-zin" title="Zoom in">+</button><button data-action="map-zout" title="Zoom out">−</button><button class="wide" data-action="map-center">🎯 CENTER ON MY TRAIN</button></div>
+<nav class="nav" id="nav">
+  <a class="mini" href="#top"><img src="assets/icon-192.png" alt="">EMBERAIL</a>
+  <div class="right">
+    <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+    <a class="btn play small" href="play.html" data-play data-t="nav_play">Hrát</a>
   </div>
-  <div id="live-bar"></div>
-  <button id="radio" class="radio" data-action="radio-open" title="Voice of the Wasteland — live radio"><span class="radio-ico">📻</span><span class="radio-body"><b>VOICE OF THE WASTELAND</b><span id="radio-line">…static…</span></span></button>
-  <div id="frost"></div>
-  <div id="cold-banner">⚠ ENGINE COLD — OUT OF COAL · PRODUCTION −50%</div>
-  <div id="modal" class="modal"><div id="modal-card" class="modal-card"></div></div>
-  <div id="buffs"></div>
-  <div id="toasts"></div>
-  <div id="floaters"></div>
-</div>
+</nav>
 
-<script src="l10n.js?v=20261217a"></script>
-<script src="lang/cs-common.js?v=20261217a"></script>
-<script src="lang/cs-data.js?v=20261213k"></script>
-<script src="lang/cs-game1.js?v=20261217a"></script>
-<script src="lang/cs-game2.js?v=20261217a"></script>
-<script src="lang/cs-game3.js?v=20261217a"></script>
-<script src="lang/cs-meta.js?v=20261217a"></script>
-<script src="lang/cs-live.js?v=20261217a"></script>
-<script src="lang/cs-market.js?v=20261217a"></script>
-<script src="lang/cs-endgame.js?v=20261217a"></script>
-<script src="lang/cs-frontier.js?v=20261217a"></script>
-<script src="lang/cs-extra.js?v=20261213p"></script>
-<script src="emoji.js?v=20261217a"></script>
-<script src="data.js?v=20261213m"></script>
-<script src="engine.js?v=20261218f"></script>
-<script src="map.js?v=20261217a"></script>
-<script src="game.js?v=20261213m"></script>
-<script src="codes.js?v=20261217a"></script>
-<script src="meta-core.js?v=20261213p"></script>
-<script src="meta-live.js?v=20261217a"></script>
-<script src="live.js?v=20261213j"></script>
-<script src="world.js?v=20261217a"></script>
-<script src="auction.js?v=20261217a"></script>
-<script src="endgame.js?v=20261217a"></script>
-<script src="mastery.js?v=20261217a"></script>
-<script src="clans.js?v=20261217a"></script>
-<script src="frontier.js?v=20261217a"></script>
-<script src="bastion.js?v=20261217a"></script>
-<script src="guide.js?v=20261217d"></script>
-<script src="route.js?v=20261217a"></script>
-<script src="legend.js?v=20261213g"></script>
-<script src="boom.js?v=20261213m"></script>
-<script src="regions.js?v=20261213l"></script>
-<script src="drills.js?v=20261217a"></script>
-<script src="nav.js?v=20261213p"></script>
-<script src="depth.js?v=20261217a"></script>
-<script src="stars.js?v=20261217c"></script>
-<script src="install.js?v=20261213i"></script>
-<script src="rank.js?v=20261213g"></script>
-<script src="board.js?v=20261213p"></script>
-<script src="push.js?v=20261213i"></script>
-<script src="stats.js?v=20261213p"></script>
-<script src="account.js?v=20261213r"></script>
-<script src="tutorial.js?v=20261217a"></script>
-<script src="sfx.js?v=20261217a"></script>
+<header class="hero" id="top">
+  <div class="bg" id="herobg"></div>
+  <canvas id="fx"></canvas>
+  <div class="in wrap">
+    <div class="invite" id="invite" data-t="invite">🤝 Kamarád tě zve! Po spuštění dostaneš <b>💎 300</b> a Turbo kotel.</div>
+    <h1 class="logo">EMBERAIL</h1>
+    <p class="kicker" data-t="kicker">Keep the fire alive</p>
+    <p class="lead" data-t="lead">Svět zamrzl. Poslední vlak lidstva nesmí zastavit. Přikládej pod kotel, přistavuj vagony a veď posádku do nových světů — zdarma, v prohlížeči i na mobilu.</p>
+    <div class="ctas">
+      <a class="btn play" href="play.html" data-play data-t="play">🚂 HRAJ ZDARMA</a>
+      <a class="btn ghost" href="#anywhere" data-t="install">📲 Přidat na plochu</a>
+    </div>
+    <div class="chips">
+      <span class="chip" data-t="c1">⚡ Bez stahování</span>
+      <span class="chip" data-t="c2">🌙 Vydělává i offline</span>
+      <span class="chip" data-t="c3">🗺️ 14 světů a dál</span>
+      <span class="chip" data-t="c4">🏆 Žebříčky hráčů</span>
+    </div>
+  </div>
+  <a class="scroll" href="#features" aria-label="Dolů">⌄</a>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="h reveal"><span class="tag" data-t="f_tag">Jak se hraje</span><h2 data-t="f_h">Jednoduché na začátku. Nekonečné do hloubky.</h2><p data-t="f_p">Pár klepnutí a vlak jede. Pak tě to nepustí.</p></div>
+    <div class="grid">
+      <div class="card reveal"><div class="ic">🚃</div><h3 data-t="f1h">Vylepšuj vagony</h3><p data-t="f1p">Skleník, dílna, kasárna i reaktor. Každá úroveň zvedne výrobu a každých 25 úrovní ji zdvojnásobí.</p></div>
+      <div class="card reveal"><div class="ic">🌙</div><h3 data-t="f2h">Vydělává, i když nehraješ</h3><p data-t="f2p">Zavři hru a vrať se k plným skladům. Vlak jede dál a vrty těží celou noc.</p></div>
+      <div class="card reveal"><div class="ic">🗺️</div><h3 data-t="f3h">Nové světy, ×10 víc</h3><p data-t="f3p">Našetři na cestu a vyraz do dalšího regionu — od ledových plání přes bouřné štíty až do nekonečna.</p></div>
+      <div class="card reveal"><div class="ic">⚔️</div><h3 data-t="f4h">Vojáci a výpravy</h3><p data-t="f4p">Verbuj hrdiny, trénuj je a pošli je na bandity. Bossové hlídají kořist, kterou jinde nenajdeš.</p></div>
+      <div class="card reveal"><div class="ic">🎖️</div><h3 data-t="f5h">Úrovně bez konce</h3><p data-t="f5p">Úroveň velitele, stovky odznaků a Hvězdná dílna. Každý den je co vylepšit.</p></div>
+      <div class="card reveal"><div class="ic">🏆</div><h3 data-t="f6h">Hraj s přáteli</h3><p data-t="f6p">Žebříčky skutečných hráčů a pozvánky — za každého kamaráda sbíráš větší a větší odměny.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="regions" id="regions">
+  <div class="wrap"><div class="h reveal"><span class="tag" data-t="r_tag">Svět</span><h2 data-t="r_h">Koleje, které nikdy nekončí</h2><p data-t="r_p">Každý region má vlastní krajinu, pravidla a ×10 větší výrobu.</p></div></div>
+  <div class="rail" id="rail"></div>
+</section>
+
+<section id="legends">
+  <div class="wrap">
+    <div class="h reveal"><span class="tag" data-t="l_tag">Sbírka</span><h2 data-t="l_h">Legendární lokomotivy</h2><p data-t="l_p">Osm mašin, které si musíš zasloužit. Každá táhne vlak a dává bonus navždy.</p></div>
+    <div class="legends" id="legs"></div>
+  </div>
+</section>
+
+<section id="anywhere">
+  <div class="wrap split">
+    <div class="shot reveal"><img src="promo/banners/banner_days_wide_cs.jpg" alt="Emberail" loading="lazy" id="shot"></div>
+    <div class="reveal">
+      <div class="h" style="text-align:left;margin:0"><span class="tag" data-t="a_tag">Kdekoli</span><h2 data-t="a_h">Na mobilu jako aplikace</h2><p data-t="a_p">Žádný obchod, žádné stahování. Přidej si Emberail na plochu a spouštěj ho jedním klepnutím — funguje i bez signálu.</p></div>
+      <ul class="steps">
+        <li><b>1</b><span data-t="s1">Otevři <b>emberail.com</b> v telefonu.</span></li>
+        <li><b>2</b><span data-t="s2">iPhone: Sdílet ⬆️ → „Přidat na plochu“. Android: menu ⋮ → „Instalovat aplikaci“.</span></li>
+        <li><b>3</b><span data-t="s3">Hotovo — ikona Emberailu je na ploše a hra dá vědět, až vlak dorazí.</span></li>
+      </ul>
+      <a class="btn play" href="play.html" data-play data-t="play">🚂 HRAJ ZDARMA</a>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="h reveal"><span class="tag">FAQ</span><h2 data-t="q_h">Časté otázky</h2></div>
+    <div class="faq reveal">
+      <details><summary data-t="q1">Je Emberail zdarma?</summary><p data-t="a1">Ano. Celá hra je zdarma a hraje se přímo v prohlížeči — na mobilu, tabletu i počítači.</p></details>
+      <details><summary data-t="q2">Musím se registrovat?</summary><p data-t="a2">Ne, hrát můžeš hned. Když si ale založíš účet (stačí e-mail, žádné heslo), tvůj postup se uloží do cloudu a dostaneš 💎 300 a ⭐ 5.</p></details>
+      <details><summary data-t="q3">Funguje hra, když ji zavřu?</summary><p data-t="a3">Ano — vlak vydělává i bez tebe. Po návratu si vybereš všechno, co mezitím vyrobil.</p></details>
+      <details><summary data-t="q4">Má hra konec?</summary><p data-t="a4">Nemá. Regiony, úrovně velitele i odznaky pokračují donekonečna a každý týden čeká nová událost.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap reveal">
+    <h2 data-t="z_h">Kotel už hoří. Naskoč.</h2>
+    <p class="lead" style="margin-top:0" data-t="z_p">Poslední vlak lidstva potřebuje topiče. Jsi to ty?</p>
+    <a class="btn play" href="play.html" data-play data-t="play">🚂 HRAJ ZDARMA</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Emberail</b> · © 2026 Craftist Media s.r.o.</p>
+    <p><a href="privacy.html" data-t="privacy">Ochrana soukromí</a> · <a href="mailto:kontakt@craftistmedia.cz">kontakt@craftistmedia.cz</a></p>
+  </div>
+</footer>
+
+<div class="dock" id="dock"><a class="btn play" href="play.html" data-play data-t="play">🚂 HRAJ ZDARMA</a></div>
+
+<script>
+(function () {
+  'use strict';
+  /* ---------- language: follows the game's choice, then the browser ---------- */
+  var EN = {
+    nav_play: 'Play', invite: '🤝 A friend invited you! Start now and get <b>💎 300</b> and a Turbo Boiler.', kicker: 'Keep the fire alive',
+    lead: 'The world froze. Humanity\'s last train must not stop. Stoke the boiler, couple new wagons and lead your crew to new worlds — free, in your browser and on your phone.',
+    play: '🚂 PLAY FREE', install: '📲 Add to home screen', c1: '⚡ No download', c2: '🌙 Earns while offline', c3: '🗺️ 14 worlds and beyond', c4: '🏆 Player leaderboards',
+    f_tag: 'How it plays', f_h: 'Easy to start. Endlessly deep.', f_p: 'A few taps and the train is rolling. Then it won\'t let you go.',
+    f1h: 'Upgrade your wagons', f1p: 'Greenhouse, workshop, barracks, reactor. Every level raises output — every 25 levels doubles it.',
+    f2h: 'Earns while you\'re away', f2p: 'Close the game and come back to full stores. The train keeps rolling and the drills dig all night.',
+    f3h: 'New worlds, ×10 more', f3p: 'Save up for the journey and head to the next region — from frozen plains to storm peaks and on, for ever.',
+    f4h: 'Soldiers & expeditions', f4p: 'Recruit heroes, train them and send them after bandits. Bosses guard loot you won\'t find anywhere else.',
+    f5h: 'Levels without end', f5p: 'Commander level, hundreds of badges and the Star Workshop. There\'s always something to upgrade.',
+    f6h: 'Play with friends', f6p: 'Real-player leaderboards and invites — collect bigger and bigger rewards for every friend.',
+    r_tag: 'The world', r_h: 'Rails that never end', r_p: 'Every region has its own landscape, its own rules and ×10 the production.',
+    l_tag: 'Collection', l_h: 'Legendary locomotives', l_p: 'Eight engines you have to earn. Each one pulls your train and gives a bonus for ever.',
+    a_tag: 'Anywhere', a_h: 'On your phone like an app', a_p: 'No store, no download. Add Emberail to your home screen and start it with one tap — it even works without signal.',
+    s1: 'Open <b>emberail.com</b> on your phone.', s2: 'iPhone: Share ⬆️ → “Add to Home Screen”. Android: menu ⋮ → “Install app”.', s3: 'Done — the Emberail icon is on your home screen and the game tells you when your train arrives.',
+    q_h: 'FAQ', q1: 'Is Emberail free?', a1: 'Yes. The whole game is free and runs right in your browser — on phone, tablet and computer.',
+    q2: 'Do I have to sign up?', a2: 'No, you can play right away. Create an account (just an e-mail, no password) to keep your progress in the cloud — and get 💎 300 and ⭐ 5.',
+    q3: 'Does it work when I close it?', a3: 'Yes — your train earns without you. When you come back, collect everything it made.',
+    q4: 'Does the game end?', a4: 'Never. Regions, commander levels and badges go on for ever, and there\'s a new event every week.',
+    z_h: 'The boiler is lit. Jump on.', z_p: 'Humanity\'s last train needs a stoker. Is it you?', privacy: 'Privacy'
+  };
+  var CS = {}; document.querySelectorAll('[data-t]').forEach(function (e) { CS[e.dataset.t] = e.innerHTML; });
+  var lang = 'cs';
+  try { lang = localStorage.getItem('frostline.lang') || ((navigator.language || 'cs').slice(0, 2) === 'cs' || (navigator.language || '').slice(0, 2) === 'sk' ? 'cs' : 'en'); } catch (e) { /* default */ }
+  function setLang(l) {
+    lang = l; document.documentElement.lang = l;
+    document.querySelectorAll('[data-t]').forEach(function (e) { var k = e.dataset.t, v = l === 'en' ? EN[k] : CS[k]; if (v != null) e.innerHTML = v; });
+    document.getElementById('lang').textContent = l === 'en' ? 'CZ' : 'EN';
+    var shot = document.getElementById('shot'); if (shot) shot.src = 'promo/banners/banner_days_wide_' + (l === 'en' ? 'en' : 'cs') + '.jpg';
+    renderLists();
+  }
+  document.getElementById('lang').onclick = function () { var n = lang === 'en' ? 'cs' : 'en'; try { localStorage.setItem('frostline.lang', n); } catch (e) { /* ok */ } setLang(n); };
+
+  /* ---------- regions and legends ---------- */
+  var REG = [['Severní trať', 'The Northern Line', 1], ['Ledové pláně', 'The Frozen Plains', 2], ['Popelová poušť', 'The Ash Desert', 3], ['Mrtvá města', 'The Dead Cities', 4], ['Bílé ticho', 'The White Silence', 5],
+    ['Utopené pobřeží', 'The Drowned Coast', 6], ['Jádro světa', 'The Core of the World', 7], ['Křišťálové jeskyně', 'The Crystal Caverns', 8], ['Železný les', 'The Iron Forest', 9], ['Pole polární záře', 'The Aurora Fields', 10],
+    ['Nebeské mosty', 'The Sky Bridges', 11], ['Skleněné jezero', 'The Glass Lake', 12], ['Ztracený kosmodrom', 'The Lost Spaceport', 13], ['Bouřné štíty', 'The Storm Peaks', 14]];
+  var LEG = [['Žhavý mamut', 'Ember Mammoth', 'Jídlo a ocel +25 %', 'Food & Steel +25%', 'region 2'], ['Polární drak', 'Polar Dragon', 'Síla +50 %', 'Power +50%', 'etapa 50|stage 50'],
+    ['Železná katedrála', 'Iron Cathedral', 'Uhlíky ×2', 'Embers ×2', 'region 4'], ['Poslední slunce', 'Last Sun', 'Výroba ×2', 'All production ×2', 'region 7'],
+    ['Polární expres', 'Aurora Express', 'Jídlo a ocel ×2', 'Food & Steel ×2', 'region 10'], ['Železný leviatan', 'Iron Leviathan', 'Vojáci ×2', 'Soldiers ×2', 'etapa 150|stage 150'],
+    ['Bouřný titán', 'Storm Titan', 'Jídlo a ocel ×3', 'Food & Steel ×3', 'region 14'], ['Věčný stroj', 'Eternal Engine', 'Výroba ×5', 'All production ×5', 'region 21']];
+  function renderLists() {
+    var en = lang === 'en';
+    document.getElementById('rail').innerHTML = REG.map(function (r) {
+      return '<div class="reg"><span class="n">' + r[2] + '</span><img src="assets/landing/r' + r[2] + '.jpg" alt="" loading="lazy"><div class="t">' + (en ? r[1] : r[0]) + '</div></div>';
+    }).join('') + '<div class="reg more"><div><b>∞</b>' + (en ? 'and on, and on…' : 'a dál a dál…') + '</div></div>';
+    document.getElementById('legs').innerHTML = LEG.map(function (l, i) {
+      return '<div class="leg reveal seen"><img src="assets/loco_l' + (i + 1) + '.webp" alt="" loading="lazy"><h3>' + (en ? l[1] : l[0]) + '</h3><small>' + (en ? l[3] : l[2]) + '</small><em>' + (en ? 'unlock: ' : 'odemkni: ') + (l[4].indexOf('|') > 0 ? l[4].split('|')[en ? 1 : 0] : l[4]) + '</em></div>';
+    }).join('');
+  }
+  setLang(lang);
+
+  /* ---------- invite links: keep the friend's code on the way into the game ---------- */
+  var q = location.search.replace(/([?&])home\b=?[^&]*&?/, '$1').replace(/[?&]$/, '');
+  var ref = (new URLSearchParams(location.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (ref) document.getElementById('invite').classList.add('on');
+  document.querySelectorAll('[data-play]').forEach(function (a) { a.href = 'play.html' + (ref ? '?ref=' + ref : ''); });
+
+  /* ---------- nav, reveal, sticky button, parallax ---------- */
+  var nav = document.getElementById('nav'), dock = document.getElementById('dock'), bg = document.getElementById('herobg');
+  function onScroll() {
+    var y = window.scrollY, h = window.innerHeight;
+    nav.classList.toggle('solid', y > 40);
+    dock.classList.toggle('on', y > h * .8 && y < document.body.scrollHeight - h * 1.4);
+    if (y < h) bg.style.transform = 'scale(1.04) translateY(' + (y * .25) + 'px)';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' }) : null;
+  document.querySelectorAll('.reveal').forEach(function (e) { if (io) io.observe(e); else e.classList.add('seen'); });
+
+  /* ---------- snow and embers over the hero ---------- */
+  var cv = document.getElementById('fx'), x = cv.getContext('2d'), P = [], W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size() { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function spawn(init) {
+    var ember = Math.random() < .22;
+    return { e: ember, x: ember ? W * (.55 + Math.random() * .35) : Math.random() * W, y: init ? Math.random() * H : (ember ? H * (.55 + Math.random() * .2) : -10),
+      r: ember ? 1 + Math.random() * 2.2 : .8 + Math.random() * 2.6, vx: ember ? -.2 - Math.random() * .6 : -.3 + Math.random() * .6, vy: ember ? -.5 - Math.random() * 1.1 : .4 + Math.random() * 1.1, a: ember ? 1 : .35 + Math.random() * .55, life: 0 };
+  }
+  function loop() {
+    x.clearRect(0, 0, W, H);
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i]; p.x += p.vx + Math.sin((p.y + i) / 40) * .3; p.y += p.vy; p.life++;
+      if (p.e) { p.a -= .006; if (p.a <= 0 || p.y < 0) { P[i] = spawn(); continue; } x.fillStyle = 'rgba(255,' + (150 + (i % 80)) + ',60,' + p.a + ')'; x.shadowColor = '#ff9a3a'; x.shadowBlur = 8; }
+      else { if (p.y > H + 10) { P[i] = spawn(); continue; } x.fillStyle = 'rgba(255,255,255,' + p.a + ')'; x.shadowBlur = 0; }
+      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fill();
+    }
+    x.shadowBlur = 0;
+    if (!document.hidden) requestAnimationFrame(loop); else setTimeout(function () { requestAnimationFrame(loop); }, 500);
+  }
+  if (!still) { size(); window.addEventListener('resize', size); for (var i = 0; i < (W < 640 ? 70 : 140); i++) P.push(spawn(true)); requestAnimationFrame(loop); }
+})();
+</script>
 </body>
 </html>

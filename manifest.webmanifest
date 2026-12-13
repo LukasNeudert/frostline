@@ -3,7 +3,7 @@
   "short_name": "Emberail",
   "description": "Poslední vlak lidstva projíždí zamrzlou pustinou. Idle hra: vylepšuj vagony, stav vrty, jezdi do nových regionů.",
   "lang": "cs",
-  "start_url": "./",
+  "start_url": "./play.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
