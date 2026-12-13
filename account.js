@@ -91,7 +91,7 @@
   }
 
   /* ---------- screens ---------- */
-  let step = 'email', email = '', busy = false, msg = '', mode = 'new', nick = '';   /* mode: 'new' = save progress (new account), 'login' = I already have an account */
+  let step = 'email', email = '', busy = false, msg = '', mode = 'new', nick = '', refField = false, refCode = '';   /* mode: 'new' = save progress (new account), 'login' = I already have an account */
   const privacy = '<a href="privacy.html" target="_blank" rel="noopener" class="acct-link">Privacy</a>';
   function acctHTML() {
     let h = '<button class="x-btn close" data-action="modal-close">✕</button>';
@@ -112,9 +112,10 @@
       const nm = S().meta && S().meta.name && S().meta.name !== 'Commander' ? S().meta.name : nick;
       h += '<label class="acct-lbl">' + (cs() ? 'Tvoje přezdívka (uvidí ji ostatní hráči)' : 'Your nickname (other players will see it)') + '</label><input id="acct-nick" class="name-input" maxlength="16" autocomplete="nickname" placeholder="' + (cs() ? 'např. Frajer' : 'e.g. IronFox') + '" value="' + esc(nm) + '">' +
         '<label class="acct-lbl">' + (cs() ? 'Tvůj e-mail (pro přihlášení, nikdo ho neuvidí)' : 'Your e-mail (for signing in, nobody sees it)') + '</label>';
+      refField = !(window.FLBoard && window.FLBoard.hasRef && window.FLBoard.hasRef());
     }
     if (step === 'email') {
-      h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="' + (cs() ? 'tvuj@email.cz' : 'your@email.com') + '" value="' + esc(email) + '"><button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
+      h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="' + (cs() ? 'tvuj@email.cz' : 'your@email.com') + '" value="' + esc(email) + '">' + (mode === 'new' && refField ? '<details class="acct-ref"' + (refCode ? ' open' : '') + '><summary>' + (cs() ? '🎁 Mám kód od kamaráda (nepovinné)' : '🎁 I have a friend\'s code (optional)') + '</summary><input id="acct-ref" class="name-input code-in" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123" value="' + esc(refCode) + '"></details>' : '') + '<button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
     } else {
       h += '<div class="acct-form"><p class="h-note text-center">We sent a code to <b class="no-tr">' + esc(email) + '</b>. Check your inbox (and spam).</p>' +
         '<input id="acct-code" class="name-input acct-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><button class="btn wide green" data-action="acct-verify"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '✅ SIGN IN') + '</button>' +
@@ -135,19 +136,28 @@
   Object.assign(FL.ACTIONS, {
     'acct-open': () => { msg = ''; FL.openModal('acct', acctHTML); },
     'acct-nick': async () => { const i = $('#acct-nick2'), r = window.FLBoard ? await window.FLBoard.claimName(i && i.value) : 'offline'; if (r !== 'ok') return toast(cs() ? ({ taken: 'Tuhle přezdívku už někdo má, zkus jinou', rude: 'Takovou přezdívku nejde použít', short: 'Přezdívka potřebuje aspoň 2 znaky' })[r] || 'Přezdívku teď nejde ověřit' : window.FLBoard.nameMsg(r), 'bad'); toast('✔ ' + (cs() ? 'Přezdívka uložena' : 'Nickname saved'), 'good'); FL.refreshModal(); },
+    'acct-new': () => { msg = ''; mode = 'new'; step = 'email'; FL.openModal('acct', acctHTML); },
     'acct-login': () => { msg = ''; mode = 'login'; step = 'email'; FL.openModal('acct', acctHTML); },
     'acct-mode': el => { const i = $('#acct-email'); if (i) email = i.value.trim(); mode = el.dataset.v === 'login' ? 'login' : 'new'; msg = ''; FL.refreshModal(); },
     'acct-send': async () => {
       const i = $('#acct-email'), v = (i && i.value || '').trim().toLowerCase();
+      const rf0 = $('#acct-ref'); if (rf0) refCode = rf0.value.trim();      /* read every field before anything redraws the window */
+      const nk0 = $('#acct-nick'); if (nk0) nick = nk0.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { msg = cs() ? 'Zkontroluj e-mail' : 'Please check the e-mail address'; return FL.refreshModal(); }
-      if (mode === 'new' && $('#acct-nick')) {                         /* new account: the nickname must be free */
-        nick = $('#acct-nick').value.trim();
+      if (mode === 'new' && nk0) {                                    /* new account: the nickname must be free */
         if (nick !== (S().meta.name || '')) {
           busy = true; FL.refreshModal();
           const nr = window.FLBoard && window.FLBoard.claimName ? await window.FLBoard.claimName(nick) : 'ok';
           busy = false;
           if (nr !== 'ok') { msg = cs() ? ({ taken: 'Tuhle přezdívku už někdo má, zkus jinou', rude: 'Takovou přezdívku nejde použít', short: 'Přezdívka potřebuje aspoň 2 znaky' })[nr] || 'Přezdívku teď nejde ověřit, zkus to za chvíli' : window.FLBoard.nameMsg(nr); email = v; return FL.refreshModal(); }
         }
+      }
+      if (mode === 'new' && refCode && window.FLBoard && window.FLBoard.useFriendCode) {   /* friend's code: checked right away */
+        busy = true; FL.refreshModal();
+        const fr = await window.FLBoard.useFriendCode(refCode);
+        busy = false;
+        if (fr !== 'ok') { msg = cs() ? ({ own: 'To je tvůj vlastní kód', used: 'Kód od kamaráda už jsi použil(a)', offline: 'Kód teď nejde ověřit, zkus to za chvíli' })[fr] || 'Tenhle kód od kamaráda neplatí — oprav ho, nebo políčko vymaž' : 'That friend\'s code is not valid — fix it or clear the box'; email = v; return FL.refreshModal(); }
+        refCode = '';
       }
       email = v; busy = true; msg = ''; FL.refreshModal();
       const r = await post('/auth/v1/otp', { email: v, create_user: true });

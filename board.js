@@ -23,15 +23,33 @@
   const rpc = (fn, body) => fetch(BOARD_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H(), body: JSON.stringify(body) }).then(r => (r.ok ? r.json().catch(() => null) : null)).catch(() => null);
   const get = q => fetch(BOARD_URL + '/rest/v1/stoker_scores?' + q, { headers: H() }).then(r => (r.ok ? r.json() : [])).catch(() => []);
   const mine = () => ({ region: (S().meta.region ? S().meta.region.best : 0) + 1, level: window.FLRank ? window.FLRank.level() : 1, stage: S().stage, badges: window.FLRank ? window.FLRank.totalBadges() : 0 });
+  /* registers this player's own invite code on the server (also without a nickname) and, with a friend's code, links the two */
+  const friendGift = () => { if (BD().gift) return; BD().gift = 1; FL.gain({ gems: 300 }); const b = S().meta.boom; if (b) b.t.turbo = Math.max(Date.now(), b.t.turbo || 0) + 3600000; toast('🤝 Your friend\'s code worked! +300 💎 and Turbo Boiler for 1 hour', 'good'); FL.emit('sfx:unlock'); FL.afterChange(); };
+  async function join() {
+    if (!online() || !BD() || !BD().code) return null;
+    const ok = await rpc('stoker_join', { p_id: BD().id, p_code: BD().code, p_ref: BD().ref || null });
+    if (ok === null) return null;                      // offline: try again later
+    BD().joined = 1; FL.save();
+    if (ok === true) friendGift();
+    return ok;
+  }
+  async function useFriendCode(v) {
+    v = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length !== 6) return 'bad';
+    if (v === BD().code) return 'own';
+    if (BD().ref) return 'used';
+    BD().ref = v;
+    const ok = await join();
+    if (ok === true) return 'ok';
+    BD().ref = ''; FL.save();
+    return ok === null ? 'offline' : 'bad';
+  }
   async function submit() {
-    if (!online() || !nick()) return;
+    if (!online()) return;
+    if (!BD().joined) await join();
+    if (!nick()) return;
     const m = mine();
     await rpc('stoker_submit', { p_id: BD().id, p_name: nick(), p_region: m.region, p_level: m.level, p_stage: m.stage, p_badges: m.badges });
-    if (!BD().joined) {
-      const ok = await rpc('stoker_join', { p_id: BD().id, p_code: BD().code, p_ref: BD().ref || null });
-      BD().joined = 1;
-      if (ok === true && !BD().gift) { BD().gift = 1; FL.gain({ gems: 300 }); const b = S().meta.boom; if (b) b.t.turbo = Math.max(Date.now(), b.t.turbo || 0) + 3600000; toast('🤝 Your friend\'s code worked! +300 💎 and Turbo Boiler for 1 hour', 'good'); FL.afterChange(); }
-    }
   }
 
   /* ---------- leaderboards ---------- */
@@ -46,7 +64,7 @@
   let tab = 'far', rows = null, loading = false;
   async function load() {
     if (!online()) return; loading = true; const t = TABS.find(x => x[0] === tab);
-    rows = tab === 'clan' ? await getClans(t[2]) : tab === 'clanw' ? await getClans(t[2] + '&boss_week=eq.' + isoWeek() + '&boss_kills=gt.0') : await get('select=id,name,region,level,badges&' + t[2] + '&limit=50');
+    rows = tab === 'clan' ? await getClans(t[2]) : tab === 'clanw' ? await getClans(t[2] + '&boss_week=eq.' + isoWeek() + '&boss_kills=gt.0') : await get('select=id,name,region,level,badges&name=neq.Stoker&' + t[2] + '&limit=50');
     loading = false; if (FL.ui.modal === 'board') FL.refreshModal();
   }
   function clanRows() {
@@ -129,14 +147,11 @@
           await FL.ACTIONS['code-redeem'](); f.remove(); FL.closeModal(); return;
         }
       }
-      const v = raw.replace(/[^A-Z0-9]/g, '');              // a friend's code
-      if (v.length !== 6) return toast('This code is not valid', 'bad');
-      if (v === BD().code) return toast('That is your own code, send it to your friends', 'bad');
-      if (BD().ref) return toast('You have already used a friend\'s code', 'bad');
-      BD().ref = v; BD().joined = 0; FL.save(); submit(); FL.closeModal();
-      toast('✔ Code saved — the gift arrives in a moment', 'good');
+      const res = await useFriendCode(raw);                // a friend's code, checked on the server right away
+      if (res === 'ok') return FL.closeModal();
+      toast(({ own: 'That is your own code, send it to your friends', used: 'You have already used a friend\'s code', offline: 'No connection, try again in a moment' })[res] || 'This code is not valid', 'bad');
     },
-    'inv-ref': () => { const i = $('#inv-ref'), v = (i && i.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length !== 6 || v === BD().code) return toast('That code does not look right', 'bad'); BD().ref = v; BD().joined = 0; FL.save(); toast('✔ Code saved — the gift arrives in a moment', 'good'); submit(); FL.refreshModal(); },
+    'inv-ref': async () => { const i = $('#inv-ref'), res = await useFriendCode(i && i.value); if (res !== 'ok') toast(({ own: 'That is your own code, send it to your friends', used: 'You have already used a friend\'s code', offline: 'No connection, try again in a moment' })[res] || 'This code is not valid', 'bad'); FL.refreshModal(); },
     'inv-claim': el => { const i = +el.dataset.i, t = TIERS[i]; if (!t || BD().claimed[i] || qualified() < t[0]) return; BD().claimed[i] = 1; FL.gain(t[1]); if (t[2] && window.FLWork) window.FLWork.giveStars(t[2], 'invites'); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
   });
   const call = (fn, body, keep) => (online() ? fetch(BOARD_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H(), body: JSON.stringify(body), keepalive: !!keep }).then(r => (r.ok ? r.json().catch(() => null) : null)).catch(() => null) : Promise.resolve(null));
@@ -150,5 +165,5 @@
     return r || 'offline';
   }
   const nameMsg = r => ({ taken: 'This nickname is taken, try another one', rude: 'That nickname is not allowed', short: 'At least 2 characters', offline: 'Could not check the nickname, try again in a moment' })[r] || 'Could not save the nickname';
-  window.FLBoard = { online, submit, call, claimName, nameMsg, url: BOARD_URL, key: BOARD_KEY, id: () => (S().meta && BD() ? BD().id : '') };
+  window.FLBoard = { online, submit, call, claimName, nameMsg, useFriendCode, hasRef: () => !!(BD() && BD().ref), url: BOARD_URL, key: BOARD_KEY, id: () => (S().meta && BD() ? BD().id : '') };
 })();

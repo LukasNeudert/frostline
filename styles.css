@@ -1366,3 +1366,6 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .acct-nick-box { margin: 8px 0; padding: 10px; border-radius: 12px; background: rgba(120, 70, 10, .35); border: 1.5px solid #ffc93c; } .acct-nick-box b { display: block; margin-bottom: 6px; color: #ffe169; }
 .intro-more { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .intro-more .intro-login { margin: 0; font-size: 13px; padding-left: 6px; padding-right: 6px; }
 .code-in { width: 100%; text-align: center; font-size: 22px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; }
+.intro-go.green { display: flex; flex-direction: column; align-items: center; height: auto; min-height: 60px; line-height: 1.2; } .intro-go small { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; opacity: .9; }
+.intro-skip { display: block; margin: 12px auto 0; padding: 6px 10px; background: none; border: 0; color: #9fb3d9; font-size: 13.5px; text-decoration: underline; }
+.acct-ref { margin-top: 10px; text-align: left; } .acct-ref summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: #ffe169; padding: 4px 0; } .acct-ref .code-in { margin-top: 6px; }
