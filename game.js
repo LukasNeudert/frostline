@@ -153,7 +153,7 @@
     for (const k in def.build) c[k] = Math.round(def.build[k] * Math.pow(1.6, n) * costK() / 10) * 10;
     return c;
   };
-  const storageCap = () => Math.round(50000 * Math.pow(1.4, wLvl('engine') - 1) * (1 + 0.5 * wLvl('vault')) * regK() * (window.FLMods && S && S.meta ? window.FLMods.store() : 1) * (window.FLWork && S && S.meta ? window.FLWork.store() : 1));
+  const storageCap = () => Math.round(50000 * Math.pow(1.4, wLvl('engine') - 1) * regK() * (window.FLMods && S && S.meta ? window.FLMods.store() : 1) * (window.FLWork && S && S.meta ? window.FLWork.store() : 1));
   const addCapped = (k, v) => { const c = storageCap(); if (S.res[k] < c) S.res[k] = Math.min(c, S.res[k] + v); };
   /* hero-in-wagon weight: grows 2% per hero level, x1.4 in the hero's specialty wagon */
   const heroW0 = (id, type, lvl) => (1 + 0.02 * (lvl - 1)) * (HERO[id].spec === type ? 1.4 : 1);
@@ -1679,7 +1679,7 @@
       case 'turret': case 'artillery': return ['⚔️ ' + fmt(D.WAGONS[t].power * l * (1 + 0.2 * aw(t))) + ' power', ''];
       case 'barracks': return ['+' + (D.F.barracksCrew(l) + Math.round(3 * aw(t))) + ' crew', ''];
       case 'medbay': return ['+' + (D.F.medbayCrew(l) + Math.round(3 * aw(t))) + ' crew', ''];
-      case 'vault': return ['+' + Math.round(share(0.5 * wLvl(t)) * 100) + '% storage', ''];
+      case 'vault': return ['+' + (window.FLBoom ? window.FLBoom.vaultH() : 0).toFixed(1).replace('.0', '') + ' h offline', ''];
       case 'restaurant': return ['+' + Math.round((restK() - 1) * 100) + '% production', ''];
       case 'gym': return [l + ' shard/min per hero', ''];
       case 'casino': return ['+' + (l * 2 * (1 + 0.2 * aw(t))).toFixed(1) + ' Gems/min', ''];

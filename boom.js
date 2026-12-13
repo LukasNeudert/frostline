@@ -71,7 +71,8 @@
   ];
   const permCost = () => Math.round(1000 * Math.pow(3, B().perm || 0));
   const SHIFT_COST = 800, AUTO_VIP = 3, AUTO_COST = 1500;
-  const offCap = () => ((B() && B().shift ? 12 : 4) + (window.FLWork ? window.FLWork.offH() : 0)) * 3600;
+  const vaultH = () => Math.min(12, 0.1 * FL.wLvl('vault'));   /* Cargo Vaults: every level +6 minutes of offline work, up to +12 h */
+  const offCap = () => ((B() && B().shift ? 12 : 4) + (window.FLWork ? window.FLWork.offH() : 0) + vaultH()) * 3600;
   const nextVip = () => FL.D.VIP_STEPS.find(t => S().gemsSpent < t);
   function vipHTML() {
     const b = B(), v = FL.vipLevel(), nx = nextVip(), prev = FL.D.VIP_STEPS[v - 2] || 0;
@@ -110,7 +111,7 @@
     const hrs = r.sec / 3600, t = hrs >= 1 ? hrs.toFixed(1).replace('.0', '') + ' h' : Math.round(r.sec / 60) + ' min';
     const html = '<div class="text-center"><h2>🚂 WELCOME BACK</h2><p class="sub">The train kept rolling for ' + t + ' while you were away.</p>' +
       '<div class="wb-nums"><div><b>+' + fmt(r.food) + '</b><small>🍖 Food</small></div><div><b>+' + fmt(r.steel) + '</b><small>🔩 Steel</small></div></div>' +
-      (r.capped ? '<p class="h-note">The train only works ' + (offCap() / 3600) + ' hours on its own.' + (B().shift ? '' : ' The Long Shift in the VIP Shop makes it 12.') + '</p>' : '') +
+      (r.capped ? '<p class="h-note">The train only works ' + (offCap() / 3600).toFixed(1).replace('.0', '') + ' hours on its own. 🏦 Cargo Vaults add more hours.' + (B().shift ? '' : ' The Long Shift in the VIP Shop adds 8.') + '</p>' : '') +
       '<button class="btn wide" data-action="modal-close">COLLECT</button></div>';
     setTimeout(() => { if (FL.ui.modal) return toast('While you were away: +' + fmt(r.food) + ' 🍖  +' + fmt(r.steel) + ' 🔩', 'good'); FL.openModal('welcome', () => html); boom('+' + fmt(r.steel), 'STEEL WHILE YOU WERE AWAY', '#ffd98a'); FL.emit('sfx:claim'); }, 700);
     return true;
@@ -154,5 +155,5 @@
     'vip-auto-toggle': () => { B().autoOn = !B().autoOn; FL.refreshModal(); FL.save(); },
     'vip-shift': () => { if (!spend(SHIFT_COST)) return; B().shift = true; toast('⏳ Long Shift: the train now earns for up to 12 hours while you are away', 'good'); FL.refreshModal(); FL.afterChange(); },
   });
-  window.FLBoom = { welcome, offCap, boom };
+  window.FLBoom = { welcome, offCap, boom, vaultH };
 })();

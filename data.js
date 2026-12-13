@@ -107,9 +107,9 @@ window.DATA = (function () {
     },
     vault: {
       name: 'Armored Cargo Vault', icon: '🏦', power: 80, crew: 2, repeat: true, max: 10,
-      desc: 'Thick plating around your stockpile. Raises the storage limit and secures extra loot from raids. You can couple up to 10 of them.',
+      desc: 'Armoured cargo cars that keep the train working while you are away: every level adds 6 minutes of offline earnings (up to +12 hours), and raids bring extra loot. You can couple up to 10 of them.',
       build: { steel: 1200, food: 400 }, up: { steel: 600 }, g: 1.5,
-      stats: l => [['Storage limit', pct(0.5 * l)], ['Raid loot', pct(0.05 * l)], ['Combat power', 80 * l]],
+      stats: l => [['Offline earnings', '+' + (0.1 * l).toFixed(1).replace('.0', '') + ' h'], ['Raid loot', pct(0.05 * l)], ['Combat power', 80 * l]],
     },
     artillery: {
       name: 'Heavy Artillery', icon: '🚀', power: 600, crew: 4, req: 4,
