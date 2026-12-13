@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /server/
+Disallow: /.claude/
+
+Sitemap: https://emberail.com/sitemap.xml
