@@ -12,6 +12,9 @@
   const T = (c, e) => (cs() ? c : e);
   const B = () => window.FLBoard || {};
   const A = () => window.FLAccount;
+  /* while payments run on Stripe's test keys the shop is shown only in admin mode; set to true when live keys are in */
+  const OPEN = false;
+  const visible = () => { if (OPEN) return true; try { return localStorage.getItem('frostline.admin') === '1'; } catch (e) { return false; } };
 
   const PACKS = [
     { id: 'starter', kc: 49, ico: '🎁', cs: 'Startovní balíček', en: 'Starter Pack', give: { gems: 300, hero: true }, once: true },
@@ -35,6 +38,7 @@
 
   /* ---------- the shop section (shown at the top of the 🛒 shop) ---------- */
   function shopHTML() {
+    if (!visible()) return '';
     const sh = shop(), price = p => '<span class="pk-price">' + p.kc + ' Kč</span>';
     const card = p => '<button class="pk-card' + (p.tag ? ' hot' : '') + '" data-action="pay-pick" data-id="' + p.id + '">' +
       (p.tag ? '<span class="pk-tag">' + T(p.tag[0], p.tag[1]) + '</span>' : '') +
