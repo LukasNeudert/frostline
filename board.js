@@ -113,6 +113,29 @@
     'invite-open': () => { friends = null; FL.openModal('invite', inviteHTML); loadFriends(); },
     'inv-share': async () => { const url = link(), text = 'Jedu posledním vlakem lidstva. Přidej se k Emberail a dostaneš 300 💎 navíc!'; if (navigator.share) { try { await navigator.share({ title: 'Emberail', text, url }); } catch (e) { /* cancelled */ } } else FL.ACTIONS['inv-copy'](); },
     'inv-copy': async () => { try { await navigator.clipboard.writeText(link()); toast('📋 Link copied', 'good'); } catch (e) { toast(link()); } },
+    /* one box for every code: a friend's invite code (6 letters/digits) or a gift code */
+    'code-open': () => FL.openModal('code', () => '<button class="x-btn close" data-action="modal-close">✕</button><div class="text-center"><div class="km-big">🎁</div><h2>GOT A CODE?</h2>' +
+      '<p class="sub">Type the code from a friend (6 characters) or a gift code. Your friend\'s code gives you 💎 300 and a Turbo Boiler.</p></div>' +
+      '<input id="any-code" class="name-input code-in" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">' +
+      '<button class="btn wide green" style="margin-top:10px" data-action="code-any">✔ USE THE CODE</button>'),
+    'code-any': async () => {
+      const i = $('#any-code'), raw = (i && i.value || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (!raw) return toast('Type your code first', 'bad');
+      if (window.crypto && crypto.subtle) {                 // a gift code?
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+        const h = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+        if ((window.FL_CODE_HASHES || []).indexOf(h) >= 0) {
+          const f = document.createElement('input'); f.id = 'gift-code'; f.value = raw; f.style.display = 'none'; document.body.appendChild(f);
+          await FL.ACTIONS['code-redeem'](); f.remove(); FL.closeModal(); return;
+        }
+      }
+      const v = raw.replace(/[^A-Z0-9]/g, '');              // a friend's code
+      if (v.length !== 6) return toast('This code is not valid', 'bad');
+      if (v === BD().code) return toast('That is your own code, send it to your friends', 'bad');
+      if (BD().ref) return toast('You have already used a friend\'s code', 'bad');
+      BD().ref = v; BD().joined = 0; FL.save(); submit(); FL.closeModal();
+      toast('✔ Code saved — the gift arrives in a moment', 'good');
+    },
     'inv-ref': () => { const i = $('#inv-ref'), v = (i && i.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length !== 6 || v === BD().code) return toast('That code does not look right', 'bad'); BD().ref = v; BD().joined = 0; FL.save(); toast('✔ Code saved — the gift arrives in a moment', 'good'); submit(); FL.refreshModal(); },
     'inv-claim': el => { const i = +el.dataset.i, t = TIERS[i]; if (!t || BD().claimed[i] || qualified() < t[0]) return; BD().claimed[i] = 1; FL.gain(t[1]); if (t[2] && window.FLWork) window.FLWork.giveStars(t[2], 'invites'); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
   });
