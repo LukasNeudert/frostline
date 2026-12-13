@@ -109,7 +109,7 @@
   Object.assign(FL.ACTIONS, {
     'board-open': () => { rows = null; FL.openModal('board', boardHTML); load(); },
     'board-tab': el => { tab = el.dataset.v; rows = null; FL.refreshModal(); load(); },
-    'board-name': () => { const i = $('#board-name'), v = (i && i.value || '').trim().slice(0, 16); if (v.length < 2) return toast('At least 2 characters', 'bad'); S().meta.name = v; FL.save(); toast('✔ Nickname saved', 'good'); submit().then(load); FL.refreshModal(); },
+    'board-name': async () => { const i = $('#board-name'), r = await claimName(i && i.value); if (r !== 'ok') return toast(nameMsg(r), 'bad'); toast('✔ Nickname saved', 'good'); submit().then(load); FL.refreshModal(); },
     'invite-open': () => { friends = null; FL.openModal('invite', inviteHTML); loadFriends(); },
     'inv-share': async () => { const url = link(), text = 'Jedu posledním vlakem lidstva. Přidej se k Emberail a dostaneš 300 💎 navíc!'; if (navigator.share) { try { await navigator.share({ title: 'Emberail', text, url }); } catch (e) { /* cancelled */ } } else FL.ACTIONS['inv-copy'](); },
     'inv-copy': async () => { try { await navigator.clipboard.writeText(link()); toast('📋 Link copied', 'good'); } catch (e) { toast(link()); } },
@@ -117,5 +117,15 @@
     'inv-claim': el => { const i = +el.dataset.i, t = TIERS[i]; if (!t || BD().claimed[i] || qualified() < t[0]) return; BD().claimed[i] = 1; FL.gain(t[1]); if (t[2] && window.FLWork) window.FLWork.giveStars(t[2], 'invites'); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
   });
   const call = (fn, body, keep) => (online() ? fetch(BOARD_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H(), body: JSON.stringify(body), keepalive: !!keep }).then(r => (r.ok ? r.json().catch(() => null) : null)).catch(() => null) : Promise.resolve(null));
-  window.FLBoard = { online, submit, call, url: BOARD_URL, key: BOARD_KEY, id: () => (S().meta && BD() ? BD().id : '') };
+  /* nicknames are unique (the server checks, ignoring case, accents and spaces); on success the nickname is saved in the game too */
+  async function claimName(v) {
+    v = String(v || '').replace(/[<>&"']/g, '').trim().slice(0, 16);
+    if (v.length < 2) return 'short';
+    if (!online() || !BD()) return 'offline';
+    const r = await call('stoker_name_claim', { p_id: BD().id, p_name: v });
+    if (r === 'ok') { S().meta.name = v; FL.save(); }
+    return r || 'offline';
+  }
+  const nameMsg = r => ({ taken: 'This nickname is taken, try another one', rude: 'That nickname is not allowed', short: 'At least 2 characters', offline: 'Could not check the nickname, try again in a moment' })[r] || 'Could not save the nickname';
+  window.FLBoard = { online, submit, call, claimName, nameMsg, url: BOARD_URL, key: BOARD_KEY, id: () => (S().meta && BD() ? BD().id : '') };
 })();

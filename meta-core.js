@@ -301,7 +301,9 @@
   });
   document.addEventListener('change', e => {
     if (e.target.id !== 'cmd-name') return;
-    M().name = (e.target.value || '').replace(/[<>&"']/g, '').trim().slice(0, 16) || 'Commander'; FL.save(); toast('Commander renamed to ' + M().name, 'good');
+    const el = e.target, old = M().name || 'Commander';
+    if (!window.FLBoard || !window.FLBoard.claimName) { M().name = (el.value || '').replace(/[<>&"']/g, '').trim().slice(0, 16) || 'Commander'; FL.save(); return; }
+    window.FLBoard.claimName(el.value).then(r => { if (r === 'ok') toast('Commander renamed to ' + M().name, 'good'); else { el.value = old; toast(window.FLBoard.nameMsg(r), 'bad'); } });
   });
 
   Object.assign(FL.ACTIONS, {

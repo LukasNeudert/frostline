@@ -193,24 +193,11 @@
     const boost = (active('gold') ? 1.35 : 1) * (active('phantom') ? 1.15 : 1) * (active('storm') ? 1.08 : 1);
     return { online: Math.round(2140 * (wave + jit) * boost), reg: Math.round(1260 * day * (1 + jit)), rev: 3870 * day * (1 + jit) * (active('gold') ? 1.2 : 1), ads: Math.round(18400 * day * (1 + jit)), arpdau: 0.21 * boost };
   }
+  /* admin: only real data from the server (statistics, revenue, player problems — FLAdminExtra).
+     The old demo tools (simulated players, gift/ban, broadcast, prices, event switches) only changed this one device, so they are gone. */
   function adminHTML() {
-    const l = L(), a = analytics(), q = (l.admQ || '').toLowerCase();
-    const card = (cls, t, v, s) => '<div class="ov-card ' + cls + '"><h4>' + t + '</h4><div class="ov-big">' + v + '</div><div class="ov-sub">' + s + '</div></div>';
-    let h = '<div class="hub-sum">🛠 <b>LiveOps console.</b> Event switches, broadcasts, mail and prices act on this game for real. The statistics just below are <b>real players</b>; the player list further down is still a demo.</div>';
-    (window.FLAdminExtra || []).forEach(f => { h += f(); });   /* real statistics first */
-    h += '<div class="h-sec">LIVEOPS — ONE-CLICK EVENTS</div>' + EVENTS.map(e => {
-      const u = until(e.id), on = u > now();
-      return '<div class="live-row' + (on ? ' on' : '') + '"><span class="lv-ico">' + e.ico + '</span><div class="flex-1 min-w-0"><b>' + e.name.toUpperCase() + '</b><div class="h-note">' + e.fx + '</div></div>' +
-        (on ? '<span class="chip">LIVE · <span class="cd" data-until="' + u + '"></span></span><button class="btn sm red" data-action="adm-stop" data-id="' + e.id + '">STOP</button>' :
-          '<button class="btn sm green" data-action="adm-start" data-id="' + e.id + '" data-m="15">' + (e.id === 'phantom' ? 'RELEASE 15 MIN' : 'START 15 MIN') + '</button><button class="btn sm" data-action="adm-start" data-id="' + e.id + '" data-m="60">1 HOUR</button>') + '</div>';
-    }).join('');
-    h += '<div class="h-sec">GLOBAL BROADCAST</div><div class="adm-line"><input id="adm-msg" class="name-input" maxlength="120" placeholder="e.g. Weekend war for Antarctica starts in 10 minutes!"><button class="btn sm" data-action="adm-say">📻 SEND TO ALL</button></div>';
-    const list = [{ name: me(), clan: 'Frostborn', power: FL.totalPower(), vip: FL.vipLevel(), me: true }].concat(SIM).filter(p => !q || p.name.toLowerCase().indexOf(q) >= 0 || p.clan.toLowerCase().indexOf(q) >= 0);
-    h += '<div class="h-sec">PLAYERS — SEARCH, GIFT, BAN</div><div class="adm-line"><input id="adm-q" class="name-input" maxlength="20" placeholder="Search player or clan, then press Enter" value="' + esc(l.admQ || '') + '"><span class="h-note">' + list.length + ' found</span></div>' +
-      '<div class="clan-table">' + list.slice(0, 8).map(p => '<div class="live-row' + (l.banned[p.name] ? ' banned' : '') + '"><span class="lv-ico">' + (p.me ? '⭐' : '👤') + '</span><div class="flex-1 min-w-0"><b>' + esc(p.name) + (p.me ? ' (you)' : '') + '</b> <span class="h-note">clan ' + p.clan + ' · VIP ' + p.vip + ' · ⚔️ ' + fmt(p.power) + (l.banned[p.name] ? ' · <b style="color:#ff8a7a">BANNED</b>' : '') + '</span></div>' +
-        '<button class="btn sm green" data-action="adm-gift" data-n="' + esc(p.name) + '" data-g="200">GIFT 💎 200</button><button class="btn sm ghost" data-action="adm-ban" data-n="' + esc(p.name) + '">' + (l.banned[p.name] ? 'UNBAN' : 'BAN') + '</button></div>').join('') + '</div>';
-    h += '<div class="h-sec">SHOP PRICES — LIVE, NO UPDATE NEEDED</div><div class="adm-line"><button class="btn sm ghost" data-action="adm-price" data-d="-0.1">−10%</button><span class="chip">Gem prices at <b>' + Math.round(l.priceK * 100) + '%</b></span><button class="btn sm ghost" data-action="adm-price" data-d="0.1">+10%</button><button class="btn sm ghost" data-action="adm-price" data-d="0">RESET</button>' +
-      '<span class="h-note">' + D.SHOP.map(s => s.label + ' 💎' + s.gems).join(' · ') + '</span></div>';
+    let h = '<div class="hub-sum">🛠 <b>Admin.</b> Everything here is real data from the server: players, money and reported problems.</div>';
+    (window.FLAdminExtra || []).forEach(f => { h += f(); });
     return h;
   }
 

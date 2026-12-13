@@ -91,7 +91,7 @@
   }
 
   /* ---------- screens ---------- */
-  let step = 'email', email = '', busy = false, msg = '', mode = 'new';   /* mode: 'new' = save progress (new account), 'login' = I already have an account */
+  let step = 'email', email = '', busy = false, msg = '', mode = 'new', nick = '';   /* mode: 'new' = save progress (new account), 'login' = I already have an account */
   const privacy = '<a href="privacy.html" target="_blank" rel="noopener" class="acct-link">Privacy</a>';
   function acctHTML() {
     let h = '<button class="x-btn close" data-action="modal-close">✕</button>';
@@ -99,6 +99,7 @@
       const m = S().meta.acct || {};
       return h + '<div class="text-center"><h2>☁️ YOUR ACCOUNT</h2><p class="sub">Your progress is saved in the cloud. Sign in with the same e-mail on any phone or computer and continue where you left off.</p></div>' +
         '<div class="acct-box"><b class="no-tr">' + esc(auth.email || '') + '</b><small>' + (m.synced ? 'Saved · ' + new Date(m.synced).toTimeString().slice(0, 5) : 'Not saved yet') + '</small></div>' +
+        (!S().meta.name || S().meta.name === 'Commander' ? '<div class="acct-nick-box"><b>' + (cs() ? '✏️ Ještě nemáš přezdívku' : '✏️ You have no nickname yet') + '</b><div class="adm-line"><input id="acct-nick2" class="name-input" maxlength="16" placeholder="' + (cs() ? 'např. Frajer' : 'e.g. IronFox') + '"><button class="btn sm green" data-action="acct-nick">' + (cs() ? 'ULOŽIT' : 'SAVE') + '</button></div></div>' : '') +
         '<button class="btn wide green" data-action="acct-sync">☁️ SAVE NOW</button>' +
         '<div class="flex gap-2" style="margin-top:8px"><button class="btn sm ghost flex-1" data-action="acct-out">SIGN OUT</button><button class="btn sm ghost flex-1" data-action="acct-del">DELETE ACCOUNT</button></div>' +
         '<p class="h-note text-center" style="margin-top:8px">' + privacy + '</p>';
@@ -107,6 +108,11 @@
     if (mode === 'login') h += '<div class="text-center"><h2>🔑 ' + (cs() ? 'PŘIHLÁŠENÍ' : 'SIGN IN') + '</h2><p class="sub">' + (cs() ? 'Zadej e-mail, se kterým už hraješ. Pošleme ti kód (žádné heslo) a hra načte tvůj vlak, kmen i nákupy.' : 'Enter the e-mail you already play with. We send you a code (no password) and the game loads your train, clan and purchases.') + '</p></div>';
     else h += '<div class="text-center"><h2>☁️ SAVE YOUR PROGRESS</h2><p class="sub">Create a free account with your e-mail — no password. Your train is then safe even if you change phones, and you can play on a computer too.</p>' +
       '<div class="acct-reward"><span>🎁</span><b>💎 ' + REWARD.gems + ' + ⭐ ' + REWARD_STARS + '</b><small>for creating an account</small></div></div>';
+    if (step === 'email' && mode === 'new') {
+      const nm = S().meta && S().meta.name && S().meta.name !== 'Commander' ? S().meta.name : nick;
+      h += '<label class="acct-lbl">' + (cs() ? 'Tvoje přezdívka (uvidí ji ostatní hráči)' : 'Your nickname (other players will see it)') + '</label><input id="acct-nick" class="name-input" maxlength="16" autocomplete="nickname" placeholder="' + (cs() ? 'např. Frajer' : 'e.g. IronFox') + '" value="' + esc(nm) + '">' +
+        '<label class="acct-lbl">' + (cs() ? 'Tvůj e-mail (pro přihlášení, nikdo ho neuvidí)' : 'Your e-mail (for signing in, nobody sees it)') + '</label>';
+    }
     if (step === 'email') {
       h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="' + (cs() ? 'tvuj@email.cz' : 'your@email.com') + '" value="' + esc(email) + '"><button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
     } else {
@@ -128,11 +134,21 @@
   /* ---------- actions ---------- */
   Object.assign(FL.ACTIONS, {
     'acct-open': () => { msg = ''; FL.openModal('acct', acctHTML); },
+    'acct-nick': async () => { const i = $('#acct-nick2'), r = window.FLBoard ? await window.FLBoard.claimName(i && i.value) : 'offline'; if (r !== 'ok') return toast(cs() ? ({ taken: 'Tuhle přezdívku už někdo má, zkus jinou', rude: 'Takovou přezdívku nejde použít', short: 'Přezdívka potřebuje aspoň 2 znaky' })[r] || 'Přezdívku teď nejde ověřit' : window.FLBoard.nameMsg(r), 'bad'); toast('✔ ' + (cs() ? 'Přezdívka uložena' : 'Nickname saved'), 'good'); FL.refreshModal(); },
     'acct-login': () => { msg = ''; mode = 'login'; step = 'email'; FL.openModal('acct', acctHTML); },
     'acct-mode': el => { const i = $('#acct-email'); if (i) email = i.value.trim(); mode = el.dataset.v === 'login' ? 'login' : 'new'; msg = ''; FL.refreshModal(); },
     'acct-send': async () => {
       const i = $('#acct-email'), v = (i && i.value || '').trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { msg = cs() ? 'Zkontroluj e-mail' : 'Please check the e-mail address'; return FL.refreshModal(); }
+      if (mode === 'new' && $('#acct-nick')) {                         /* new account: the nickname must be free */
+        nick = $('#acct-nick').value.trim();
+        if (nick !== (S().meta.name || '')) {
+          busy = true; FL.refreshModal();
+          const nr = window.FLBoard && window.FLBoard.claimName ? await window.FLBoard.claimName(nick) : 'ok';
+          busy = false;
+          if (nr !== 'ok') { msg = cs() ? ({ taken: 'Tuhle přezdívku už někdo má, zkus jinou', rude: 'Takovou přezdívku nejde použít', short: 'Přezdívka potřebuje aspoň 2 znaky' })[nr] || 'Přezdívku teď nejde ověřit, zkus to za chvíli' : window.FLBoard.nameMsg(nr); email = v; return FL.refreshModal(); }
+        }
+      }
       email = v; busy = true; msg = ''; FL.refreshModal();
       const r = await post('/auth/v1/otp', { email: v, create_user: true });
       busy = false;

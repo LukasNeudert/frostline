@@ -10,10 +10,10 @@
   const kc = n => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Kč';
   const PACK = { starter: 'Startovní balíček', g300: 'Kapsa diamantů', g650: 'Hrst diamantů', g1800: 'Truhla diamantů', g4000: 'Trezor diamantů', g9000: 'Hora diamantů', g20000: 'Vagon diamantů', month: 'Měsíční zásoby', explorer: 'Průzkumník', legend: 'Legendární balíček', speedS: 'Zrychlení 2 h', speedL: 'Zrychlení 8 h', pass: 'Zlatý pass+' };
   const call = async (fn, body) => { const B = window.FLBoard; if (!B || !B.call) return null; return B.call(fn, body); };
-  let money = null, probs = null, at = 0, loading = false, showProbs = false;
+  let money = null, probs = null, people = null, at = 0, loading = false, showProbs = false;
   async function load() {
     if (loading || !key()) return; loading = true;
-    [money, probs] = await Promise.all([call('stoker_revenue', { p_key: key() }), call('stoker_admin_errors', { p_key: key(), p_seen: showProbs })]);
+    [money, probs, people] = await Promise.all([call('stoker_revenue', { p_key: key() }), call('stoker_admin_errors', { p_key: key(), p_seen: showProbs }), call('stoker_admin_players', { p_key: key() })]);
     loading = false; at = Date.now(); if (FL.ui.modal === 'hub') X.refreshHub();
   }
   const card = (t, v, s) => '<div class="ov-card"><h4>' + t + '</h4><div class="ov-big">' + v + '</div><div class="ov-sub">' + (s || '') + '</div></div>';
@@ -44,7 +44,15 @@
     h += '<div class="h-sec">CHYBY (7 DNÍ, SESKUPENÉ)</div>' + ((p.errors || []).length ? p.errors.map(e => '<div class="adm-rep err"><small>' + e.n + '× · ' + e.players + ' hráčů · naposledy ' + new Date(e.last).toLocaleString('cs-CZ') + ' · verze ' + esc(e.ver) + '</small><p>' + esc(e.msg) + '</p>' + (e.stack ? '<pre>' + esc(e.stack) + '</pre>' : '') + '<small class="adm-ua">' + esc((e.ua || '').slice(0, 120)) + '</small></div>').join('') : '<div class="h-note">Žádné chyby. 🎉</div>');
     return h;
   }
-  window.FLAdminExtra = (window.FLAdminExtra || []).concat([() => moneyHTML() + probsHTML() + (key() ? '<button class="btn sm" style="margin-top:6px" data-action="adm-money-reload">🔄 OBNOVIT TRŽBY A PROBLÉMY</button>' : '')]);
+  const ago = t => { const s = (Date.now() - new Date(t).getTime()) / 1000; return s < 300 ? '🟢 teď' : s < 3600 ? Math.round(s / 60) + ' min' : s < 86400 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' d'; };
+  function peopleHTML() {
+    if (!key() || !people) return '';
+    return '<div class="h-sec">👥 SKUTEČNÍ HRÁČI · ' + people.length + ' (hráli aspoň minutu, nejnovější nahoře)</div>' +
+      (people.length ? '<div class="adm-list">' + people.map(p => '<div class="adm-row"><b>' + (p.name === '—' ? '<i style="opacity:.6">bez přezdívky</i>' : esc(p.name)) + (p.acct ? ' ☁️' : '') + (p.app ? ' 📱' : '') + (p.clan ? ' <span class="km-tag">[' + esc(p.tag) + ']</span>' : '') + '</b>' +
+        '<span>' + p.min + ' min</span><small>R' + p.region + ' · úroveň ' + p.level + (p.tut ? '' : ' · v návodu') + ' · naposledy ' + ago(p.last) + (p.clan ? ' · kmen ' + esc(p.clan) : '') + '</small></div>').join('') + '</div>' +
+        '<div class="h-note">☁️ má účet · 📱 hraje z plochy · [ZKRATKA] kmen. Jedno zařízení = jeden řádek.</div>' : '<div class="h-note">Zatím nikdo.</div>');
+  }
+  window.FLAdminExtra = (window.FLAdminExtra || []).concat([() => moneyHTML() + peopleHTML() + probsHTML() + (key() ? '<button class="btn sm" style="margin-top:6px" data-action="adm-money-reload">🔄 OBNOVIT TRŽBY A PROBLÉMY</button>' : '')]);
   Object.assign(FL.ACTIONS, {
     'adm-money-reload': () => { money = null; probs = null; load(); X.refreshHub(); },
     'adm-probs': () => { showProbs = !showProbs; if (showProbs) load(); else X.refreshHub(); },

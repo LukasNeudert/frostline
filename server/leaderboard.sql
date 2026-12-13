@@ -91,3 +91,6 @@ grant execute on function public.stoker_invites to anon, authenticated;
 -- so every save gets each purchase once. stoker_ack(ids) only records the first delivery time (claimed_at).
 -- stoker_stats(key) since 2026-12-13: "players" = devices with play_sec >= 60; also returns visits (all rows) and accounts (auth.users).
 -- The game skips robots (navigator.webdriver, bot user agents) before sending any statistics.
+-- unique nicknames (2026-12-13): stoker_name_key(name) ignores case, accents, spaces, dots, dashes; unique index on stoker_scores;
+-- stoker_name_claim(id, name) -> ok | taken | rude | short; stoker_submit keeps the old name if the new one is taken or rude.
+-- stoker_admin_players(key): devices that played 1+ min with nickname, account, clan.

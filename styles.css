@@ -1361,3 +1361,6 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .acct-modes button.on { border-color: #ffc93c; background: rgba(120, 70, 10, .55); }
 .intro-login { margin-top: 8px; font-size: 13.5px; }
 #rp-mail { width: 100%; text-align: left; font-size: 16px; }
+.acct-lbl { display: block; margin: 8px 0 4px; font-size: 12.5px; font-weight: 700; color: #9fe3ff; text-align: left; }
+#acct-nick { width: 100%; font-size: 17px; padding: 10px 12px; text-align: center; }
+.acct-nick-box { margin: 8px 0; padding: 10px; border-radius: 12px; background: rgba(120, 70, 10, .35); border: 1.5px solid #ffc93c; } .acct-nick-box b { display: block; margin-bottom: 6px; color: #ffe169; }
