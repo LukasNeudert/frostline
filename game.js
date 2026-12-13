@@ -530,7 +530,8 @@
     const plan = buyPlan(w), nextMs = (Math.floor(w.level / 25) + 1) * 25, msPct = Math.round(100 * (w.level % 25) / 25);
     h += '<div class="ms-row"><span>⭐ Next ×2 at Lv ' + nextMs + '</span><div class="meter"><i style="width:' + msPct + '%"></i></div></div>';
     h += costHTML(plan.cost) + '<div class="buy-row"><button class="btn sm ghost buy-mode" data-action="buy-mode">' + BUY_LABEL[S.buyMode || 0] + '</button>' +
-      '<button class="btn wide ' + (canAfford(plan.cost) ? '' : 'off') + '" data-action="upgrade">⬆ ' + (plan.n > 1 ? 'UPGRADE ×' + plan.n + ' · LV ' + (w.level + plan.n) : 'UPGRADE TO LV ' + (w.level + 1)) + '</button></div>';
+      '<button class="btn wide ' + (canAfford(plan.cost) ? '' : 'off') + '" data-action="upgrade">⬆ ' + (plan.n > 1 ? 'UPGRADE ×' + plan.n + ' · LV ' + (w.level + plan.n) : 'UPGRADE TO LV ' + (w.level + 1)) + '</button></div>' +
+      '<button class="btn sm wide up-all" data-action="upgrade-all">⏫ UPGRADE ALL WAGONS</button>';
     return h + moreHTML(w, idx);
   }
   /* extras (special actions, hero slots, moving the wagon) wait behind one button so the upgrade stays the star */
@@ -722,6 +723,31 @@
     shake(); for (let i = 0; i < Math.min(n, 25); i++) questEvent('upgrade');
     emit('wagonUp', n);
     afterChange();
+  }
+  /* players asked for it: upgrade every wagon at once. Goes round the train one level at a time, the lowest wagons first,
+     so the resources are spread evenly; stops when nothing more is affordable (at most 2000 levels per tap) */
+  function upgradeAll() {
+    let n = 0, ms = 0, guard = 0;
+    const byLv = () => S.wagons.map((w, i) => i).filter(i => S.wagons[i].level < D.MAX_WAGON).sort((a, b) => S.wagons[a].level - S.wagons[b].level);
+    while (n < 2000 && guard++ < 2000) {
+      let did = 0;
+      for (const i of byLv()) {
+        const w = S.wagons[i], cost = upCost(w.type, w.level);
+        if (!canAfford(cost)) continue;
+        pay(cost); w.level++; n++; did++;
+        if (w.level % 25 === 0) { ms++; emit('milestone'); }
+        if (n >= 2000) break;
+      }
+      if (!did) break;
+    }
+    if (!n) { const lo = byLv()[0]; return lo == null ? toast('Every wagon is at max level') : deny(upCost(S.wagons[lo].type, S.wagons[lo].level)); }
+    floatText('+' + n + ' LEVELS!', ui.mx || innerWidth / 2, (ui.my || innerHeight / 2) - 20, '#ffe169', true);
+    toast('⏫ All wagons upgraded: +' + n + ' levels' + (ms ? ' · ⭐ ' + ms + '× output doubled' : ''), 'good');
+    if (ms) emit('sfx:unlock');
+    shake(true); for (let i = 0; i < Math.min(n, 25); i++) questEvent('upgrade');
+    emit('wagonUp', n);
+    afterChange(); ui.drawerSig = ''; renderDrawer(true);
+    if (ui.modal === 'overview') overviewLive();
   }
   function buildWagon(type) {
     const def = D.WAGONS[type];
@@ -1715,7 +1741,8 @@
   function ovActionsHTML() {
     const free = Object.keys(S.heroes).filter(id => !Object.keys(S.assign).some(t => (S.assign[t] || []).includes(id))).length;
     const open = S.wagons.reduce((a, w) => a + (STATION[w.type] ? 2 - nAssigned(w.type) : 0), 0), od = overdrive();
-    return '<button class="btn ' + (S.event ? 'red' : 'ghost off') + '" data-action="ov-fix">🔧 FIX ALL' + (S.event ? ' · 1 fault' : ' · all clear') + '</button>' +
+    return '<button class="btn green" data-action="upgrade-all">⏫ UPGRADE ALL WAGONS</button>' +
+      '<button class="btn ' + (S.event ? 'red' : 'ghost off') + '" data-action="ov-fix">🔧 FIX ALL' + (S.event ? ' · 1 fault' : ' · all clear') + '</button>' +
       '<button class="btn ' + (od ? 'ghost off' : '') + '" data-action="ov-stoke">⚡ STOKE BOILER · 🪨 5<span class="ov-heat"><i style="width:' + (od ? 100 : Math.round(S.heat)) + '%"></i></span></button>' +
       '<button class="btn ' + (free && open ? 'green' : 'ghost off') + '" data-action="ov-auto">🤖 AUTO-ASSIGN HEROES · ' + free + ' free</button>';
   }
@@ -1866,6 +1893,7 @@
     'forge-open': () => openModal('forge', forgeHTML, true),
     'overview-open': openOverview,
     'ov-upgrade': el => ovUpgrade(+el.dataset.i),
+    'upgrade-all': upgradeAll,
     'ov-zoom': el => ovZoom(+el.dataset.i),
     'ov-assign': el => { ui.assignAt = { type: el.dataset.type, i: +el.dataset.i }; ui.returnOv = true; openModal('assign', assignHTML); ui.returnOv = true; },
     'ov-fix': ovFix,

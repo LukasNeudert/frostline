@@ -1377,3 +1377,5 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .adm-gift small{opacity:.7}
 .gift-amt{font-size:46px;font-weight:700;color:#ffd45a;margin:6px 0 4px;text-shadow:0 3px 0 #0a1530}
 .gift-msg{font-size:17px;line-height:1.4;margin:8px 4px 0;color:#dbe7ff;font-style:italic}
+
+.up-all{margin-top:8px;opacity:.95}
