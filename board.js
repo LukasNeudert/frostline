@@ -66,7 +66,7 @@
   const useCode = v => (String(v || '').replace(/[^A-Za-z0-9]/g, '').length === 6 ? useFriendCode(v) : usePromo(v));
   const codeMsg = res => ({ own: 'That is your own code, send it to your friends', used: 'You have already used this code', full: 'Sorry, this welcome code has already been used up', offline: 'No connection, try again in a moment' })[res] || 'This code is not valid';
   async function submit() {
-    if (!online()) return;
+    if (!online() || location.protocol !== 'https:') return;      // test copies on the developer's machine never enter the real leaderboard
     if (!BD().joined) await join();
     if (!nick()) return;
     const m = mine();
