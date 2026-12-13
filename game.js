@@ -43,7 +43,7 @@
     D.HEROES.filter(h => h.starter).forEach(h => { heroes[h.id] = { level: 1, stars: D.RARITY[h.rarity].stars, shards: 0 }; });
     return {
       v: 1,
-      res: { coal: 320, food: 400, steel: 300, gems: 600, scrap: 10 },
+      res: { coal: 320, food: 400, steel: 300, gems: 150, scrap: 10 },
       wagons: [{ type: 'engine', level: 1 }, { type: 'greenhouse', level: 1 }, { type: 'workshop', level: 1 }],
       heroes, squad: ['kael', 'mira', 'bram', 'juno'],
       quest: { idx: 0, progress: 0 },
@@ -906,7 +906,7 @@
   function shopHTML() {
     const k = 1 + 0.2 * (S.stage - 1), freeReady = S.freeGemsAt <= now();
     let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>SUPPLY DEPOT</h2><p class="sub">Trade gems for emergency supplies. You have 💎 ' + fmt(S.res.gems) + '.</p>';
-    h += '<div class="offer ' + (ui.shopRes === 'gems' ? 'hl' : '') + '"><span class="o-ico">💎</span><div class="o-txt"><b>Scavenged Gem Cache</b><small>+' + D.FREE_GEMS.amount + ' Gems · free every 30 min</small></div>' +
+    h += '<div class="offer ' + (ui.shopRes === 'gems' ? 'hl' : '') + '"><span class="o-ico">💎</span><div class="o-txt"><b>Scavenged Gem Cache</b><small>+' + D.FREE_GEMS.amount + ' Gems · free every 4 hours</small></div>' +
       '<button class="btn sm green ' + (freeReady ? '' : 'off') + '" data-action="free-gems"><span id="free-timer" data-ready="' + (freeReady ? 1 : 0) + '">' + (freeReady ? 'FREE' : fmtTime(S.freeGemsAt - now())) + '</span></button></div>';
     D.SHOP.forEach(o => {
       h += '<div class="offer ' + (ui.shopRes === o.res ? 'hl' : '') + '"><span class="o-ico">' + D.RES[o.res].icon + '</span><div class="o-txt"><b>' + o.label + '</b><small>+' + fmt(Math.round(o.amount * k)) + ' ' + D.RES[o.res].name + '</small></div>' +

@@ -72,6 +72,8 @@
   const ITEMS = {
     speed1: { icon: '⏩', name: 'Speed-Up · 1 min', cat: 'speed', desc: 'Cuts 1 minute off the running research, map expedition or supply chest.', use: speedUse(60000, 'Speed-Up 1 min'), multi: true },
     speed5: { icon: '⏩', name: 'Speed-Up · 5 min', cat: 'speed', desc: 'Cuts 5 minutes off the running research, map expedition or supply chest.', use: speedUse(300000, 'Speed-Up 5 min'), multi: true },
+    speed15: { icon: '⏩', name: 'Speed-Up · 15 min', cat: 'speed', desc: 'Cuts 15 minutes off the running research, map expedition or supply chest.', use: speedUse(900000, 'Speed-Up 15 min'), multi: true },
+    speed30: { icon: '⏩', name: 'Speed-Up · 30 min', cat: 'speed', desc: 'Cuts 30 minutes off the running research, map expedition or supply chest.', use: speedUse(1800000, 'Speed-Up 30 min'), multi: true },
     speed60: { icon: '⏭️', name: 'Speed-Up · 1 hour', cat: 'speed', desc: 'Cuts a full hour off the running research, map expedition or supply chest.', use: speedUse(3600000, 'Speed-Up 1 h'), multi: true },
     resChest: { icon: '🎁', name: 'Resource Choice Chest', cat: 'chest', desc: 'Open it and choose Coal, Food or Steel. Scales with your Expedition stage.', choose: 'res' },
     rareCrate: { icon: '🧰', name: 'Rare Supply Crate', cat: 'chest', desc: 'Guaranteed Epic or Legendary hero pull.', use: n => {

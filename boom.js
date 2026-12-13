@@ -78,7 +78,7 @@
     const b = B(), v = FL.vipLevel(), nx = nextVip(), prev = FL.D.VIP_STEPS[v - 2] || 0;
     const pct = nx ? Math.round(100 * (S().gemsSpent - prev) / (nx - prev)) : 100;
     const btn = (ok, act, data, label) => '<button class="btn sm ' + (ok ? 'green' : 'ghost off') + '" data-action="' + act + '"' + data + '>' + label + '</button>';
-    let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>👑 VIP SHOP</h2>' +
+    let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>🛒 SHOP</h2>' + (window.FLPay ? window.FLPay.html() : '') + '<div class="h-sec">👑 VIP · ' + (window.L10n && window.L10n.lang === 'en' ? 'spend gems' : 'za diamanty') + '</div>' +
       '<p class="sub">Every gem you spend raises your VIP level. Each level: production +3% forever. You have 💎 ' + fmt(S().res.gems) + '.</p>' +
       '<div class="vip-head"><b>VIP ' + v + '</b><div class="meter"><i style="width:' + pct + '%"></i></div><small>' + (nx ? fmt(S().gemsSpent) + ' / ' + fmt(nx) + ' 💎 spent to VIP ' + (v + 1) : 'Top VIP level') + '</small></div>';
     h += '<div class="h-sec">⚡ BOOSTS — buy again to add more time</div>' + BOOSTS.map(o => '<div class="offer"><span class="o-ico">' + o.ico + '</span><div class="o-txt"><b>' + o.n + '</b><small>' + o.d + (on(o.id) ? ' · active <span class="cd" data-until="' + b.t[o.id] + '"></span>' : '') + '</small></div>' +
@@ -88,8 +88,7 @@
       '<div class="offer"><span class="o-ico">🤖</span><div class="o-txt"><b>Auto-Upgrade</b><small>' + (b.auto ? 'Upgrades your cheapest wagon by itself every few seconds' : 'Needs VIP ' + AUTO_VIP + ' · upgrades your cheapest wagon by itself') + '</small></div>' +
       (b.auto ? btn(true, 'vip-auto-toggle', '', b.autoOn ? 'ON' : 'OFF') : btn(v >= AUTO_VIP && S().res.gems >= AUTO_COST, 'vip-auto', '', v >= AUTO_VIP ? '💎 ' + fmt(AUTO_COST) : '🔒 VIP ' + AUTO_VIP)) + '</div>' +
       '<div class="offer"><span class="o-ico">⏳</span><div class="o-txt"><b>Long Shift</b><small>The train earns while you are away for up to 12 hours instead of 4</small></div>' + (b.shift ? '<span class="chip">✔ Owned</span>' : btn(S().res.gems >= SHIFT_COST, 'vip-shift', '', '💎 ' + fmt(SHIFT_COST))) + '</div>';
-    h += '<div class="h-sec">💎 DIAMOND PACKS</div><div class="h-note">Coming soon: diamond packs for real money. Until then gems come from the free cache every 30 minutes, daily missions and streak, the weekly event, the supply chest and achievements.</div>' +
-      '<button class="btn sm wide" style="margin-top:6px" data-action="shop" data-res="gems">💎 FREE GEM CACHE & SUPPLIES</button>';
+    h += '<button class="btn sm wide ghost" style="margin-top:6px" data-action="shop" data-res="gems">🎁 FREE GEM CACHE & SUPPLIES</button>';
     return h;
   }
   const spend = g => { if (S().res.gems < g) { toast('Not enough gems', 'bad'); return false; } FL.pay({ gems: g }); FL.emit('sfx:claim'); return true; };

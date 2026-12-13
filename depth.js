@@ -111,10 +111,10 @@
     d.mis.forEach((m, i) => {
       const done = m.p >= m.t;
       h += '<div class="mis-row' + (m.claimed ? ' claimed' : '') + '"><div class="flex-1 min-w-0"><b>' + misText(m) + '</b><div class="meter"><i style="width:' + Math.round(100 * Math.min(1, m.p / m.t)) + '%"></i></div><small class="h-note">' + Math.min(m.p, m.t) + ' / ' + m.t + '</small></div>' +
-        (m.claimed ? '<span class="chip">✔</span>' : '<button class="btn sm ' + (done ? 'green' : 'ghost off') + '" data-action="mis-claim" data-i="' + i + '">💎 40</button>') + '</div>';
+        (m.claimed ? '<span class="chip">✔</span>' : '<button class="btn sm ' + (done ? 'green' : 'ghost off') + '" data-action="mis-claim" data-i="' + i + '">💎 25</button>') + '</div>';
     });
     const all = d.mis.every(m => m.claimed);
-    h += '</div><div class="mis-row bonus"><div class="flex-1 min-w-0"><b>All three done</b><div class="h-note">💎 100 + 🔥 Turbo Boiler for 30 minutes</div></div>' +
+    h += '</div><div class="mis-row bonus"><div class="flex-1 min-w-0"><b>All three done</b><div class="h-note">💎 60 + 🔥 Turbo Boiler for 30 minutes</div></div>' +
       (d.bonusClaimed ? '<span class="chip">✔</span>' : '<button class="btn sm ' + (all ? 'green' : 'ghost off') + '" data-action="mis-bonus">CLAIM</button>') + '</div>';
     return h;
   }
@@ -172,8 +172,8 @@
     'card-pick': el => { pick(el.dataset.id); DP().autoShown = 0; },
     'daily-open': () => FL.openModal('daily', dailyHTML),
     'streak-claim': () => { const d = DP(); if (d.streakClaimed) return; const sd = (d.streak - 1) % 7; d.streakClaimed = true; FL.gain({ gems: STREAK[sd] }); if (sd === 6) addMega(10 * 60000); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
-    'mis-claim': el => { const m = DP().mis[+el.dataset.i]; if (!m || m.claimed || m.p < m.t) return; m.claimed = true; FL.gain({ gems: 40 }); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
-    'mis-bonus': () => { const d = DP(); if (d.bonusClaimed || !d.mis.every(m => m.claimed)) return; d.bonusClaimed = true; FL.gain({ gems: 100 }); addTurbo(30 * 60000); if (window.FLBoom) window.FLBoom.boom('🔥', 'TURBO BOILER · 30 MIN', '#ff8a3c'); FL.refreshModal(); FL.afterChange(); },
+    'mis-claim': el => { const m = DP().mis[+el.dataset.i]; if (!m || m.claimed || m.p < m.t) return; m.claimed = true; FL.gain({ gems: 25 }); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
+    'mis-bonus': () => { const d = DP(); if (d.bonusClaimed || !d.mis.every(m => m.claimed)) return; d.bonusClaimed = true; FL.gain({ gems: 60 }); addTurbo(30 * 60000); if (window.FLBoom) window.FLBoom.boom('🔥', 'TURBO BOILER · 30 MIN', '#ff8a3c'); FL.refreshModal(); FL.afterChange(); },
     'proj-build': el => { const i = reg(), p = PROJ.find(x => x.id === el.dataset.id); if (!p || built(i, p.id)) return; const c = projCost(p, i); if (S().res.steel < c.steel || S().res.food < c.food) return toast('Not enough Steel and Food yet', 'bad'); FL.pay(c); DP().proj[i] = DP().proj[i] || {}; DP().proj[i][p.id] = 1; if (window.FLBoom) window.FLBoom.boom(p.ico, p.n.toUpperCase() + ' · FOREVER', '#ffd24a'); FL.emit('sfx:unlock'); FL.refreshModal(); FL.afterChange(); },
   });
   window.FLDepth = { regionExtraHTML, rule, CARDS, PROJ };

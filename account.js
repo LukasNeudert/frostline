@@ -198,5 +198,5 @@
     return '<button class="live-chip acct-chip" data-action="acct-open">☁️ Save · 💎 300</button>';
   }].concat(window.FLBarChips || []);
 
-  window.FLAccount = { signedIn, email: () => (auth ? auth.email : ''), sync: cloudPut, open: () => FL.ACTIONS['acct-open']() };
+  window.FLAccount = { signedIn, token, email: () => (auth ? auth.email : ''), sync: cloudPut, open: () => FL.ACTIONS['acct-open']() };
 })();

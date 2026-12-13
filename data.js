@@ -276,15 +276,15 @@ window.DATA = (function () {
   }
 
   const QUESTS = [
-    { type: 'upgrade', text: 'Upgrade a Wagon', target: 1, reward: { gems: 40, steel: 120 } },
-    { type: 'raidWin', text: 'Win an Expedition', target: 1, reward: { gems: 50, coal: 150 } },
-    { type: 'heroLevel', text: 'Level up Heroes', target: 2, reward: { gems: 40, food: 200 } },
-    { type: 'recruit', text: 'Open a Supply Crate', target: 1, reward: { gems: 60 } },
-    { type: 'build', text: 'Build a new Wagon', target: 1, reward: { gems: 80, steel: 200 } },
-    { type: 'chest', text: 'Claim the Supply Chest', target: 1, reward: { gems: 30, coal: 100 } },
-    { type: 'chat', text: 'Send a Clan message', target: 1, reward: { gems: 20, food: 150 } },
-    { type: 'upgrade', text: 'Upgrade Wagons', target: 3, reward: { gems: 60, steel: 250 } },
-    { type: 'raidWin', text: 'Win Expeditions', target: 2, reward: { gems: 80, coal: 250 } },
+    { type: 'upgrade', text: 'Upgrade a Wagon', target: 1, reward: { gems: 20, steel: 120 } },
+    { type: 'raidWin', text: 'Win an Expedition', target: 1, reward: { gems: 25, coal: 150 } },
+    { type: 'heroLevel', text: 'Level up Heroes', target: 2, reward: { gems: 20, food: 200 } },
+    { type: 'recruit', text: 'Open a Supply Crate', target: 1, reward: { gems: 30 } },
+    { type: 'build', text: 'Build a new Wagon', target: 1, reward: { gems: 40, steel: 200 } },
+    { type: 'chest', text: 'Claim the Supply Chest', target: 1, reward: { gems: 15, coal: 100 } },
+    { type: 'chat', text: 'Send a Clan message', target: 1, reward: { gems: 10, food: 150 } },
+    { type: 'upgrade', text: 'Upgrade Wagons', target: 3, reward: { gems: 30, steel: 250 } },
+    { type: 'raidWin', text: 'Win Expeditions', target: 2, reward: { gems: 40, coal: 250 } },
   ];
 
   const SHOP = [
@@ -293,7 +293,7 @@ window.DATA = (function () {
     { id: 'food', res: 'food', amount: 600, gems: 25, label: 'Ration Crates' },
     { id: 'steel', res: 'steel', amount: 400, gems: 25, label: 'Steel Plates' },
   ];
-  const FREE_GEMS = { amount: 60, cooldown: 1800000 };
+  const FREE_GEMS = { amount: 20, cooldown: 4 * 3600000 };
   const GACHA = { single: 100, ten: 900, pity: 10, rateSSR: 0.06, rateSR: 0.22 };
   const VIP_STEPS = [200, 600, 1500, 3000, 6000, 10000, 16000, 25000, 40000];
   const RAID_FOOD = 40;
