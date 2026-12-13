@@ -5,10 +5,15 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const PACKS: Record<string, { kc: number; cs: string; en: string; once?: boolean }> = {
   starter: { kc: 49, cs: 'Startovní balíček · 300 diamantů + legendární hrdina', en: 'Starter Pack · 300 gems + legendary hero', once: true },
+  g300: { kc: 49, cs: 'Kapsa diamantů · 300 diamantů', en: 'Pocket of Gems · 300 gems' },
   g650: { kc: 99, cs: 'Hrst diamantů · 650 diamantů', en: 'Handful of Gems · 650 gems' },
   g1800: { kc: 249, cs: 'Truhla diamantů · 1 800 diamantů', en: 'Chest of Gems · 1,800 gems' },
   g4000: { kc: 499, cs: 'Trezor diamantů · 4 000 diamantů', en: 'Vault of Gems · 4,000 gems' },
-  g9000: { kc: 999, cs: 'Poklad diamantů · 9 000 diamantů', en: 'Treasure of Gems · 9,000 gems' },
+  g9000: { kc: 999, cs: 'Hora diamantů · 9 000 diamantů', en: 'Mountain of Gems · 9,000 gems' },
+  g20000: { kc: 1999, cs: 'Vagon diamantů · 20 000 diamantů', en: 'Wagon of Gems · 20,000 gems' },
+  month: { kc: 129, cs: 'Měsíční zásoby · 300 diamantů hned + 80 denně po 30 dní', en: 'Monthly Supply · 300 gems now + 80 a day for 30 days' },
+  explorer: { kc: 199, cs: 'Balíček průzkumníka · 800 diamantů, 3 vzácné bedny, 2 h zrychlení', en: 'Explorer Bundle · 800 gems, 3 rare crates, 2 h of speed-ups' },
+  legend: { kc: 599, cs: 'Legendární balíček · 3 000 diamantů, legendární hrdina, 5 vzácných beden, 20 úlomků', en: 'Legendary Bundle · 3,000 gems, legendary hero, 5 rare crates, 20 shards' },
   speedS: { kc: 49, cs: 'Balíček zrychlení · 2 hodiny', en: 'Speed-Up Pack · 2 hours' },
   speedL: { kc: 149, cs: 'Velký balíček zrychlení · 8 hodin', en: 'Big Speed-Up Pack · 8 hours' },
 };
@@ -26,10 +31,11 @@ Deno.serve(async (req) => {
   const user = (await createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') || '' } } }).auth.getUser()).data.user;
   if (!user) return out(401, { error: 'signin' });
 
-  let body: { pack?: string; lang?: string } = {};
+  let body: { pack?: string; lang?: string; terms?: boolean; adult?: boolean } = {};
   try { body = await req.json(); } catch { /* empty */ }
   const id = String(body.pack || ''), p = PACKS[id];
   if (!p) return out(400, { error: 'pack' });
+  if (body.terms !== true || body.adult !== true) return out(400, { error: 'consent' });   // both boxes ticked in the game
   const cs = body.lang !== 'en';
 
   const key = Deno.env.get('STRIPE_SECRET_KEY');
@@ -51,6 +57,9 @@ Deno.serve(async (req) => {
     client_reference_id: user.id,
     'metadata[user_id]': user.id,
     'metadata[pack]': id,
+    'metadata[consent_terms]': 'yes',
+    'metadata[consent_adult_or_parent]': 'yes',
+    'metadata[consent_at]': new Date().toISOString(),
     'payment_intent_data[metadata][user_id]': user.id,
     'payment_intent_data[metadata][pack]': id,
     'line_items[0][quantity]': '1',

@@ -3,7 +3,7 @@
 // Deployed with verify_jwt = false (Stripe calls it). Secret: STRIPE_WEBHOOK_SECRET.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const PACKS = ['starter', 'g650', 'g1800', 'g4000', 'g9000', 'speedS', 'speedL'];
+const PACKS = ['starter', 'g300', 'g650', 'g1800', 'g4000', 'g9000', 'g20000', 'month', 'explorer', 'legend', 'speedS', 'speedL'];
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 function same(a: string, b: string) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
@@ -33,7 +33,13 @@ Deno.serve(async (req) => {
   if (!PACKS.includes(pack) || !uid) { console.error('unknown purchase', s.id); return new Response('unknown', { status: 200 }); }
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const { error } = await admin.from('stoker_purchases').upsert({ session_id: s.id, user_id: uid, pack, amount: s.amount_total, currency: s.currency, live: !!ev.livemode }, { onConflict: 'session_id', ignoreDuplicates: true });
+  /* the first purchase of each gem pack per account pays double */
+  let bonus = false;
+  if (pack.startsWith('g')) {
+    const { count } = await admin.from('stoker_purchases').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('pack', pack).eq('live', !!ev.livemode).neq('session_id', s.id);
+    bonus = !count;
+  }
+  const { error } = await admin.from('stoker_purchases').upsert({ session_id: s.id, user_id: uid, pack, amount: s.amount_total, currency: s.currency, live: !!ev.livemode, bonus }, { onConflict: 'session_id', ignoreDuplicates: true });
   if (error) { console.error('db', error.message); return new Response('db', { status: 500 }); }   // Stripe retries later
   return new Response('ok', { status: 200 });
 });
