@@ -2,7 +2,7 @@
 /* EMBERAIL — the shop for real money.
    Packs are bought on Stripe's payment page (card, Apple Pay, Google Pay). Buying needs an account, so a purchase
    can never get lost: Stripe tells our server (edge function stoker-stripe), the server records it for the player,
-   and the game collects it here with stoker_claim() — exactly once — and adds the gems and items.
+   and the game collects it here with stoker_claim() and adds the gems and items once per save (shop.got).
    Prices are set on the server (edge function stoker-pay); this list only shows them. */
 (function () {
   const FL = window.FL; if (!FL) return;
@@ -82,17 +82,22 @@
   }
 
   /* ---------- collecting paid purchases ---------- */
+  /* the server lists all of the player's purchases; this save remembers which ones it already got (shop.got),
+     so every save gets each purchase exactly once — a reload, a cloud sync or a second device can never lose or double one */
   let claiming = false;
+  const rpc = (fn, tok, body) => fetch(B().url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: B().key, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
   async function claim() {
     if (claiming || !A() || !A().signedIn() || !M()) return 0;
-    const tok = await A().token(); if (!tok) return 0;
-    claiming = true; let rows = [];
-    try { const r = await fetch(B().url + '/rest/v1/rpc/stoker_claim', { method: 'POST', headers: { apikey: B().key, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' }); if (r.ok) rows = await r.json(); } catch (e) { rows = []; }
-    claiming = false;
+    claiming = true;
+    try { if (A().ready) await A().ready; } catch (e) { /* ignore */ }
+    const tok = await A().token(); if (!tok) { claiming = false; return 0; }
+    let rows = [];
+    try { const r = await rpc('stoker_claim', tok); if (r.ok) rows = await r.json(); } catch (e) { rows = []; }
     const sh = shop(); let n = 0;
-    (rows || []).forEach(row => {
+    if (!rows || !rows.length) { claiming = false; return 0; }
+    rows.forEach(row => {
       const p = P(row.pack); if (!p || sh.got.includes(row.session_id)) return;
-      sh.got.push(row.session_id); if (sh.got.length > 200) sh.got.shift();
+      sh.got.push(row.session_id); if (sh.got.length > 600) sh.got.shift();
       if (p.once) sh.starter = 1;
       sh.spentKc += p.kc; n++;
       window.FLMeta.grant(p.give, innerWidth / 2, innerHeight / 2);
@@ -100,7 +105,13 @@
       toast('✅ ' + name(p) + ': ' + contents(p), 'good');
       FL.emit('sfx:unlock');
     });
-    if (n) { FL.afterChange(); FL.save(); if (A().sync) A().sync(); if (FL.ui.modal === 'pay-wait') FL.closeModal(); }
+    if (n) { FL.afterChange(); FL.save(); if (FL.ui.modal === 'pay-wait') FL.closeModal(); }
+    if (n) {   /* save to the cloud, then note the delivery on the server (only for records) */
+      let saved = false;
+      for (let i = 0; i < 4 && !saved; i++) { saved = await A().sync(); if (!saved) await new Promise(r => setTimeout(r, 1500)); }
+      if (saved) { try { const t2 = await A().token(); if (t2) await rpc('stoker_ack', t2, { ids: rows.map(r => r.session_id) }); } catch (e) { /* records only */ } }
+    }
+    claiming = false;
     return n;
   }
   /* back from Stripe: ?paid=<session> or ?paid=cancel */
@@ -112,7 +123,7 @@
     FL.openModal('pay-wait', () => '<div class="text-center"><div class="pk-big">⏳</div><h2>' + T('PŘIPISUJI NÁKUP…', 'ADDING YOUR PURCHASE…') + '</h2><p class="sub">' + T('Platba proběhla. Za pár vteřin to máš ve hře.', 'Payment done. It will be in your game in a few seconds.') + '</p></div>');
     let tries = 0;
     const poll = async () => {
-      if (await claim()) return;
+      await claim(); if (shop().got.includes(paid)) { if (FL.ui.modal === 'pay-wait') FL.closeModal(); return; }
       if (++tries < 20) return setTimeout(poll, 2500);
       if (FL.ui.modal === 'pay-wait') FL.closeModal();
       toast(T('Platba je zaplacená, nákup se připíše hned, jak ho Stripe potvrdí. Nic dalšího dělat nemusíš.', 'Paid. The purchase is added as soon as Stripe confirms it, nothing else to do.'), 'good');

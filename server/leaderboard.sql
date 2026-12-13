@@ -87,3 +87,5 @@ grant execute on function public.stoker_invites to anon, authenticated;
 -- Supabase secrets: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET. Stripe webhook destinations:
 -- live "emberail-payments-live", sandbox "emberail-payments", events checkout.session.completed + async_payment_succeeded.
 -- With a test key only user ids in stoker_secrets 'shop_testers' may buy. pay.js OPEN = true shows the shop to everyone.
+-- stoker_claim() lists all of a player's purchases (newest 500); each save remembers delivered ids in meta.shop.got,
+-- so every save gets each purchase once. stoker_ack(ids) only records the first delivery time (claimed_at).

@@ -169,15 +169,18 @@
   });
 
   /* ---------- keep it in sync ---------- */
+  /* resolves once this device and the cloud agree (no reload coming), so purchases are only collected into the save that stays */
+  let readyDone; const ready = new Promise(r => { readyDone = r; });
   FL.hooks.boot.push(() => {
-    const m = S().meta; if (!m) return;
+    const m = S().meta; if (!m) return readyDone();
     m.acct = Object.assign({}, m.acct || {});
-    if (!signedIn()) return;
+    if (!signedIn()) return readyDone();
     /* another device may have played further: take the newer progress */
     setTimeout(async () => {
-      const g = await cloudGet(); if (g.err || !g.row) return;
+      const g = await cloudGet(); if (g.err || !g.row) return readyDone();
       const c = summary(g.row.data), l = summary(localSave());
-      if (c.sec > l.sec + 60) { toast(cs() ? '☁️ Načítám novější postup z účtu…' : '☁️ Loading newer progress from your account…', 'good'); setTimeout(() => loadFrom(g.row.data), 900); }
+      if (c.sec > l.sec + 60) { toast(cs() ? '☁️ Načítám novější postup z účtu…' : '☁️ Loading newer progress from your account…', 'good'); setTimeout(() => loadFrom(g.row.data), 900); return; }
+      readyDone();
     }, 1500);
   });
   let acc = 0;
@@ -198,5 +201,5 @@
     return '<button class="live-chip acct-chip" data-action="acct-open">☁️ Save · 💎 300</button>';
   }].concat(window.FLBarChips || []);
 
-  window.FLAccount = { signedIn, token, email: () => (auth ? auth.email : ''), sync: cloudPut, open: () => FL.ACTIONS['acct-open']() };
+  window.FLAccount = { signedIn, token, ready, email: () => (auth ? auth.email : ''), sync: cloudPut, open: () => FL.ACTIONS['acct-open']() };
 })();
