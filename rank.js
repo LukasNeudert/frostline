@@ -77,12 +77,12 @@
   function badgesHTML() {
     const tot = totalBadges();
     let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>🏅 BADGES</h2>' +
-      '<p class="sub">Every track goes on for ever: Bronze, Silver, Gold, Platinum, Diamond, Master, Grandmaster, Legend, Mythic, Eternal… Each new badge pays gems and XP.</p>' +
+      '<p class="sub">Every track goes on for ever: Bronze, Silver, Gold, Platinum, Diamond, Master, Grandmaster, Legend, Mythic, Eternal… Each new badge pays gems and XP. The number is only the goal of the next badge — after it comes a bigger one.</p>' +
       '<div class="star-bal"><b>🏅 ' + fmt(tot) + '</b><small>badges earned</small></div><div class="badge-grid">';
     TRACKS.forEach(t => {
       const k = tiersOf(t), v = t.v(), next = thr(t, k), prev = k ? thr(t, k - 1) : 0, p = Math.max(0, Math.min(1, (v - prev) / Math.max(1, next - prev)));
-      h += '<div class="badge-card" style="--bc:' + (k ? tierCol(k - 1) : '#3a4d73') + '"><div class="bc-ico">' + t.ico + '</div><b>' + t.n + '</b><small class="bc-tier">' + (k ? tierName(k - 1) : '—') + '</small>' +
-        '<div class="meter"><i style="width:' + Math.round(p * 100) + '%"></i></div><small>' + fmt(v) + ' / ' + fmt(next) + ' ' + t.d + '</small></div>';
+      h += '<div class="badge-card" style="--bc:' + (k ? tierCol(k - 1) : '#3a4d73') + '"><div class="bc-ico">' + t.ico + '</div><b>' + t.n + '</b><small class="bc-tier">' + (k ? tierName(k - 1) : 'No badge yet') + '</small>' +
+        '<small class="bc-next"><span>Next: ' + tierName(k) + '</span> <span class="no-tr">· +' + 5 * (k + 1) + ' 💎</span></small><div class="meter"><i style="width:' + Math.round(p * 100) + '%"></i></div><small>' + fmt(v) + ' / ' + fmt(next) + ' ' + t.d + '</small></div>';
     });
     return h + '</div>';
   }
