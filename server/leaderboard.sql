@@ -69,3 +69,8 @@ returns table (name text, region int, level int) language sql security definer s
 $$;
 revoke all on function public.stoker_invites from public;
 grant execute on function public.stoker_invites to anon, authenticated;
+
+-- ===================== push notifications =====================
+-- Applied separately (migrations stoker_push, stoker_push_cron): tables stoker_secrets (VAPID keys + cron secret, no public access),
+-- stoker_push_subs, stoker_push_due; functions stoker_push_save(p_id, p_sub) and stoker_push_plan(p_id, p_items);
+-- the edge function "stoker-push" sends due reminders and pg_cron calls it every minute. The keys live only in the database.

@@ -96,5 +96,6 @@
     'inv-ref': () => { const i = $('#inv-ref'), v = (i && i.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length !== 6 || v === BD().code) return toast('That code does not look right', 'bad'); BD().ref = v; BD().joined = 0; FL.save(); toast('✔ Code saved — the gift arrives in a moment', 'good'); submit(); FL.refreshModal(); },
     'inv-claim': el => { const i = +el.dataset.i, t = TIERS[i]; if (!t || BD().claimed[i] || qualified() < t[0]) return; BD().claimed[i] = 1; FL.gain(t[1]); if (t[2] && window.FLWork) window.FLWork.giveStars(t[2], 'invites'); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
   });
-  window.FLBoard = { online, submit };
+  const call = (fn, body, keep) => (online() ? fetch(BOARD_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: H(), body: JSON.stringify(body), keepalive: !!keep }).then(r => (r.ok ? r.json().catch(() => null) : null)).catch(() => null) : Promise.resolve(null));
+  window.FLBoard = { online, submit, call, id: () => (S().meta && BD() ? BD().id : '') };
 })();

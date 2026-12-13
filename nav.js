@@ -70,6 +70,7 @@
       ['overview-open', '📋', 'Train Overview', 'The whole economy'], ['more-hub', '🎒', 'Backpack', 'Your items', 'inventory'],
       ['end-open', '⛏️', 'Descent', 'A thousand floors deep'],
       ['profile-open', '👤', 'Profile', 'Name, legends, codes'], ['mute', '🔊', 'Sound', 'On / off'],
+      ['push-toggle', window.FLPush && window.FLPush.on() ? '🔔' : '🔕', 'Notifications', window.FLPush && window.FLPush.on() ? 'On — tap to turn off' : 'Know when the train arrives'],
     ].concat(window.FLApp && window.FLApp.standalone() ? [] : [['app-install', '📲', 'Add to phone', 'Play it as an app']]).concat(window.FLMeta && window.FLMeta.TABS.some(t => t.id === 'admin' && !t.hide()) ? [['live-open', '📡', 'Events (admin)', 'Bonuses every hour']] : []);
     return '<button class="x-btn close" data-action="modal-close">✕</button><h2>☰ MORE</h2><div class="more-grid">' +
       tiles.map(t => '<button class="more-tile" data-action="' + t[0] + '"' + (t[4] ? ' data-v="' + t[4] + '"' : '') + '><span class="mt-ico">' + t[1] + '</span><b>' + t[2] + '</b><small>' + t[3] + '</small></button>').join('') + '</div>';
