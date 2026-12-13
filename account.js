@@ -109,7 +109,7 @@
       h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="your@email.com" value="' + esc(email) + '"><button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
     } else {
       h += '<div class="acct-form"><p class="h-note text-center">We sent a code to <b class="no-tr">' + esc(email) + '</b>. Check your inbox (and spam).</p>' +
-        '<input id="acct-code" class="name-input acct-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><button class="btn wide green" data-action="acct-verify"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '✅ SIGN IN') + '</button>' +
+        '<input id="acct-code" class="name-input acct-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678"><button class="btn wide green" data-action="acct-verify"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '✅ SIGN IN') + '</button>' +
         '<button class="btn sm ghost" style="margin-top:6px" data-action="acct-back">← OTHER E-MAIL</button></div>';
     }
     if (msg) h += '<p class="h-note text-center acct-msg">' + esc(msg) + '</p>';
