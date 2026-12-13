@@ -106,7 +106,7 @@
     h += '<div class="text-center"><h2>☁️ SAVE YOUR PROGRESS</h2><p class="sub">Create a free account with your e-mail — no password. Your train is then safe even if you change phones, and you can play on a computer too.</p>' +
       '<div class="acct-reward"><span>🎁</span><b>💎 ' + REWARD.gems + ' + ⭐ ' + REWARD_STARS + '</b><small>for creating an account</small></div></div>';
     if (step === 'email') {
-      h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="your@email.com" value="' + esc(email) + '"><button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
+      h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="' + (cs() ? 'tvuj@email.cz' : 'your@email.com') + '" value="' + esc(email) + '"><button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
     } else {
       h += '<div class="acct-form"><p class="h-note text-center">We sent a code to <b class="no-tr">' + esc(email) + '</b>. Check your inbox (and spam).</p>' +
         '<input id="acct-code" class="name-input acct-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><button class="btn wide green" data-action="acct-verify"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '✅ SIGN IN') + '</button>' +
@@ -185,10 +185,18 @@
     acc += dt; if (acc < 10) return; acc = 0;
     const m = S().meta; if (!m) return;
     if (signedIn() && Date.now() - lastPush > 90000) cloudPut();
-    /* suggest an account once, after 15 minutes of play, when nothing else is open */
-    if (!signedIn() && !m.acct.asked && (m.playSec || 0) > 900 && !FL.ui.modal && !(FL.ui.battle && !FL.ui.battle.over) && m.tut && m.tut.done) { m.acct.asked = 1; FL.save(); FL.openModal('acct', acctHTML); }
+    /* suggest an account after 5 minutes of play, and once more after an hour, when nothing else is open */
+    const ask = m.acct.asked || 0, due = ask === 0 ? 300 : ask === 1 ? 3600 : Infinity;
+    if (!signedIn() && (m.playSec || 0) > due && !FL.ui.modal && !(FL.ui.battle && !FL.ui.battle.over) && m.tut && m.tut.done) { m.acct.asked = ask + 1; FL.save(); FL.openModal('acct', acctHTML); }
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && signedIn()) cloudPut(true); });
+
+  /* a glowing chip at the front of the main-screen row until the player has an account */
+  window.FLBarChips = [() => {
+    const m = S().meta;
+    if (signedIn() || !m || !(m.tut && m.tut.done) || (m.playSec || 0) < 60) return '';
+    return '<button class="live-chip acct-chip" data-action="acct-open">☁️ Save · 💎 300</button>';
+  }].concat(window.FLBarChips || []);
 
   window.FLAccount = { signedIn, email: () => (auth ? auth.email : ''), sync: cloudPut, open: () => FL.ACTIONS['acct-open']() };
 })();

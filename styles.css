@@ -1209,3 +1209,4 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .acct-row { display: flex; align-items: center; gap: 10px; width: 100%; margin: 2px 0 6px; padding: 10px 12px; border-radius: 12px; text-align: left; background: rgba(30, 120, 80, .35); border: 1.5px solid #46d38a; color: #fff; }
 .acct-row.off { background: linear-gradient(135deg, rgba(255, 201, 60, .22), rgba(8, 18, 42, .7)); border-color: #ffc93c; }
 .acct-row span { font-size: 22px; } .acct-row b { flex: 1; font-size: 13.5px; } .acct-row small { color: #d8e6ff; font-size: 11px; }
+.live-chip.acct-chip { border-color: #b8ffcf; color: #fff; background: linear-gradient(#46d38a, #1d8a52); text-shadow: 0 1px 0 rgba(0,0,0,.35); animation: routePulse 1.6s ease-in-out infinite; }

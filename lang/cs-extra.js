@@ -165,7 +165,7 @@ L10n.add({
   '⟲ RESET PROGRESS': '⟲ SMAZAT POSTUP',
   /* simple shell: bottom bar, drills, soldiers, regions, more */
   'Train': 'Vlak', 'Drills': 'Vrty', 'Soldiers': 'Vojáci', 'Regions': 'Regiony', 'More': 'Více',
-  'Next region {n}%': 'Další region {n} %', 'Travel on!': 'Jeď dál!', 'Chest!': 'Truhla!', 'Claim 💎 {n}': 'Vyzvedni 💎 {n}', '📋 Claim 💎 {n}': '📋 Vyzvedni 💎 {n}', '🎁 Chest!': '🎁 Truhla!',
+  'Next region {n}%': 'Další region {n} %', 'Travel on!': 'Jeď dál!', 'Chest!': 'Truhla!', 'Claim 💎 {n}': 'Vyzvedni 💎 {n}', '📋 Claim 💎 {n}': '📋 Vyzvedni 💎 {n}', '🎁 Chest!': '🎁 Truhla!', '☁️ Save · 💎 300': '☁️ Ulož postup · 💎 300',
   '⛏️ DRILLS': '⛏️ VRTY', 'Drills earn all the time, even while you are away. Every 25 levels: output ×{n}.': 'Vrty vydělávají pořád, i když jsi pryč. Každých 25 úrovní: výroba ×{n}.',
   'Income: {}': 'Příjem: {}', 'Coal Drill': 'Uhelný vrt', 'Iron Mine': 'Železný důl', 'Geothermal Well': 'Geotermální vrt', 'Oil Rig': 'Ropná plošina', 'Crystal Drill': 'Krystalový vrt',
   'Digs coal for the boiler.': 'Těží uhlí pro kotel.', 'Iron ore, smelted straight into steel.': 'Železná ruda, rovnou přetavená na ocel.', 'Hot water for the greenhouses.': 'Horká voda pro skleníky.',
