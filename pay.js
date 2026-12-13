@@ -12,8 +12,8 @@
   const T = (c, e) => (cs() ? c : e);
   const B = () => window.FLBoard || {};
   const A = () => window.FLAccount;
-  /* while payments run on Stripe's test keys the shop is shown only in admin mode; set to true when live keys are in */
-  const OPEN = false;
+  /* false = the shop shows only in admin mode (for testing on Stripe's test keys); true = open to everyone */
+  const OPEN = true;
   const visible = () => { if (OPEN) return true; try { return localStorage.getItem('frostline.admin') === '1'; } catch (e) { return false; } };
 
   const PACKS = [

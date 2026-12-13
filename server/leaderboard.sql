@@ -79,3 +79,11 @@ grant execute on function public.stoker_invites to anon, authenticated;
 -- Applied as migration stoker_analytics: tables stoker_events (random id, event, number, time) and stoker_players (progress per random id),
 -- stoker_track(p_id, p_events, p_state) for the game, stoker_stats(p_key) for the admin screen (totals only, key in stoker_secrets.admin_key),
 -- daily cron removes events older than 120 days.
+
+-- ===== Shop for real money (Stripe) =====
+-- Table stoker_purchases (one row per paid Stripe Checkout session, written only by the stoker-stripe webhook)
+-- and stoker_claim() (hands the signed-in player their undelivered purchases exactly once).
+-- Edge functions: server/functions/stoker-pay (opens Checkout), server/functions/stoker-stripe (webhook).
+-- Supabase secrets: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET. Stripe webhook destinations:
+-- live "emberail-payments-live", sandbox "emberail-payments", events checkout.session.completed + async_payment_succeeded.
+-- With a test key only user ids in stoker_secrets 'shop_testers' may buy. pay.js OPEN = true shows the shop to everyone.
