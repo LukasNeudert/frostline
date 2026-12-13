@@ -11,8 +11,12 @@
     { id: 'iron', ico: '🔩', n: 'Iron Mine', res: 'steel', base: 2.5, build: 1200, up: 300, g: 1.13, d: 'Iron ore, smelted straight into steel.' },
     { id: 'geo', ico: '♨️', n: 'Geothermal Well', res: 'food', base: 5, build: 9000, up: 2200, g: 1.13, d: 'Hot water for the greenhouses.' },
     { id: 'oil', ico: '🛢️', n: 'Oil Rig', res: 'steel', base: 60, build: 200000, up: 50000, g: 1.14, d: 'Black gold, refined into tons of steel.' },
-    { id: 'crystal', ico: '💎', n: 'Crystal Drill', res: 'gems', base: 0.004, build: 4e6, up: 9e5, g: 1.17, d: 'Pulls gems out of the deep ice.' },
+    { id: 'crystal', ico: '💎', n: 'Crystal Drill', res: 'gems', base: 0.004, build: 4e6, up: 9e5, g: 1.17, d: 'Pulls gems out of the deep ice, up to a daily limit that grows with every region.' },
   ];
+  /* gems from the Crystal Drill are capped per day (30, +10 for every region after the first), so the drill is a nice bonus, not a gem fountain */
+  const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const gemCap = () => 30 + 10 * (window.FLRegion ? window.FLRegion.at() : 0);
+  const gemToday = () => (DR() && DR().gemDay === dayKey() ? DR().gemToday || 0 : 0);
   const BUY = [1, 10, 100, 0], BUYN = ['×1', '×10', '×100', 'MAX'];
   const lv = id => (DR() && DR().lv[id]) || 0;
   const regK = () => (window.FLRegion ? window.FLRegion.k() : 1);
@@ -46,7 +50,7 @@
       }
       const p = plan(d), nextMs = (Math.floor(l / 25) + 1) * 25;
       h += '<div class="dr-row"><span class="dr-ico">' + d.ico + '</span><div class="flex-1 min-w-0"><b>' + d.n + ' <span class="dr-lv">Lv ' + l + '</span></b>' +
-        '<div class="dr-inc">+' + (d.res === 'gems' ? rate(d, l).toFixed(3) : fmt(rate(d, l))) + ' ' + FL.D.RES[d.res].icon + '/s</div>' +
+        '<div class="dr-inc">+' + (d.res === 'gems' ? rate(d, l).toFixed(3) : fmt(rate(d, l))) + ' ' + FL.D.RES[d.res].icon + '/s' + (d.res === 'gems' ? ' <span class="h-note">· today ' + gemToday() + ' / ' + gemCap() + ' 💎</span>' : '') + '</div>' +
         '<div class="meter dr-ms"><i style="width:' + Math.round(100 * (l % 25) / 25) + '%"></i></div><small class="h-note">×2 at Lv ' + nextMs + '</small></div>' +
         '<button class="btn sm ' + (p.ok ? 'green' : 'ghost off') + ' dr-up" data-action="dr-up" data-id="' + d.id + '">UPGRADE ' + (p.n > 1 ? '+' + p.n : '') + '<br><small>🔩 ' + fmt(p.cost) + '</small></button></div>';
     });
@@ -70,7 +74,15 @@
   function add(inc, sec) {
     const s = S(), cap = FL.storageCap();
     ['coal', 'food', 'steel'].forEach(k => { const v = inc[k] * sec; if (v > 0 && s.res[k] < cap) s.res[k] = Math.min(cap, s.res[k] + v); });
-    if (inc.gems) { DR().gemAcc = (DR().gemAcc || 0) + inc.gems * sec; const g = Math.floor(DR().gemAcc); if (g > 0) { DR().gemAcc -= g; s.res.gems += g; } }
+    if (inc.gems) {
+      DR().gemAcc = (DR().gemAcc || 0) + inc.gems * sec; const g = Math.floor(DR().gemAcc);
+      if (g > 0) {
+        DR().gemAcc -= g;
+        if (DR().gemDay !== dayKey()) { DR().gemDay = dayKey(); DR().gemToday = 0; }
+        const give = Math.min(g, Math.max(0, gemCap() - (DR().gemToday || 0)));
+        if (give > 0) { DR().gemToday = (DR().gemToday || 0) + give; s.res.gems += give; }
+      }
+    }
   }
 
   FL.hooks.boot.push(() => {

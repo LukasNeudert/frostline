@@ -31,7 +31,7 @@ window.Engine = (function () {
     medbay: { w: 1.5, base: 11 }, reactor: { w: 1.5, base: 11 }, vault: { w: 1.5, base: 11 }, artillery: { w: 1.5, base: 11 },
     restaurant: { w: 1.5, base: 11 }, gym: { w: 1.5, base: 11 }, casino: { w: 1.5, base: 11 }, spa: { w: 1.5, base: 11 }, cinema: { w: 1.5, base: 11 }, dredger: { w: 1.5, base: 11 }, ranch: { w: 1.5, base: 11 }, brig: { w: 1.5, base: 11 },
   };
-  const PORTRAIT_KEYS = ['kael', 'mira', 'bram', 'juno', 'sable', 'torvald', 'nyx', 'ignis', 'commander',
+  const PORTRAIT_KEYS = ['kael', 'mira', 'bram', 'juno', 'sable', 'torvald', 'nyx', 'ignis', 'pike', 'dara', 'vex', 'olga', 'finn', 'rhea', 'orin', 'vala', 'commander',
     'enemy_raider', 'enemy_wolf', 'enemy_yeti', 'enemy_wraith'];
   const SPR = {}, PIMG = {}, LAZY = {};
   /* pictures that only some players need (legendary locomotives, region backgrounds) load on first use */
