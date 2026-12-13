@@ -1224,3 +1224,19 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .intro-card b { font-size: 16px; color: #ffd24a; }
 .intro-card small { font-size: 12.5px; line-height: 1.35; color: #c7d7f5; }
 .intro-go { margin-top: 16px; font-size: 20px; padding-top: 14px; padding-bottom: 14px; }
+
+/* portrait phone header: profile on the left, the four resources beside it in one row; tapping a resource opens its shop */
+@media (max-width: 760px) and (orientation: portrait) {
+  body.shell #topbar { flex-wrap: nowrap; align-items: center; padding: 6px 8px 0; gap: 7px; }
+  body.shell #topbar > div:last-child { display: none; }
+  body.shell #topbar .avatar-frame { width: 44px; height: 44px; flex: none; }
+  body.shell #resbar { order: 0; flex: 1 1 auto; min-width: 0; gap: 4px; }
+  body.shell #resbar .pill { flex: 1 1 0; min-width: 0; height: 38px; padding: 0 4px; gap: 3px; justify-content: flex-start; }
+  body.shell #resbar .pill > div { min-width: 0; overflow: hidden; }
+  body.shell #resbar .pill b { font-size: 12px; letter-spacing: 0; }
+  body.shell #resbar .pill.gems { flex: 0 0 auto; padding-right: 7px; }
+  body.shell #resbar .pill small { overflow: hidden; text-overflow: ellipsis; }
+  body.shell #resbar img.ico { width: 19px; height: 19px; flex: none; }
+  body.shell #resbar .pill.res { position: relative; }
+  body.shell #resbar .pill.res .plus { position: absolute; inset: -2px; width: auto; height: auto; opacity: 0; border-radius: inherit; }
+}

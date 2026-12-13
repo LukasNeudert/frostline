@@ -2,6 +2,8 @@
 /* EMBERAIL — state, game loop, systems, UI */
 (function () {
   const D = window.DATA, Eng = window.Engine, WM = window.WorldMap;
+  const narrowHud = window.matchMedia ? matchMedia('(max-width: 760px) and (orientation: portrait)') : { matches: false };
+  const fullTxt = cap => narrowHud.matches ? 'FULL' : 'FULL · ' + fmt(cap);
   const HERO = {}; D.HEROES.forEach(h => { HERO[h.id] = h; });
   const TECHS = {}; Object.keys(D.TECH).forEach(b => D.TECH[b].list.forEach(t => { TECHS[t.id] = Object.assign({ branch: b }, t); }));
   const SAVE_KEY = 'frostline.save.v1';
@@ -421,8 +423,8 @@
 
     const cap = storageCap();
     const fN = foodBase() * m - foodEat() + di.food;
-    setText('r-food', S.res.food >= cap && fN >= 0 ? 'FULL · ' + fmt(cap) : (fN >= 0 ? '+' : '') + rf(fN) + '/s');
-    setText('r-steel', S.res.steel >= cap ? 'FULL · ' + fmt(cap) : '+' + rf(steelBase() * m + di.steel) + '/s');
+    setText('r-food', S.res.food >= cap && fN >= 0 ? fullTxt(cap) : (fN >= 0 ? '+' : '') + rf(fN) + '/s');
+    setText('r-steel', S.res.steel >= cap ? fullTxt(cap) : '+' + rf(steelBase() * m + di.steel) + '/s');
     const si = Eng.scrollInfo(), canScroll = ui.zoom === null && !ui.map;
     $('#scroll-l').classList.toggle('on', canScroll && si.x > 4); $('#scroll-r').classList.toggle('on', canScroll && si.x < si.max - 4);
     $('#r-steel').className = ui.frozen || S.mutiny ? 'neg' : ''; $('#r-food').className = ui.frozen || S.mutiny || fN < 0 ? 'neg' : '';
