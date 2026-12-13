@@ -115,7 +115,7 @@
       refField = !(window.FLBoard && window.FLBoard.hasRef && window.FLBoard.hasRef());
     }
     if (step === 'email') {
-      h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="' + (cs() ? 'tvuj@email.cz' : 'your@email.com') + '" value="' + esc(email) + '">' + (mode === 'new' && refField ? '<details class="acct-ref"' + (refCode ? ' open' : '') + '><summary>' + (cs() ? '🎁 Mám kód od kamaráda (nepovinné)' : '🎁 I have a friend\'s code (optional)') + '</summary><input id="acct-ref" class="name-input code-in" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC123" value="' + esc(refCode) + '"></details>' : '') + '<button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
+      h += '<div class="acct-form"><input id="acct-email" class="name-input" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="' + (cs() ? 'tvuj@email.cz' : 'your@email.com') + '" value="' + esc(email) + '">' + (mode === 'new' ? '<details class="acct-ref"' + (refCode ? ' open' : '') + '><summary>' + (cs() ? '🎁 Mám kód (od kamaráda nebo uvítací)' : '🎁 I have a code (friend\'s or welcome)') + '</summary><input id="acct-ref" class="name-input code-in" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="' + (cs() ? 'např. ABC123' : 'e.g. ABC123') + '" value="' + esc(refCode) + '"></details>' : '') + '<button class="btn wide green" data-action="acct-send"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '📧 SEND ME A CODE') + '</button></div>';
     } else {
       h += '<div class="acct-form"><p class="h-note text-center">We sent a code to <b class="no-tr">' + esc(email) + '</b>. Check your inbox (and spam).</p>' +
         '<input id="acct-code" class="name-input acct-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><button class="btn wide green" data-action="acct-verify"' + (busy ? ' disabled' : '') + '>' + (busy ? '…' : '✅ SIGN IN') + '</button>' +
@@ -152,11 +152,11 @@
           if (nr !== 'ok') { msg = cs() ? ({ taken: 'Tuhle přezdívku už někdo má, zkus jinou', rude: 'Takovou přezdívku nejde použít', short: 'Přezdívka potřebuje aspoň 2 znaky' })[nr] || 'Přezdívku teď nejde ověřit, zkus to za chvíli' : window.FLBoard.nameMsg(nr); email = v; return FL.refreshModal(); }
         }
       }
-      if (mode === 'new' && refCode && window.FLBoard && window.FLBoard.useFriendCode) {   /* friend's code: checked right away */
+      if (mode === 'new' && refCode && window.FLBoard && window.FLBoard.useCode) {   /* a friend's or a welcome code: checked right away, before the e-mail goes out */
         busy = true; FL.refreshModal();
-        const fr = await window.FLBoard.useFriendCode(refCode);
+        const fr = await window.FLBoard.useCode(refCode);
         busy = false;
-        if (fr !== 'ok') { msg = cs() ? ({ own: 'To je tvůj vlastní kód', used: 'Kód od kamaráda už jsi použil(a)', offline: 'Kód teď nejde ověřit, zkus to za chvíli' })[fr] || 'Tenhle kód od kamaráda neplatí — oprav ho, nebo políčko vymaž' : 'That friend\'s code is not valid — fix it or clear the box'; email = v; return FL.refreshModal(); }
+        if (fr !== 'ok') { msg = cs() ? ({ own: 'To je tvůj vlastní kód', used: 'Tenhle kód už jsi použil(a)', full: 'Uvítací kód už se rozebral — políčko vymaž a pokračuj', offline: 'Kód teď nejde ověřit, zkus to za chvíli' })[fr] || 'Tenhle kód neplatí — oprav ho, nebo políčko vymaž' : window.FLBoard.codeMsg(fr) + ' — fix it or clear the box'; email = v; return FL.refreshModal(); }
         refCode = '';
       }
       email = v; busy = true; msg = ''; FL.refreshModal();

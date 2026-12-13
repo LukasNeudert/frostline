@@ -44,6 +44,27 @@
     BD().ref = ''; FL.save();
     return ok === null ? 'offline' : 'bad';
   }
+  /* welcome / launch codes (e.g. EMBER100): limited number of uses, checked and counted on the server, once per player */
+  async function usePromo(v) {
+    v = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length < 4) return 'bad';
+    if (!online() || !BD()) return 'offline';
+    const m = S().meta; m.promos = m.promos || {};
+    if (m.promos[v]) return 'used';
+    const r = await rpc('stoker_promo_redeem', { p_code: v, p_id: BD().id });
+    if (!r) return 'offline';
+    if (r.err) return r.err;
+    m.promos[v] = Date.now();
+    const rw = r.reward || {};
+    if (window.FLMeta && window.FLMeta.grant) window.FLMeta.grant(rw); else if (rw.gems) FL.gain({ gems: rw.gems });
+    const b = S().meta.boom; if (rw.turbo_h && b) b.t.turbo = Math.max(Date.now(), b.t.turbo || 0) + rw.turbo_h * 3600000;
+    toast('🎉 Welcome code accepted! +' + (rw.gems || 0) + ' 💎, Recruit Tickets, Speed-Ups, a Rare Crate and Turbo Boiler', 'good');
+    FL.emit('sfx:unlock'); FL.afterChange();
+    return 'ok';
+  }
+  /* any code typed by a player: 6 characters = a friend's invite code, anything longer = a welcome code */
+  const useCode = v => (String(v || '').replace(/[^A-Za-z0-9]/g, '').length === 6 ? useFriendCode(v) : usePromo(v));
+  const codeMsg = res => ({ own: 'That is your own code, send it to your friends', used: 'You have already used this code', full: 'Sorry, this welcome code has already been used up', offline: 'No connection, try again in a moment' })[res] || 'This code is not valid';
   async function submit() {
     if (!online()) return;
     if (!BD().joined) await join();
@@ -133,7 +154,7 @@
     'inv-copy': async () => { try { await navigator.clipboard.writeText(link()); toast('📋 Link copied', 'good'); } catch (e) { toast(link()); } },
     /* one box for every code: a friend's invite code (6 letters/digits) or a gift code */
     'code-open': () => FL.openModal('code', () => '<button class="x-btn close" data-action="modal-close">✕</button><div class="text-center"><div class="km-big">🎁</div><h2>GOT A CODE?</h2>' +
-      '<p class="sub">Type the code from a friend (6 characters) or a gift code. Your friend\'s code gives you 💎 300 and a Turbo Boiler.</p></div>' +
+      '<p class="sub">Type the code from a friend (6 characters), a welcome code or a gift code. Your friend\'s code gives you 💎 300 and a Turbo Boiler.</p></div>' +
       '<input id="any-code" class="name-input code-in" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">' +
       '<button class="btn wide green" style="margin-top:10px" data-action="code-any">✔ USE THE CODE</button>'),
     'code-any': async () => {
@@ -147,9 +168,9 @@
           await FL.ACTIONS['code-redeem'](); f.remove(); FL.closeModal(); return;
         }
       }
-      const res = await useFriendCode(raw);                // a friend's code, checked on the server right away
+      const res = await useCode(raw);                      // a friend's code or a welcome code, checked on the server right away
       if (res === 'ok') return FL.closeModal();
-      toast(({ own: 'That is your own code, send it to your friends', used: 'You have already used a friend\'s code', offline: 'No connection, try again in a moment' })[res] || 'This code is not valid', 'bad');
+      toast(codeMsg(res), 'bad');
     },
     'inv-ref': async () => { const i = $('#inv-ref'), res = await useFriendCode(i && i.value); if (res !== 'ok') toast(({ own: 'That is your own code, send it to your friends', used: 'You have already used a friend\'s code', offline: 'No connection, try again in a moment' })[res] || 'This code is not valid', 'bad'); FL.refreshModal(); },
     'inv-claim': el => { const i = +el.dataset.i, t = TIERS[i]; if (!t || BD().claimed[i] || qualified() < t[0]) return; BD().claimed[i] = 1; FL.gain(t[1]); if (t[2] && window.FLWork) window.FLWork.giveStars(t[2], 'invites'); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },
@@ -165,5 +186,5 @@
     return r || 'offline';
   }
   const nameMsg = r => ({ taken: 'This nickname is taken, try another one', rude: 'That nickname is not allowed', short: 'At least 2 characters', offline: 'Could not check the nickname, try again in a moment' })[r] || 'Could not save the nickname';
-  window.FLBoard = { online, submit, call, claimName, nameMsg, useFriendCode, hasRef: () => !!(BD() && BD().ref), url: BOARD_URL, key: BOARD_KEY, id: () => (S().meta && BD() ? BD().id : '') };
+  window.FLBoard = { online, submit, call, claimName, nameMsg, useFriendCode, usePromo, useCode, codeMsg, hasRef: () => !!(BD() && BD().ref), url: BOARD_URL, key: BOARD_KEY, id: () => (S().meta && BD() ? BD().id : '') };
 })();
