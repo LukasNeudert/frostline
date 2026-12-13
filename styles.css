@@ -1182,3 +1182,8 @@ body.shell .modal-card { max-height: calc(100% - 16px); }
 .prof-head .ph-name { width: 100%; font-size: 20px; font-weight: 900; padding: 6px 10px; }
 .prof-head .ph-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .prof-head .ph-chips .h-note { font-size: 10.5px; }
+/* admin statistics bars */
+.st-bars { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+.st-bar { display: grid; grid-template-columns: 78px 1fr 64px; align-items: center; gap: 6px; font-size: 11.5px; }
+.st-bar span { color: #b9cdf0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .st-bar b { text-align: right; }
+.st-bar i { display: block; height: 9px; min-width: 2px; border-radius: 5px; background: linear-gradient(90deg, #4fc6ff, #7dffa8); }

@@ -74,3 +74,8 @@ grant execute on function public.stoker_invites to anon, authenticated;
 -- Applied separately (migrations stoker_push, stoker_push_cron): tables stoker_secrets (VAPID keys + cron secret, no public access),
 -- stoker_push_subs, stoker_push_due; functions stoker_push_save(p_id, p_sub) and stoker_push_plan(p_id, p_items);
 -- the edge function "stoker-push" sends due reminders and pg_cron calls it every minute. The keys live only in the database.
+
+-- ===================== anonymous statistics =====================
+-- Applied as migration stoker_analytics: tables stoker_events (random id, event, number, time) and stoker_players (progress per random id),
+-- stoker_track(p_id, p_events, p_state) for the game, stoker_stats(p_key) for the admin screen (totals only, key in stoker_secrets.admin_key),
+-- daily cron removes events older than 120 days.

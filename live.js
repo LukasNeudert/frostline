@@ -196,10 +196,8 @@
   function adminHTML() {
     const l = L(), a = analytics(), q = (l.admQ || '').toLowerCase();
     const card = (cls, t, v, s) => '<div class="ov-card ' + cls + '"><h4>' + t + '</h4><div class="ov-big">' + v + '</div><div class="ov-sub">' + s + '</div></div>';
-    let h = '<div class="hub-sum">🛠 <b>LiveOps console.</b> Event switches, broadcasts, mail and prices act on this game for real. Player counts, revenue and other players are <b>simulated</b> — there is no server behind this build yet.</div>' +
-      '<div class="h-sec">ANALYTICS · SIMULATED</div><div class="ov-cards">' +
-      card('food', 'ONLINE NOW', fmt(a.online), 'peak today ' + fmt(Math.round(2140 * 1.18))) + card('steel', 'NEW PLAYERS TODAY', fmt(a.reg), 'D1 retention 41%') +
-      card('eff', 'REVENUE TODAY', '$' + a.rev.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','), 'ARPDAU $' + a.arpdau.toFixed(2)) + card('coal', 'VIDEO ADS WATCHED', fmt(a.ads), 'eCPM $11.40') + '</div>';
+    let h = '<div class="hub-sum">🛠 <b>LiveOps console.</b> Event switches, broadcasts, mail and prices act on this game for real. The statistics just below are <b>real players</b>; the player list further down is still a demo.</div>';
+    (window.FLAdminExtra || []).forEach(f => { h += f(); });   /* real statistics first */
     h += '<div class="h-sec">LIVEOPS — ONE-CLICK EVENTS</div>' + EVENTS.map(e => {
       const u = until(e.id), on = u > now();
       return '<div class="live-row' + (on ? ' on' : '') + '"><span class="lv-ico">' + e.ico + '</span><div class="flex-1 min-w-0"><b>' + e.name.toUpperCase() + '</b><div class="h-note">' + e.fx + '</div></div>' +
@@ -213,7 +211,6 @@
         '<button class="btn sm green" data-action="adm-gift" data-n="' + esc(p.name) + '" data-g="200">GIFT 💎 200</button><button class="btn sm ghost" data-action="adm-ban" data-n="' + esc(p.name) + '">' + (l.banned[p.name] ? 'UNBAN' : 'BAN') + '</button></div>').join('') + '</div>';
     h += '<div class="h-sec">SHOP PRICES — LIVE, NO UPDATE NEEDED</div><div class="adm-line"><button class="btn sm ghost" data-action="adm-price" data-d="-0.1">−10%</button><span class="chip">Gem prices at <b>' + Math.round(l.priceK * 100) + '%</b></span><button class="btn sm ghost" data-action="adm-price" data-d="0.1">+10%</button><button class="btn sm ghost" data-action="adm-price" data-d="0">RESET</button>' +
       '<span class="h-note">' + D.SHOP.map(s => s.label + ' 💎' + s.gems).join(' · ') + '</span></div>';
-    (window.FLAdminExtra || []).forEach(f => { h += f(); });
     return h;
   }
 
