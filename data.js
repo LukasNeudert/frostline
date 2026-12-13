@@ -106,8 +106,8 @@ window.DATA = (function () {
       stats: l => [['All production', pct(F.reactorBoost(l) - 1)], ['Combat power', 200 * l]],
     },
     vault: {
-      name: 'Armored Cargo Vault', icon: '🏦', power: 80, crew: 2, repeat: true,
-      desc: 'Thick plating around your stockpile. Raises the storage limit and secures extra loot from raids. You can couple as many as you like.',
+      name: 'Armored Cargo Vault', icon: '🏦', power: 80, crew: 2, repeat: true, max: 10,
+      desc: 'Thick plating around your stockpile. Raises the storage limit and secures extra loot from raids. You can couple up to 10 of them.',
       build: { steel: 1200, food: 400 }, up: { steel: 600 }, g: 1.5,
       stats: l => [['Storage limit', pct(0.5 * l)], ['Raid loot', pct(0.05 * l)], ['Combat power', 80 * l]],
     },

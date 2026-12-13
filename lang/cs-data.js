@@ -55,7 +55,7 @@ L10n.add({
   'Pre-collapse tech salvaged from the ice. Multiplies food and steel production.': 'Technika z dob před kolapsem, vysekaná z ledu. Násobí produkci jídla a oceli.',
   'A warm ward for the wounded. Heroes go into raids healthier and more survivors can live aboard.': 'Teplý sál pro raněné. Hrdinové jdou do nájezdů zdravější a na palubě může žít víc přeživších.',
   'A salvaged pre-collapse fission core. High-tier energy that supercharges every production wagon.': 'Zachráněné štěpné jádro z dob před kolapsem. Špičková energie, která nakopne každý produkční vagon.',
-  'Thick plating around your stockpile. Raises the storage limit and secures extra loot from raids. You can couple as many as you like.': 'Silný pancíř kolem tvých zásob. Zvyšuje limit skladu a zajistí kořist navíc z nájezdů. Můžeš jich připojit, kolik chceš.',
+  'Thick plating around your stockpile. Raises the storage limit and secures extra loot from raids. You can couple up to 10 of them.': 'Silný pancíř kolem tvých zásob. Zvyšuje limit skladu a zajistí kořist navíc z nájezdů. Můžeš jich připojit až 10.',
   'Six-tube missile launcher. Fires heavy salvos in every Expedition and Raid.': 'Šestihlavňový raketomet. Pálí těžké salvy při každé výpravě i nájezdu.',
   'Chandeliers, copper vats and a hot meal. Keeps the crew\'s morale from sinking.': 'Lustry, měděné kádě a teplé jídlo. Nedovolí, aby morálka posádky klesla.',
   'Weights, bags and a ring. Heroes stationed here train and earn shards over time.': 'Činky, pytle a ring. Hrdinové, kteří tu slouží, trénují a časem získávají střepy.',

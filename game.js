@@ -147,7 +147,7 @@
   const coalBurn = () => D.F.coalBurn(wLvl('engine')) * metaK('coal') * Math.max(0.4, 1 - 0.12 * aw('engine')) * (1 - 0.06 * techLv('thermal')) * Math.max(0.5, 1 - Math.min(0.3, 0.05 * wLvl('spa')) - 0.03 * aw('spa')) * (buff('steam') ? 0.9 : 1) * (S.crop === 'cabbage' && wLvl('greenhouse') ? 1.12 : 1);
   const crew = () => S.wagons.reduce((a, w) => a + D.WAGONS[w.type].crew, 0);
   const crewCap = () => 15 + D.F.engineCrew(wLvl('engine')) + (wLvl('barracks') ? D.F.barracksCrew(wLvl('barracks')) : 0) + Math.round(3 * aw('barracks')) + (wLvl('medbay') ? D.F.medbayCrew(wLvl('medbay')) + Math.round(3 * aw('medbay')) : 0) + 2 * S.trained;
-  const buildable = () => D.BUILDABLE.filter(t => !wLvl(t) || D.WAGONS[t].repeat);
+  const buildable = () => D.BUILDABLE.filter(t => !wLvl(t) || (D.WAGONS[t].repeat && S.wagons.filter(w => w.type === t).length < (D.WAGONS[t].max || 10)));
   const buildCost = t => {
     const def = D.WAGONS[t], n = def.repeat ? S.wagons.filter(w => w.type === t).length : 0, c = {};
     for (const k in def.build) c[k] = Math.round(def.build[k] * Math.pow(1.6, n) * costK() / 10) * 10;
@@ -724,6 +724,7 @@
   function buildWagon(type) {
     const def = D.WAGONS[type];
     if (!def || (wLvl(type) && !def.repeat)) return;
+    if (def.repeat && S.wagons.filter(w => w.type === type).length >= (def.max || 10)) return toast('🏦 ' + (def.max || 10) + ' is the most a train can pull', 'bad');
     if (def.req && wLvl('engine') < def.req) return toast('🔒 Requires Locomotive Lv ' + def.req, 'bad');
     const bc = buildCost(type);
     if (crew() + def.crew > crewCap()) return toast('Not enough crew quarters 👥 — upgrade the Locomotive or build Barracks', 'bad');
