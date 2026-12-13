@@ -9,7 +9,7 @@
 
   /* ---------- bottom bar ---------- */
   const TABS = [
-    ['nav-train', '<img class="nb-loco" src="assets/loco.webp" alt="">', 'Train'], ['drills-open', '⛏️', 'Drills'], ['nav-soldiers', '⚔️', 'Soldiers'], ['reg-open', '🗺️', 'Regions'], ['nav-more', '☰', 'More'],
+    ['nav-train', '<img class="nb-loco" src="assets/loco.webp" alt="">', 'Train'], ['drills-open', '⛏️', 'Drills'], ['nav-soldiers', '⚔️', 'Soldiers'], ['reg-open', '🗺️', 'Regions'], ['km-open', '<img class="nb-emb" src="assets/clan/e0.webp" alt="">', 'Clan'], ['nav-more', '☰', 'More'],
   ];
   function buildBar() {
     if ($('#navbar')) return;
@@ -62,7 +62,7 @@
   /* ---------- more ---------- */
   function moreHTML() {
     const tiles = [
-      ['work-open', '⭐', 'Star Workshop', 'Endless upgrades'], ['vip-open', '🛒', 'Shop & VIP', 'Boosts and multipliers'],
+      ['km-open', '🛡️', 'Clan', 'Friends, boss and chat'], ['work-open', '⭐', 'Star Workshop', 'Endless upgrades'], ['vip-open', '🛒', 'Shop & VIP', 'Boosts and multipliers'],
       ['ev-open', '🎪', 'Weekly Event', 'Tickets and rewards'], ['tech-open', '🔬', 'Research', 'Permanent upgrades'],
       ['level-open', '🎖️', 'Commander Level', 'XP and rewards'], ['badges-open', '🏅', 'Badges', 'Hundreds to collect'],
       ['board-open', '🏆', 'Leaderboards', 'Real players'], ['invite-open', '🤝', 'Invite Friends', 'Gifts for both of you'],
