@@ -221,7 +221,7 @@
     if (signedIn() && Date.now() - lastPush > 90000) cloudPut();
     /* suggest an account after 5 minutes of play, and once more after an hour, when nothing else is open */
     const ask = m.acct.asked || 0, due = ask === 0 ? 300 : ask === 1 ? 3600 : Infinity;
-    if (!signedIn() && (m.playSec || 0) > due && !FL.ui.modal && !(FL.ui.battle && !FL.ui.battle.over) && m.tut && m.tut.done) { m.acct.asked = ask + 1; FL.save(); FL.openModal('acct', acctHTML); }
+    if (!signedIn() && (m.playSec || 0) > due && !FL.ui.modal && !(FL.ui.battle && !FL.ui.battle.over)) { m.acct.asked = ask + 1; FL.save(); FL.openModal('acct', acctHTML); }
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && signedIn()) cloudPut(true); });
 
