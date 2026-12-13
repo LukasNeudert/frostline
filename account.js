@@ -194,7 +194,7 @@
   /* a glowing chip at the front of the main-screen row until the player has an account */
   window.FLBarChips = [() => {
     const m = S().meta;
-    if (signedIn() || !m || !(m.tut && m.tut.done) || (m.playSec || 0) < 60) return '';
+    if (signedIn() || !m || (m.playSec || 0) < 45) return '';
     return '<button class="live-chip acct-chip" data-action="acct-open">☁️ Save · 💎 300</button>';
   }].concat(window.FLBarChips || []);
 
