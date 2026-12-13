@@ -52,7 +52,9 @@
   }
   /* the next goal, shown in the New Line window and the profile */
   const next = () => LEG.find(g => !owned(g.id));
+  const KEEP = LEG.map(g => { const im = new Image(); im.decoding = 'async'; return im; });   /* filled on first profile view, kept so the pictures never blank out */
   function profileHTML() {
+    LEG.forEach((g, i) => { if (!KEEP[i].src) KEEP[i].src = g.img; });
     const l = L();
     return '<div class="h-sec">LEGENDARY LOCOMOTIVES</div><div class="legend-grid">' + LEG.map(g => {
       const has = owned(g.id), p = g.prog(), on = l.sel === g.id;

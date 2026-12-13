@@ -224,7 +224,7 @@
   function profileHTML() {
     const m = M(), st = S(), tl = titles(), hrs = Math.floor(m.playSec / 3600), mins = Math.floor(m.playSec % 3600 / 60);
     const stats = [['🚩 Expedition stage', st.stage], ['⚔️ Combat power', fmt(FL.totalPower())], ['🏆 Raids won', fmt(stat('raidWin'))], ['👑 Bosses defeated', fmt(stat('bossWin'))],
-      ['🚃 Wagons', st.wagons.length], ['🦸 Heroes', Object.keys(st.heroes).length + ' / ' + D.HEROES.length], ['🔬 Researches', fmt(stat('research'))], ['🌍 Regions', Object.keys(st.map.unlocked).length + ' / 6'],
+      ['🚃 Wagons', st.wagons.length], ['🦸 Heroes', Object.keys(st.heroes).length + ' / ' + D.HEROES.length], ['🔬 Researches', fmt(stat('research'))], ['🌍 Farthest region', (st.meta.region ? st.meta.region.best + 1 : 1) + ' / ∞'],
       ['🔩 Steel produced', fmt(stat('steel'))], ['🍖 Food produced', fmt(stat('food'))], ['💎 Gems spent', fmt(st.gemsSpent)], ['⏱ Time aboard', hrs + ' h ' + mins + ' min']];
     return '<div class="prof-top"><div class="h-big rar-SSR"><canvas width="192" height="192" id="prof-avatar"></canvas></div><div class="flex-1 min-w-0">' +
       '<div class="flex items-center gap-2 flex-wrap"><input id="cmd-name" class="name-input" maxlength="16" value="' + m.name.replace(/"/g, '&quot;') + '" title="Rename your commander">' +
@@ -233,7 +233,7 @@
       (tl.length ? ['']. concat(tl).map(t => '<button class="sub-tab ' + (m.title === t ? 'on' : '') + '" data-action="title-set" data-v="' + t + '">' + (t || 'No title') + '</button>').join('') : '<span class="h-note">Finish all three tiers of an achievement to earn its title.</span>') + '</div>' +
       '<div class="h-sec" style="margin-top:8px">TRAIN SKIN</div><div class="flex gap-2 flex-wrap"><button class="sub-tab ' + (!m.skin ? 'on' : '') + '" data-action="skin-set" data-v="">🚂 Classic</button>' +
       (m.skins.gold ? '<button class="sub-tab ' + (m.skin === 'gold' ? 'on' : '') + '" data-action="skin-set" data-v="gold">✨ Golden Bastion</button>' : '<span class="h-note">✨ Golden Bastion — Gold Survival Pass, level 25</span>') + '</div></div></div>' +
-      (window.FLLegend ? window.FLLegend.profileHTML() : '') +
+      (window.FLRank && window.FLRank.profileHTML ? window.FLRank.profileHTML() : '') + (window.FLLegend ? window.FLLegend.profileHTML() : '') +
       '<div class="h-sec">GIFT CODE</div><div class="adm-line" style="margin-bottom:8px"><input id="gift-code" class="name-input" maxlength="24" placeholder="STOKER-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn sm green" data-action="code-redeem">REDEEM</button></div>' +
       '<div class="h-sec">LANGUAGE</div><div class="flex gap-2 flex-wrap no-tr" style="margin-bottom:8px">' + (window.L10n ? window.L10n.LANGS.map(l => '<button class="sub-tab ' + (window.L10n.lang === l[0] ? 'on' : '') + '" data-action="lang-set" data-v="' + l[0] + '">' + l[1] + '</button>').join('') : '') + '</div>' +
       '<div class="prof-stats">' + stats.map(s => '<div class="stat-row"><span>' + s[0] + '</span><b>' + s[1] + '</b></div>').join('') + '</div>' +

@@ -134,5 +134,16 @@
     'level-open': () => FL.openModal('level', levelHTML),
     'badges-open': () => FL.openModal('badges', badgesHTML),
   });
-  window.FLRank = { addXp, totalBadges, TRACKS, level: () => (RK() ? RK().lv : 1), need };
+  function profileHTML() {
+    const r = RK(); if (!r) return '';
+    return '<div class="h-sec">🎖️ COMMANDER LEVEL</div><div class="rank-card" data-action="level-open"><span class="rank-lv">' + r.lv + '</span><div class="flex-1 min-w-0"><b>Level {L} · production +{P}% for ever</b>'.replace('{L}', r.lv).replace('{P}', r.lv - 1) +
+      '<div class="meter lv-meter"><i id="rank-bar"></i></div><small class="no-tr" id="rank-xp"></small><div class="h-note">Levels never end. Every level adds +1% production and gems.</div></div></div>' +
+      '<div class="flex gap-2" style="margin:6px 0 4px"><button class="btn sm flex-1" data-action="level-open">🎖️ LEVEL REWARDS</button><button class="btn sm flex-1" data-action="badges-open">🏅 BADGES · ' + fmt(totalBadges()) + '</button></div>';
+  }
+  FL.hooks.hud.push(() => {
+    const bar = $('#rank-bar'), r = RK(); if (!bar || !r) return;
+    bar.style.width = Math.round(100 * r.xp / need(r.lv)) + '%';
+    const t = fmt(r.xp) + ' / ' + fmt(need(r.lv)) + ' XP', x = $('#rank-xp'); if (x && x.textContent !== t) x.textContent = t;
+  });
+  window.FLRank = { addXp, totalBadges, TRACKS, level: () => (RK() ? RK().lv : 1), need, profileHTML };
 })();
