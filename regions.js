@@ -28,8 +28,8 @@
   const def = i => REG[i % REG.length];
   const name = i => def(i).n + (Math.floor(i / REG.length) ? (ROMAN[Math.floor(i / REG.length)] || ' ' + (Math.floor(i / REG.length) + 1)) : '');
   /* production ×mb and prices ×cb per region. The next region costs base × cb^(n-1) × 10^dec[n]:
-     dec grows faster and faster, so every region takes longer than the one before (measured with a simulated player: region 2 after ~1 h, region 3 after ~2.7 h; later ones estimated) */
-  const CFG = { mb: 10, cb: 10, base: 1.2e6, dec: [0, 0, 3.5, 7.5, 14, 22, 33], more: 16 };
+     dec grows faster and faster, so every region takes longer than the one before (measured with a simulated player: region 2 after ~1 h, region 3 after ~2.5 h, region 4 after ~5.5 h; region 5 tuned for ~12 h, later ones estimated) */
+  const CFG = { mb: 10, cb: 10, base: 1.2e6, dec: [0, 0, 3.5, 7.5, 10.5, 18.5, 29.5], more: 16 };
   const mult = i => Math.pow(CFG.mb, i);
   const decAt = i => (i < CFG.dec.length ? CFG.dec[i] : CFG.dec[CFG.dec.length - 1] + CFG.more * (i - CFG.dec.length + 1));
   const cost = i => { const v = CFG.base * Math.pow(CFG.cb, i - 1) * Math.pow(10, decAt(i)); return { steel: v, food: Math.round(v * 0.3) }; };   // the crew eats food, so regions ask for less of it
