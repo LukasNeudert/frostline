@@ -1922,18 +1922,25 @@
     cv.addEventListener('mousedown', e => dragStart(e.clientX));
     window.addEventListener('mousemove', e => { if (drag && !e.buttons) return dragEnd(); dragMove(e.clientX); });
     window.addEventListener('mouseup', dragEnd);
-    cv.addEventListener('touchstart', e => dragStart(e.touches[0].clientX), { passive: true });
-    cv.addEventListener('touchmove', e => dragMove(e.touches[0].clientX), { passive: true });
-    cv.addEventListener('touchend', dragEnd);
+    /* a finger tap is handled on touchend: iPhone Safari does not always turn a tap on the canvas into a click */
+    let tap = null;
+    cv.addEventListener('touchstart', e => { const t = e.touches[0]; tap = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null; dragStart(t.clientX); }, { passive: true });
+    cv.addEventListener('touchmove', e => { const t = e.touches[0]; if (tap && Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 10) tap = null; dragMove(t.clientX); }, { passive: true });
+    cv.addEventListener('touchend', e => {
+      const moved = drag && drag.moved > 6; dragEnd();
+      const t = e.changedTouches[0];
+      if (tap && !moved && t && Date.now() - tap.at < 600) { e.preventDefault(); ui.mx = t.clientX; ui.my = t.clientY; sceneTap(t.clientX, t.clientY); }
+      tap = null;
+    });
     cv.addEventListener('wheel', e => { if (ui.zoom === null) Eng.scrollBy(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); }, { passive: true });
-    cv.addEventListener('click', e => {
-      if (ui.dragged) return;
-      const p = Eng.pick(e.clientX, e.clientY);
+    function sceneTap(x, y) {
+      const p = Eng.pick(x, y);
       if (!p) { if (ui.zoom === null) closeDrawer(); return; }
       if (p.kind === 'slot') { ui.assignAt = { type: S.wagons[p.key].type, i: p.i }; return openModal('assign', assignHTML); }
       if (p.kind === 'station') return stationClick(p.key);
       if (p.key !== ui.zoom) openDrawer(p.key);
-    });
+    }
+    cv.addEventListener('click', e => { if (!ui.dragged) sceneTap(e.clientX, e.clientY); });
     const mc = $('#map-cv'), rel = e => { const r = mc.getBoundingClientRect(); return WM.pick(e.clientX - r.left, e.clientY - r.top); };
     const mxy = e => { const r = mc.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     let mdrag = null;
