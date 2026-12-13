@@ -1,5 +1,5 @@
 'use strict';
-/* THE LAST STOKER — real leaderboards and invites.
+/* EMBERAIL — real leaderboards and invites.
    Talks to a small Supabase database (see server/leaderboard.sql). Until BOARD_URL and BOARD_KEY are filled in,
    the screens say "starting soon" and show the player's own records — there are never any made-up players.
    Players are anonymous: a random id in the save, a nickname, and a few numbers. */
@@ -91,7 +91,7 @@
     'board-tab': el => { tab = el.dataset.v; rows = null; FL.refreshModal(); load(); },
     'board-name': () => { const i = $('#board-name'), v = (i && i.value || '').trim().slice(0, 16); if (v.length < 2) return toast('At least 2 characters', 'bad'); S().meta.name = v; FL.save(); toast('✔ Nickname saved', 'good'); submit().then(load); FL.refreshModal(); },
     'invite-open': () => { friends = null; FL.openModal('invite', inviteHTML); loadFriends(); },
-    'inv-share': async () => { const url = link(), text = 'Jedu posledním vlakem lidstva. Přidej se k The Last Stoker a dostaneš 300 💎 navíc!'; if (navigator.share) { try { await navigator.share({ title: 'The Last Stoker', text, url }); } catch (e) { /* cancelled */ } } else FL.ACTIONS['inv-copy'](); },
+    'inv-share': async () => { const url = link(), text = 'Jedu posledním vlakem lidstva. Přidej se k Emberail a dostaneš 300 💎 navíc!'; if (navigator.share) { try { await navigator.share({ title: 'Emberail', text, url }); } catch (e) { /* cancelled */ } } else FL.ACTIONS['inv-copy'](); },
     'inv-copy': async () => { try { await navigator.clipboard.writeText(link()); toast('📋 Link copied', 'good'); } catch (e) { toast(link()); } },
     'inv-ref': () => { const i = $('#inv-ref'), v = (i && i.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length !== 6 || v === BD().code) return toast('That code does not look right', 'bad'); BD().ref = v; BD().joined = 0; FL.save(); toast('✔ Code saved — the gift arrives in a moment', 'good'); submit(); FL.refreshModal(); },
     'inv-claim': el => { const i = +el.dataset.i, t = TIERS[i]; if (!t || BD().claimed[i] || qualified() < t[0]) return; BD().claimed[i] = 1; FL.gain(t[1]); if (t[2] && window.FLWork) window.FLWork.giveStars(t[2], 'invites'); FL.emit('sfx:claim'); FL.refreshModal(); FL.afterChange(); },

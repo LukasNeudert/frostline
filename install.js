@@ -1,5 +1,5 @@
 'use strict';
-/* THE LAST STOKER — the game as an app on the phone's home screen.
+/* EMBERAIL — the game as an app on the phone's home screen.
    Registers the service worker (offline + instant start) and offers "add to home screen":
    Android/Chrome gets the real install prompt, iPhone/Safari gets the two-tap instructions. */
 (function () {
@@ -8,13 +8,13 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   let deferred = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
-  window.addEventListener('appinstalled', () => { deferred = null; const m = FL.S && FL.S.meta; if (m) m.appInstalled = 1; toast('📲 The Last Stoker is on your home screen!', 'good'); });
+  window.addEventListener('appinstalled', () => { deferred = null; const m = FL.S && FL.S.meta; if (m) m.appInstalled = 1; toast('📲 Emberail is on your home screen!', 'good'); });
   const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function guideHTML() {
     const st = a => '<div class="app-steps">' + a.map((t, k) => '<div><b>' + (k + 1) + '</b><span>' + t + '</span></div>').join('') + '</div>';
     const steps = ios ? st(['In Safari tap the Share button ⬆️', 'Choose “Add to Home Screen” ➕', 'Tap “Add” — done!']) : st(['Open the browser menu ⋮', 'Choose “Install app” or “Add to Home screen”', 'Confirm — done!']);
-    return '<button class="x-btn close" data-action="modal-close">✕</button><div class="text-center"><h2>📲 THE GAME AS AN APP</h2><p class="sub">Put The Last Stoker on your home screen: full screen, starts in a second, works even without signal.</p>' + (deferred ? '<button class="btn wide green" data-action="app-prompt">📲 INSTALL NOW</button>' : steps) +
+    return '<button class="x-btn close" data-action="modal-close">✕</button><div class="text-center"><h2>📲 THE GAME AS AN APP</h2><p class="sub">Put Emberail on your home screen: full screen, starts in a second, works even without signal.</p>' + (deferred ? '<button class="btn wide green" data-action="app-prompt">📲 INSTALL NOW</button>' : steps) +
       '<button class="btn wide" style="margin-top:12px" data-action="modal-close">GOT IT</button></div>';
   }
   async function install() {

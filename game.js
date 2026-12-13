@@ -1,5 +1,5 @@
 'use strict';
-/* THE LAST STOKER — state, game loop, systems, UI */
+/* EMBERAIL — state, game loop, systems, UI */
 (function () {
   const D = window.DATA, Eng = window.Engine, WM = window.WorldMap;
   const HERO = {}; D.HEROES.forEach(h => { HERO[h.id] = h; });
@@ -1787,7 +1787,7 @@
     $('#modal').classList.remove('open');
     if (backToOv) openOverview();
   }
-  const introHTML = () => '<div class="text-center"><h2>❄️ THE LAST STOKER</h2><p class="sub">The world froze. Your armored train is the last warm place left — keep it moving.</p></div>' +
+  const introHTML = () => '<div class="text-center"><h2>❄️ EMBERAIL</h2><p class="sub">The world froze. Your armored train is the last warm place left — keep it moving.</p></div>' +
     '<div class="stat-row"><span>🪨 Coal</span><b>Burns every second. Hit zero and the Bastion freezes.</b></div>' +
     '<div class="stat-row"><span>🚃 Wagons</span><b>Click a wagon to upgrade it, or + to add a new one.</b></div>' +
     '<div class="stat-row"><span>🦸 Heroes</span><b>Level them up, recruit more from Supply Crates.</b></div>' +

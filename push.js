@@ -1,5 +1,5 @@
 'use strict';
-/* THE LAST STOKER — push notifications.
+/* EMBERAIL — push notifications.
    The phone gives us a push address once the player says yes; when the game goes to the background it tells the
    server which reminders to send and when (train arrived, the train stopped earning, daily rewards, we miss you).
    When the player comes back, the plan is cleared — nobody gets a reminder while playing.

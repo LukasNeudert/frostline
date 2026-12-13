@@ -223,10 +223,10 @@ L10n.add({
 
   /* app on the home screen */
   'Add to phone': 'Do telefonu', 'Play it as an app': 'Hraj jako aplikaci', '📲 THE GAME AS AN APP': '📲 HRA JAKO APLIKACE',
-  'Put The Last Stoker on your home screen: full screen, starts in a second, works even without signal.': 'Dej si The Last Stoker na plochu telefonu: celá obrazovka, naběhne za vteřinu a funguje i bez signálu.',
+  'Put Emberail on your home screen: full screen, starts in a second, works even without signal.': 'Dej si Emberail na plochu telefonu: celá obrazovka, naběhne za vteřinu a funguje i bez signálu.',
   'In Safari tap the Share button ⬆️': 'V Safari ťukni na tlačítko Sdílet ⬆️', 'Choose “Add to Home Screen” ➕': 'Vyber „Přidat na plochu“ ➕', 'Tap “Add” — done!': 'Ťukni na „Přidat“ — hotovo!',
   'Open the browser menu ⋮': 'Otevři menu prohlížeče ⋮', 'Choose “Install app” or “Add to Home screen”': 'Vyber „Instalovat aplikaci“ nebo „Přidat na plochu“', 'Confirm — done!': 'Potvrď — hotovo!',
-  '📲 INSTALL NOW': '📲 INSTALOVAT', 'GOT IT': 'ROZUMÍM', '📲 You are already playing the app': '📲 Už hraješ v aplikaci', '📲 The Last Stoker is on your home screen!': '📲 The Last Stoker máš na ploše!',
+  '📲 INSTALL NOW': '📲 INSTALOVAT', 'GOT IT': 'ROZUMÍM', '📲 You are already playing the app': '📲 Už hraješ v aplikaci', '📲 Emberail is on your home screen!': '📲 Emberail máš na ploše!',
 
   'Ends in': 'Končí za', '{n} d {n} h': '{n} d {n} h', '💎 {n}': '💎 {n}', '⭐ {n}': '⭐ {n}',
 
