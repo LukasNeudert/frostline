@@ -27,7 +27,7 @@
   FL.hooks.tick.push(dt => {
     acc += dt; if (acc < 5) return; acc = 0;
     const m = FL.S && FL.S.meta; if (!m || m.appAsked || standalone()) return;
-    if ((m.playSec || 0) < 600 || FL.ui.modal || (FL.ui.battle && !FL.ui.battle.over) || !(m.tut && m.tut.done)) return;
+    if ((m.playSec || 0) < 180 || FL.ui.modal || (FL.ui.battle && !FL.ui.battle.over) || !(m.tut && m.tut.done)) return;
     m.appAsked = 1; FL.openModal('app', guideHTML); FL.save();   // the real install prompt needs a tap, so the window offers the button
   });
   FL.ACTIONS['app-install'] = install;
