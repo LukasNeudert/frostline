@@ -1825,9 +1825,8 @@
      ['ico_crate.png', 'Heroes', 'Level them up, recruit more from crates.'],
      ['ico_swords.png', 'Raids', 'Bring back coal, steel and gems.']]
       .map(c => '<div class="intro-card"><div class="ic-ico">' + (c[3] || '<img src="assets/' + c[0] + '" alt="">') + '</div><b>' + c[1] + '</b><small>' + c[2] + '</small></div>').join('') +
-    '</div><button class="btn wide green intro-go" data-action="acct-new">🆕 CREATE AN ACCOUNT AND PLAY<small>free · just a nickname and e-mail · 💎 300 + ⭐ 5 gift</small></button>' +
-    '<div class="intro-more"><button class="btn intro-login" data-action="acct-login">🔑 I have an account</button><button class="btn intro-login" data-action="code-open">🎁 I have a code</button></div>' +
-    '<button class="intro-skip" data-action="modal-close">Play without an account →</button>';
+    '</div><button class="btn wide green intro-go" data-action="modal-close">▶ PLAY NOW<small>free · nothing to download · no sign-up needed</small></button>' +
+    '<div class="intro-more"><button class="btn intro-login" data-action="acct-login">🔑 I have an account</button><button class="btn intro-login" data-action="code-open">🎁 I have a code</button></div>';   /* play first: the account is offered after 5 minutes of play (account.js) */
   const resetHTML = () => '<h2>Reset progress?</h2><p class="sub">This wipes your train, heroes and resources and starts a fresh run. This cannot be undone.</p>' +
     '<div class="flex gap-3 justify-end"><button class="btn ghost" data-action="modal-close">CANCEL</button><button class="btn red" data-action="reset-confirm">RESET EVERYTHING</button></div>';
 
