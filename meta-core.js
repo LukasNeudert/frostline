@@ -221,28 +221,31 @@
   }
 
   /* ======================= PROFILE ======================= */
+  /* values that change every second are filled in by the HUD hook below, so the profile never rebuilds (and never blinks) because of them */
+  const PSTATS = [['🚩 Expedition stage', () => S().stage], ['⚔️ Combat power', () => fmt(FL.totalPower())], ['🏆 Raids won', () => fmt(stat('raidWin'))], ['👑 Bosses defeated', () => fmt(stat('bossWin'))],
+    ['🚃 Wagons', () => S().wagons.length], ['🦸 Heroes', () => Object.keys(S().heroes).length + ' / ' + D.HEROES.length], ['🔬 Researches', () => fmt(stat('research'))], ['🌍 Farthest region', () => (S().meta.region ? S().meta.region.best + 1 : 1) + ' / ∞'],
+    ['🔩 Steel produced', () => fmt(stat('steel'))], ['🍖 Food produced', () => fmt(stat('food'))], ['💎 Gems spent', () => fmt(S().gemsSpent)], ['⏱ Time aboard', () => Math.floor(M().playSec / 3600) + ' h ' + Math.floor(M().playSec % 3600 / 60) + ' min']];
+  function fillStats() { $$('[data-pst]').forEach(e => { const v = String(PSTATS[+e.dataset.pst][1]()); if (e.textContent !== v) e.textContent = v; }); }
+  FL.hooks.hud.push(() => { if (FL.ui.modal === 'hub' && FL.ui.hubTab === 'profile') fillStats(); });
   function profileHTML() {
-    const m = M(), st = S(), tl = titles(), hrs = Math.floor(m.playSec / 3600), mins = Math.floor(m.playSec % 3600 / 60);
-    const stats = [['🚩 Expedition stage', st.stage], ['⚔️ Combat power', fmt(FL.totalPower())], ['🏆 Raids won', fmt(stat('raidWin'))], ['👑 Bosses defeated', fmt(stat('bossWin'))],
-      ['🚃 Wagons', st.wagons.length], ['🦸 Heroes', Object.keys(st.heroes).length + ' / ' + D.HEROES.length], ['🔬 Researches', fmt(stat('research'))], ['🌍 Farthest region', (st.meta.region ? st.meta.region.best + 1 : 1) + ' / ∞'],
-      ['🔩 Steel produced', fmt(stat('steel'))], ['🍖 Food produced', fmt(stat('food'))], ['💎 Gems spent', fmt(st.gemsSpent)], ['⏱ Time aboard', hrs + ' h ' + mins + ' min']];
-    return '<div class="prof-top"><div class="h-big rar-SSR"><canvas width="192" height="192" id="prof-avatar"></canvas></div><div class="flex-1 min-w-0">' +
-      '<div class="flex items-center gap-2 flex-wrap"><input id="cmd-name" class="name-input" maxlength="16" value="' + m.name.replace(/"/g, '&quot;') + '" title="Rename your commander">' +
-      '<span class="tag" style="--rar:#ffc93c">VIP ' + FL.vipLevel() + '</span>' + (m.title ? '<span class="chip gold">🏅 ' + m.title + '</span>' : '') + '</div>' +
-      '<div class="h-sec" style="margin-top:8px">TITLE</div><div class="flex gap-2 flex-wrap">' +
-      (tl.length ? ['']. concat(tl).map(t => '<button class="sub-tab ' + (m.title === t ? 'on' : '') + '" data-action="title-set" data-v="' + t + '">' + (t || 'No title') + '</button>').join('') : '<span class="h-note">Finish all three tiers of an achievement to earn its title.</span>') + '</div>' +
-      '<div class="h-sec" style="margin-top:8px">TRAIN SKIN</div><div class="flex gap-2 flex-wrap"><button class="sub-tab ' + (!m.skin ? 'on' : '') + '" data-action="skin-set" data-v="">🚂 Classic</button>' +
-      (m.skins.gold ? '<button class="sub-tab ' + (m.skin === 'gold' ? 'on' : '') + '" data-action="skin-set" data-v="gold">✨ Golden Bastion</button>' : '<span class="h-note">✨ Golden Bastion — Gold Survival Pass, level 25</span>') + '</div></div></div>' +
+    const m = M(), tl = titles();
+    return '<div class="prof-head"><div class="ph-ava"><canvas width="192" height="192" id="prof-avatar"></canvas></div><div class="flex-1 min-w-0">' +
+      '<input id="cmd-name" class="name-input ph-name" maxlength="16" value="' + m.name.replace(/"/g, '&quot;') + '">' +
+      '<div class="ph-chips"><span class="tag" style="--rar:#ffc93c">VIP ' + FL.vipLevel() + '</span>' + (m.title ? '<span class="chip gold">🏅 ' + m.title + '</span>' : '') + '<span class="h-note">✏️ Tap the name to rename</span></div></div></div>' +
       (window.FLRank && window.FLRank.profileHTML ? window.FLRank.profileHTML() : '') + (window.FLLegend ? window.FLLegend.profileHTML() : '') +
+      '<div class="h-sec">TITLE</div><div class="flex gap-2 flex-wrap">' +
+      (tl.length ? [''].concat(tl).map(t => '<button class="sub-tab ' + (m.title === t ? 'on' : '') + '" data-action="title-set" data-v="' + t + '">' + (t || 'No title') + '</button>').join('') : '<span class="h-note">Finish all three tiers of an achievement to earn its title.</span>') + '</div>' +
+      '<div class="h-sec">TRAIN SKIN</div><div class="flex gap-2 flex-wrap"><button class="sub-tab ' + (!m.skin ? 'on' : '') + '" data-action="skin-set" data-v="">🚂 Classic</button>' +
+      (m.skins.gold ? '<button class="sub-tab ' + (m.skin === 'gold' ? 'on' : '') + '" data-action="skin-set" data-v="gold">✨ Golden Bastion</button>' : '<span class="h-note">✨ Golden Bastion — Gold Survival Pass, level 25</span>') + '</div>' +
+      '<div class="h-sec">STATISTICS</div><div class="prof-stats">' + PSTATS.map((s, i) => '<div class="stat-row"><span>' + s[0] + '</span><b class="no-tr" data-pst="' + i + '"></b></div>').join('') + '</div>' +
       '<div class="h-sec">GIFT CODE</div><div class="adm-line" style="margin-bottom:8px"><input id="gift-code" class="name-input" maxlength="24" placeholder="STOKER-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn sm green" data-action="code-redeem">REDEEM</button></div>' +
       '<div class="h-sec">LANGUAGE</div><div class="flex gap-2 flex-wrap no-tr" style="margin-bottom:8px">' + (window.L10n ? window.L10n.LANGS.map(l => '<button class="sub-tab ' + (window.L10n.lang === l[0] ? 'on' : '') + '" data-action="lang-set" data-v="' + l[0] + '">' + l[1] + '</button>').join('') : '') + '</div>' +
-      '<div class="prof-stats">' + stats.map(s => '<div class="stat-row"><span>' + s[0] + '</span><b>' + s[1] + '</b></div>').join('') + '</div>' +
       '<button class="btn sm ghost" style="margin-top:12px" data-action="reset">⟲ RESET PROGRESS</button>';
   }
 
   /* ======================= HUB (tabbed profile window) ======================= */
   const TABS = [
-    { id: 'profile', icon: '👤', name: 'Profile', html: profileHTML, badge: () => 0, after: () => { const c = $('#prof-avatar'); if (c) FL.Eng.drawPortrait(c, D.COMMANDER); } },
+    { id: 'profile', icon: '👤', name: 'Profile', html: profileHTML, badge: () => 0, after: () => { const c = $('#prof-avatar'); if (c) FL.Eng.drawPortrait(c, D.COMMANDER); fillStats(); } },
     { id: 'inventory', icon: '🎒', name: 'Backpack', html: inventoryHTML, badge: () => 0 },
     { id: 'codex', icon: '📖', name: 'Codex', html: codexHTML, badge: () => achBadge() + codexBadge() },
   ];

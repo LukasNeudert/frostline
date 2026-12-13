@@ -59,7 +59,7 @@
     return '<div class="h-sec">LEGENDARY LOCOMOTIVES</div><div class="legend-grid">' + LEG.map(g => {
       const has = owned(g.id), p = g.prog(), on = l.sel === g.id;
       return '<div class="legend-card' + (has ? ' own' : '') + (on ? ' on' : '') + '"><img src="' + g.img + '" alt=""' + (has ? '' : ' class="locked"') + '><b>' + g.n + '</b><small>' + g.fx + '</small>' +
-        (has ? '<button class="btn sm ' + (on ? 'ghost off' : 'green') + '" data-action="legend-use" data-id="' + g.id + '">' + (on ? 'IN USE' : 'USE THIS LOOK') + '</button>'
+        (has ? '<button class="btn sm ' + (on ? 'ghost off' : 'green') + '" data-action="legend-use" data-id="' + g.id + '">' + (on ? 'IN USE' : 'USE ON TRAIN') + '</button>'
           : '<div class="meter"><i style="width:' + Math.min(100, Math.round(100 * p[0] / p[1])) + '%"></i></div><small>🔒 ' + g.goal + ' · ' + fmt(Math.min(p[0], p[1])) + ' / ' + fmt(p[1]) + '</small>') + '</div>';
     }).join('') + '</div>' + (l.sel ? '<button class="btn sm ghost" data-action="legend-use" data-id="">CLASSIC LOOK</button>' : '');
   }
