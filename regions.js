@@ -14,7 +14,7 @@
     { n: 'The Dead Cities', bank: ['#e4e8f4', '#8790b2'], ico: '🏚️', d: 'Ruined towers full of old-world scrap.', tint: 'rgba(60,55,80,.48)' },
     { n: 'The White Silence', bank: ['#ffffff', '#c3d1e4'], ico: '🌫️', d: 'A storm that never ends. Only the brave go further.', tint: 'rgba(255,255,255,.34)' },
     { n: 'The Drowned Coast', bank: ['#e6f5ff', '#76a6cc'], ico: '🌊', d: 'Frozen sea and sunken ships along the rails.', tint: 'rgba(10,140,150,.40)' },
-    { n: 'The Core of the World', bank: ['#4b3b38', '#1a1212'], ico: '🌋', d: 'Lava under the ice. The last stop — for now.', tint: 'rgba(220,40,10,.40)' },
+    { n: 'The Core of the World', bank: ['#4b3b38', '#1a1212'], ico: '🌋', d: 'Lava under the ice. Beyond it the rails go on — and on.', tint: 'rgba(220,40,10,.40)' },
   ];
   const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'];
   const at = () => (S().meta && R() ? R().at : 0);
@@ -35,7 +35,7 @@
   const can = c => S().res.steel >= c.steel && S().res.food >= c.food;
 
   function listHTML() {
-    const cur = at(), show = Math.max(cur + 3, REG.length);
+    const cur = at(), show = Math.max(cur + 4, REG.length + 3);
     let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>🗺️ REGIONS</h2>' +
       '<p class="sub">Collect Steel and Food to open the next region. When you travel, wagons and drills start again from level 1 — but everything there produces ×10 more.</p>' + (window.FLDepth ? window.FLDepth.regionExtraHTML() : '') + '<div class="h-sec">🗺️ ALL REGIONS</div><div class="reg-list">';
     for (let i = 0; i < show; i++) {
@@ -53,7 +53,7 @@
       else if (next) h += '<div class="h-note">⏱️ Journey: ' + hm(tripMs(i)) + '</div>';
       h += '</div>' + (next ? (tr ? '<button class="btn sm gold" data-action="reg-skip">⚡ ARRIVE NOW · 💎 ' + skipGems() + '</button>' : '<button class="btn sm ' + (can(cost(i)) ? 'green' : 'ghost off') + '" data-action="reg-go">TRAVEL</button>') : here ? '<span class="chip gold">🚂 HERE</span>' : '') + '</div>';
     }
-    return h + '</div>';
+    return h + '<div class="reg-row far reg-more"><span class="reg-ico">♾️</span><div class="flex-1 min-w-0"><b>And on and on…</b><div class="h-note">The rails never end. Every new region opens the next one — ×10 production each time, forever.</div></div></div></div>';
   }
   function confirmHTML() {
     const n = at() + 1, d = def(n);
