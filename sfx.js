@@ -4,13 +4,15 @@
 window.Sfx = (function () {
   const KEY = 'frostline.sound';
   let ac = null, master = null, on = true, started = false;
+  const hushes = new Set();   /* reasons to stay silent besides the player's own toggle: an ad playing, the game portal's mute setting */
+  const vol = () => (on && !hushes.size ? 0.55 : 0);
   try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* storage unavailable */ }
   const last = {};
 
   function ctx() {
     if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-      ac = new AC(); master = ac.createGain(); master.gain.value = on ? 0.55 : 0; master.connect(ac.destination);
+      ac = new AC(); master = ac.createGain(); master.gain.value = vol(); master.connect(ac.destination);
     }
     if (ac.state === 'suspended') ac.resume();
     return ac;
@@ -132,7 +134,7 @@ window.Sfx = (function () {
   function label() { const b = document.getElementById('mute-btn'); if (b) b.textContent = on ? '♪ On' : '♪ Off'; }
   function toggle() {
     on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* ignore */ }
-    if (master) master.gain.value = on ? 0.55 : 0;
+    if (master) master.gain.value = vol();
     label(); if (on) { started = true; ctx(); play('good'); }
   }
   function start() {
@@ -154,5 +156,6 @@ window.Sfx = (function () {
     if (box) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('bad')) play('error'); }))).observe(box, { childList: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
-  return { play, toggle };
+  function hush(reason, yes) { if (yes) hushes.add(reason); else hushes.delete(reason); if (master) master.gain.value = vol(); }
+  return { play, toggle, hush };
 })();

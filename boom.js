@@ -78,7 +78,7 @@
     const b = B(), v = FL.vipLevel(), nx = nextVip(), prev = FL.D.VIP_STEPS[v - 2] || 0;
     const pct = nx ? Math.round(100 * (S().gemsSpent - prev) / (nx - prev)) : 100;
     const btn = (ok, act, data, label) => '<button class="btn sm ' + (ok ? 'green' : 'ghost off') + '" data-action="' + act + '"' + data + '>' + label + '</button>';
-    const payHTML = window.FLPay ? window.FLPay.html() : '';
+    const payHTML = window.FLPay ? window.FLPay.html() : window.FLRewardHTML ? window.FLRewardHTML() : '';
     let h = '<button class="x-btn close pk-close" data-action="modal-close">✕</button>' + (payHTML ? '' : '<h2>🛒 SHOP</h2>') + (payHTML ? payHTML + '<div class="h-sec">👑 VIP · ' + (window.L10n && window.L10n.lang === 'en' ? 'spend gems' : 'za diamanty') + '</div>' : '') +
       '<p class="sub">Every gem you spend raises your VIP level. Each level: production +3% forever. You have 💎 ' + fmt(S().res.gems) + '.</p>' +
       '<div class="vip-head"><b>VIP ' + v + '</b><div class="meter"><i style="width:' + pct + '%"></i></div><small>' + (nx ? fmt(S().gemsSpent) + ' / ' + fmt(nx) + ' 💎 spent to VIP ' + (v + 1) : 'Top VIP level') + '</small></div>';

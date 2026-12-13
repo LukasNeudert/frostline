@@ -932,7 +932,7 @@
   /* ======================= SHOP ======================= */
   function shopHTML() {
     const k = 1 + 0.2 * (S.stage - 1), freeReady = S.freeGemsAt <= now();
-    let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>SUPPLY DEPOT</h2><p class="sub">Trade gems for emergency supplies. You have 💎 ' + fmt(S.res.gems) + '.</p>';
+    let h = '<button class="x-btn close" data-action="modal-close">✕</button><h2>SUPPLY DEPOT</h2><p class="sub">Trade gems for emergency supplies. You have 💎 ' + fmt(S.res.gems) + '.</p>' + (window.FLRewardHTML ? window.FLRewardHTML() : '');
     h += '<div class="offer ' + (ui.shopRes === 'gems' ? 'hl' : '') + '"><span class="o-ico">💎</span><div class="o-txt"><b>Scavenged Gem Cache</b><small>+' + D.FREE_GEMS.amount + ' Gems · free every 4 hours</small></div>' +
       '<button class="btn sm green ' + (freeReady ? '' : 'off') + '" data-action="free-gems"><span id="free-timer" data-ready="' + (freeReady ? 1 : 0) + '">' + (freeReady ? 'FREE' : fmtTime(S.freeGemsAt - now())) + '</span></button></div>';
     D.SHOP.forEach(o => {
@@ -1205,7 +1205,7 @@
   function finishBattle(win) {
     const B = ui.battle;
     if (!B || B.over) return;
-    B.over = true;
+    B.over = true; emit('battleEnd');
     if (B.stage.clanBoss) {
       const dmg = Math.round(B.enemy.max - B.enemy.hp), html = window.FLMeta ? window.FLMeta.clanBossHit(dmg) : '';
       afterChange();
@@ -1827,6 +1827,7 @@
     const card = $('#modal-card'), sc = card.scrollTop, tmp = document.createElement('div');
     tmp.innerHTML = ui.render();
     const E = window.Emo; if (E && E.walk) E.walk(tmp);   // the live window is already translated and has icon images
+    if (window.FLPrune) window.FLPrune(tmp);             // the portal build removes buttons it does not offer, so compare without them too
     if (tmp.innerHTML === card.innerHTML) return;        // nothing changed: leave the window alone
     morph(card, tmp); paint(card); card.scrollTop = sc;
   }
