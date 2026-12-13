@@ -89,3 +89,5 @@ grant execute on function public.stoker_invites to anon, authenticated;
 -- With a test key only user ids in stoker_secrets 'shop_testers' may buy. pay.js OPEN = true shows the shop to everyone.
 -- stoker_claim() lists all of a player's purchases (newest 500); each save remembers delivered ids in meta.shop.got,
 -- so every save gets each purchase once. stoker_ack(ids) only records the first delivery time (claimed_at).
+-- stoker_stats(key) since 2026-12-13: "players" = devices with play_sec >= 60; also returns visits (all rows) and accounts (auth.users).
+-- The game skips robots (navigator.webdriver, bot user agents) before sending any statistics.

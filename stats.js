@@ -7,7 +7,9 @@
   const FL = window.FL; if (!FL) return;
   const S = () => FL.S;
   const admin = () => { try { return localStorage.getItem('frostline.admin') === '1'; } catch (e) { return false; } };
-  const live = () => location.protocol === 'https:' && !admin();
+  /* robots (search engines, link previews, automated browsers) are not players */
+  const bot = () => !!navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|pingdom|gtmetrix/i.test(navigator.userAgent);
+  const live = () => location.protocol === 'https:' && !admin() && !bot();
   const id = () => (window.FLBoard && window.FLBoard.id ? window.FLBoard.id() : '');
   const q = [];
   /* the same events also go to Google Analytics (analytics.js), with GA's standard names where one exists */
@@ -88,7 +90,8 @@
     if (!getKey()) return h + '<div class="adm-line"><input id="stats-key" class="name-input" maxlength="40" placeholder="Stats key" autocomplete="off"><button class="btn sm green" data-action="stats-key">SAVE</button></div>';
     if (!data) { if (!loading) setTimeout(load, 0); return h + '<div class="h-note">Loading…</div>'; }
     const d = data, pct = v => (v == null ? '—' : v + ' %');
-    h += '<div class="ov-cards">' + card('PLAYERS', fmt(d.players), 'new today ' + fmt(d.new_today)) + card('ONLINE NOW', fmt(d.online_now), 'last 5 minutes') +
+    h += '<div class="h-note">Counted are devices that played at least 1 minute. One person on a phone and a computer counts twice; accounts show real people who signed in.</div>';
+    h += '<div class="ov-cards">' + card('PLAYERS', fmt(d.players), 'new today ' + fmt(d.new_today) + ' · visits ' + fmt(d.visits || 0)) + card('ACCOUNTS', fmt(d.accounts || 0), 'signed-in people') + card('ONLINE NOW', fmt(d.online_now), 'last 5 minutes') +
       card('ACTIVE TODAY', fmt(d.active_today), '7 days: ' + fmt(d.active_7d)) + card('COME BACK', pct(d.d1), 'next day · after a week ' + pct(d.d7)) +
       card('PLAY TIME', (d.avg_min || 0) + ' min', 'average · median ' + (d.median_min || 0) + ' min') + card('ON HOME SCREEN', fmt(d.app), 'tutorial finished ' + fmt(d.tut_done)) + '</div>';
     h += '<div class="h-sec">HOW LONG PEOPLE PLAY (players who reached…)</div>' + bars(d.funnel_min || {}, k => (+k >= 60 ? (k / 60) + ' h' : k + ' min'));
