@@ -91,5 +91,5 @@ window.Emo = (function () {
     ctx.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
     return true;
   }
-  return { img, draw, strip };
+  return { img, draw, strip, walk };   /* walk: translate + swap icons in a detached copy, so window refreshes can compare like with like */
 })();

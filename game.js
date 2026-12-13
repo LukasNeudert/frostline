@@ -250,8 +250,9 @@
   }
   const shake = big => retrigger($('#game'), big ? 'shake-lg' : 'shake', big ? 440 : 340);
   function paint(root) {
-    $$('canvas[data-portrait]', root).forEach(c => Eng.drawPortrait(c, HERO[c.dataset.portrait].look));
-    $$('canvas[data-enemy]', root).forEach(c => Eng.drawEnemy(c, c.dataset.enemy));
+    /* a canvas that already shows the right picture is left alone (repainting it on every refresh made windows flicker) */
+    $$('canvas[data-portrait]', root).forEach(c => { if (c._pt === c.dataset.portrait) return; if (Eng.drawPortrait(c, HERO[c.dataset.portrait].look) === true) c._pt = c.dataset.portrait; });
+    $$('canvas[data-enemy]', root).forEach(c => { if (c._pt === c.dataset.enemy) return; if (Eng.drawEnemy(c, c.dataset.enemy) === true) c._pt = c.dataset.enemy; });
   }
 
   /* ======================= ECONOMY TICK ======================= */
@@ -1803,10 +1804,31 @@
     card.innerHTML = renderFn(); paint(card);
     $('#modal').classList.add('open');
   }
+  /* windows that refresh themselves (Soldiers, Regions…) used to be rebuilt whole every second, which made them flicker.
+     Now only what really changed is touched: same elements stay in place, so pictures, scrolling and typed text stay put */
+  function morph(live, next) {
+    const a = Array.from(live.childNodes), b = Array.from(next.childNodes);
+    if (a.length !== b.length) { live.innerHTML = next.innerHTML; return; }
+    for (let i = 0; i < b.length; i++) {
+      const x = a[i], y = b[i];
+      if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { live.replaceChild(y, x); continue; }
+      if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
+      if (x.nodeType !== 1 || x.isEqualNode(y)) continue;
+      for (const at of Array.from(x.attributes)) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
+      for (const at of Array.from(y.attributes)) if (x.getAttribute(at.name) !== at.value) {
+        x.setAttribute(at.name, at.value);
+        if (at.name === 'value' && 'value' in x && x !== document.activeElement) x.value = at.value;
+      }
+      morph(x, y);
+    }
+  }
   function refreshModal() {
     if (!ui.modal || !ui.render) return;
-    const card = $('#modal-card'), sc = card.scrollTop;
-    card.innerHTML = ui.render(); paint(card); card.scrollTop = sc;
+    const card = $('#modal-card'), sc = card.scrollTop, tmp = document.createElement('div');
+    tmp.innerHTML = ui.render();
+    const E = window.Emo; if (E && E.walk) E.walk(tmp);   // the live window is already translated and has icon images
+    if (tmp.innerHTML === card.innerHTML) return;        // nothing changed: leave the window alone
+    morph(card, tmp); paint(card); card.scrollTop = sc;
   }
   function closeModal() {
     if (ui.locked) return;

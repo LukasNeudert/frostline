@@ -1197,7 +1197,7 @@ window.Engine = (function () {
 
   /* ---------- portraits (independent canvases) ---------- */
   function drawPortrait(el, L) {
-    if (L.key && PIMG[L.key]) return drawCover(el, PIMG[L.key]);
+    if (L.key && PIMG[L.key]) { drawCover(el, PIMG[L.key]); return true; }   // true = the painted portrait is shown (not the stand-in)
     const c = el.getContext('2d'), s = el.width;
     const E = (x, y, rx, ry) => { c.beginPath(); c.ellipse(x * s, y * s, rx * s, ry * s, 0, 0, TAU); c.fill(); };
     const ln = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1 * s, y1 * s); c.lineTo(x2 * s, y2 * s); c.stroke(); };
@@ -1242,7 +1242,7 @@ window.Engine = (function () {
     }
   }
   function drawEnemy(el, kind) {
-    if (PIMG['enemy_' + kind]) return drawCover(el, PIMG['enemy_' + kind]);
+    if (PIMG['enemy_' + kind]) { drawCover(el, PIMG['enemy_' + kind]); return true; }
     const c = el.getContext('2d'), s = el.width;
     const E = (x, y, rx, ry) => { c.beginPath(); c.ellipse(x * s, y * s, rx * s, ry * s, 0, 0, TAU); c.fill(); };
     const T = (...p) => { c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i] * s, p[i + 1] * s); c.closePath(); c.fill(); };
