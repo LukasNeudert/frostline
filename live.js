@@ -29,7 +29,9 @@
     const f = l.forced[id] || 0, s = scheduled().id === id && !l.off[slot() + ':' + id] ? schedUntil() : 0;
     return Math.max(f > now() ? f : 0, s);
   }
-  const active = id => until(id) > now();
+  /* hourly events, ambushes and the radio belong to the control room only: ordinary players never see or feel them */
+  function admOn() { try { return localStorage.getItem('frostline.admin') === '1'; } catch (e) { return false; } }
+  const active = id => admOn() && until(id) > now();
   X.mults.push(k => { if (!S().meta || !L()) return 1; let m = 1; EVENTS.forEach(e => { if (e.mult[k] && active(e.id)) m *= e.mult[k]; }); return m; });
 
   /* ======================= RADIO ======================= */
@@ -132,6 +134,10 @@
   FL.hooks.hud.push(() => {
     if (!S().meta || !L()) return;
     const l = L(), s = S(), t = now();
+    if (!admOn()) {   // players: mail is handed out straight away, no events, no ambushes
+      if (l.mail.length) { const g = l.mail.reduce((a, m) => a + (m.gems || 0), 0); l.mail.length = 0; if (g) { FL.gain({ gems: g }); toast('🎁 +' + fmt(g) + ' 💎', 'good'); } }
+      l.inc = null; if (FL.ui.modal === 'ambush') FL.closeModal(); renderBar(); return;
+    }
     // event start / end announcements
     if (l.lastSlot !== slot()) {
       l.lastSlot = slot(); l.warned = 0;
@@ -215,13 +221,13 @@
   const ADMIN_KEY = 'frostline.admin';
   try { if (location.hash === '#velin') localStorage.setItem(ADMIN_KEY, '1'); else if (location.hash === '#velin-off') localStorage.removeItem(ADMIN_KEY); } catch (e) { /* storage unavailable */ }
   const isAdmin = () => { try { return localStorage.getItem(ADMIN_KEY) === '1'; } catch (e) { return false; } };
-  X.TABS.push({ id: 'live', icon: '📡', name: 'Events & Radio', html: liveHTML, badge: liveBadge }, { id: 'admin', icon: '🛠', name: 'Admin', html: adminHTML, badge: () => 0, hide: () => !isAdmin() });
+  X.TABS.push({ id: 'live', icon: '📡', name: 'Events & Radio', html: liveHTML, badge: liveBadge, hide: () => !isAdmin() }, { id: 'admin', icon: '🛠', name: 'Admin', html: adminHTML, badge: () => 0, hide: () => !isAdmin() });
 
   document.addEventListener('change', e => { if (e.target.id === 'adm-q') { L().admQ = e.target.value.trim(); e.target.blur(); X.refreshHub(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'adm-msg') FL.ACTIONS['adm-say'](); });
 
   Object.assign(FL.ACTIONS, {
-    'live-open': () => X.openHub('live'), 'radio-open': () => X.openHub('live'), 'admin-open': () => { if (isAdmin()) X.openHub('admin'); },
+    'live-open': () => { if (isAdmin()) X.openHub('live'); }, 'radio-open': () => { if (isAdmin()) X.openHub('live'); }, 'admin-open': () => { if (isAdmin()) X.openHub('admin'); },
     'live-ambush': el => ambush(+el.dataset.i),
     'live-phantom': () => {
       const key = Math.floor(until('phantom') / 1000); if (!active('phantom') || L().phantom[key]) return;
