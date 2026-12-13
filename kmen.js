@@ -39,7 +39,7 @@
 
   /* ---------- local state ---------- */
   const K = () => { const m = M(); m.kmen = Object.assign({ pending: {}, blocked: [], lastRead: 0, rewards: {} }, m.kmen || {}); return m.kmen; };
-  let st = null, loading = false, loadedAt = 0, tab = 'home', view = null, list = null, listQ = '', preview = null, msgs = [], lastMsgId = 0, unread = 0, busy = false, form = null;
+  let lastSig = '', st = null, loading = false, loadedAt = 0, tab = 'home', view = null, list = null, listQ = '', preview = null, msgs = [], lastMsgId = 0, unread = 0, busy = false, form = null;
 
   /* ---------- server ---------- */
   async function rpc(fn, body) {
@@ -58,7 +58,9 @@
     if (!A() || !A().signedIn()) { st = null; return; }
     if (loading || (!force && Date.now() - loadedAt < 4000)) return;
     loading = true; const r = await rpc('stoker_clan_me'); loading = false; loadedAt = Date.now();
-    if (r && !r.error) st = r;
+    if (!r || r.error) return;
+    const sig = JSON.stringify(Object.assign({}, r, { now: 0 }));   /* redraw only when something really changed */
+    st = r; if (sig === lastSig) return; lastSig = sig;
     refresh();
   }
   const inClan = () => !!(st && st.clan);
@@ -76,7 +78,21 @@
 
   /* ---------- the window ---------- */
   const open = (v) => { view = v || null; FL.openModal('kmen', html); if (A() && A().signedIn()) load(true); if (!inClan() && !list) loadList(); };
-  const refresh = () => { if (FL.ui.modal === 'kmen') { const sc = $('#km-chat-log'), atBottom = sc ? sc.scrollHeight - sc.scrollTop - sc.clientHeight < 60 : true; FL.refreshModal(); const n = $('#km-chat-log'); if (n && atBottom) n.scrollTop = n.scrollHeight; } };
+  /* redraw the clan window without losing what the player is typing (text, cursor, focus) or the chat scroll position;
+     the found / edit form is never redrawn by background updates */
+  function refresh(force) {
+    if (FL.ui.modal !== 'kmen') return;
+    if (!force && (view === 'create' || view === 'edit')) return;
+    const card = $('#modal-card'), keep = {}, act = document.activeElement;
+    if (card) card.querySelectorAll('input[id], textarea[id], select[id]').forEach(e => { keep[e.id] = { v: e.value, f: act === e, a: e.selectionStart, b: e.selectionEnd }; });
+    const sc = $('#km-chat-log'), atBottom = sc ? sc.scrollHeight - sc.scrollTop - sc.clientHeight < 60 : true, top = sc ? sc.scrollTop : 0;
+    FL.refreshModal();
+    Object.keys(keep).forEach(id => {
+      const e = document.getElementById(id); if (!e) return; const k = keep[id];
+      e.value = k.v; if (k.f) { e.focus({ preventScroll: true }); try { if (k.a != null) e.setSelectionRange(k.a, k.b); } catch (x) { /* not a text field */ } }
+    });
+    const n = $('#km-chat-log'); if (n) n.scrollTop = atBottom ? n.scrollHeight : top;
+  }
   function html() {
     let h = '<button class="x-btn close pk-close" data-action="modal-close">✕</button>';
     if (!A() || !A().signedIn()) return h + hero(T('KMENY', 'CLANS'), T('Hraj s přáteli z celé země', 'Play together with friends')) + signinHTML();
@@ -434,5 +450,5 @@
     },
   });
   document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'km-say') FL.ACTIONS['km-send'](); else if (e.target.id === 'km-q') FL.ACTIONS['km-search'](); });
-  window.FLKmen = { open: () => FL.ACTIONS['km-open']({ dataset: {} }), inClan, state: () => st };
+  window.FLKmen = { open: () => FL.ACTIONS['km-open']({ dataset: {} }), inClan, state: () => st, pull: pullChat, reload: () => load(true) };
 })();
