@@ -39,7 +39,7 @@
   function report(msg, stack) {
     if (!ON || sent >= 5) return;
     msg = String(msg || 'unknown error');
-    if (/ResizeObserver loop|Script error\.?$|chrome-extension:|safari-extension:|moz-extension:/i.test(msg + ' ' + (stack || ''))) return;   // browser noise, extensions
+    if (/^Script error\.?(\s|@|$)/i.test(msg) || /ResizeObserver loop|chrome-extension:|safari-extension:|moz-extension:/i.test(msg + ' ' + (stack || ''))) return;   // browser noise: "Script error." = a script from another site (analytics, the Instagram browser) that hides its details; extensions
     if (seen.has(msg)) return; seen.add(msg); sent++;
     setTimeout(() => send('error', msg, stack), 50);
   }
